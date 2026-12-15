@@ -108,6 +108,39 @@ Si alguna invariante falla, imprime `FAIL` y termina con código de salida 1. Es
 usuarios y auditores: las propiedades del modelo son observables sobre la cadena sin confiar en
 el cliente que las consulta.
 
+## `demo-active` y `verify` con posiciones activas
+
+`node dist/index.js demo-active` crea una granja nueva con dos posiciones activas (1 000 000 y
+500 000 en stake), cosecha y reclama sólo la primera posición, dejando la segunda con
+recompensas pendientes. Salida real en devnet (`logs/ts-demo-active-devnet.log`):
+
+```
+[0] InitializeFarm 33EFNPdd... presupuesto 4000000
+[1] Deposit pos1 (1 000 000) TyDmXGhw...
+[1] Deposit pos2 (500 000) 3h9Aga16...
+    slot de cosecha 533475125 (stop 533475157)
+[3] Harvest dTvCeQDG...
+[4] ClaimRewards pos1 WVhuDwi7...
+farm 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd
+pos1 HMaaaVvLKpe5xwxLpDHicsgD4gGgDEnFpFSeR3Ded7Ar
+pos2 5Zwda1T422B6VuJ7fNuWc2JM6SrtN26jDLyPCWMRsjyT
+total 1500000 paid 1266666 reward cobrado pos1 1266666
+OK: demo-active (2 posiciones activas, pos2 con recompensas pendientes)
+```
+
+`node dist/index.js verify <farm>` sobre esa granja (`logs/ts-verify-devnet-active.log`):
+
+```
+verify granja 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd — slot 533475215 — posiciones 2
+acc alcanzado   accW 2 accF 12297829382473034410
+ok   stake vault == total == Σ amounts (vault 1500000, total 1500000, Σ amounts 1500000)
+ok   reward vault >= Σ owed (vault 2733334, Σ owed 2733333)
+ok   paid + Σ owed <= presupuesto (paid 1266666 + owed 2733333 <= 4000000)
+ok   reward vault + paid == presupuesto (2733334 + 1266666 == 4000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+```
+
 ## Comandos individuales (paso a paso)
 
 La granja se identifica por la cuenta `farm` (clave pública) y cada usuario por su cuenta
@@ -152,6 +185,7 @@ node dist/index.js exit \
 # Inspeccionar estado e invariantes
 node dist/index.js show <FARM_PUBKEY> --position <POSITION_PUBKEY>
 node dist/index.js verify <FARM_PUBKEY>    # todas las posiciones + invariantes on-chain
+node dist/index.js demo-active             # granja con 2 posiciones activas (para probar verify)
 ```
 
 ### Reglas que impone el programa y conviene recordar

@@ -1,0 +1,18 @@
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+[0] InitializeFarm 33EFNPddKjCVA3KvFtPfL1viMcbEv1XT4DDZ8tZjzwxbrouzTJD9o9wJvogyYjJKyT2SPttXZ5AxLNseSbKQcETk https://explorer.solana.com/tx/33EFNPddKjCVA3KvFtPfL1viMcbEv1XT4DDZ8tZjzwxbrouzTJD9o9wJvogyYjJKyT2SPttXZ5AxLNseSbKQcETk?cluster=devnet presupuesto 4000000
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+ws error: Unexpected server response: 429
+[1] Deposit pos1 (1 000 000) TyDmXGhwbe319cKo644du23Ru35PTuy86K7GJ9T7TGwpBN2e9b7BsaYqjS42o4e8fb3jU5LxmFJ9oNkwxKjWNXd https://explorer.solana.com/tx/TyDmXGhwbe319cKo644du23Ru35PTuy86K7GJ9T7TGwpBN2e9b7BsaYqjS42o4e8fb3jU5LxmFJ9oNkwxKjWNXd?cluster=devnet
+[1] Deposit pos2 (500 000) 3h9Aga16Y3FbvKYftkAQs9hQcDCXRXU5Hiur4PZWjefB8kfvzxvAtxTAGGaVFsJasmufhoashKeBEN6j9pnEEPFA https://explorer.solana.com/tx/3h9Aga16Y3FbvKYftkAQs9hQcDCXRXU5Hiur4PZWjefB8kfvzxvAtxTAGGaVFsJasmufhoashKeBEN6j9pnEEPFA?cluster=devnet
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+    slot de cosecha 533475125 (stop 533475157)
+[3] Harvest dTvCeQDGkszQ3DFJZ61uRjHFgRFbHDVyt9nJHuJ6Q6MnmAQ1SnGG9zMhbYoLYmJ3WWWnCSQKxgwj7f2JujdHF3b https://explorer.solana.com/tx/dTvCeQDGkszQ3DFJZ61uRjHFgRFbHDVyt9nJHuJ6Q6MnmAQ1SnGG9zMhbYoLYmJ3WWWnCSQKxgwj7f2JujdHF3b?cluster=devnet
+[4] ClaimRewards pos1 WVhuDwi7YnE7Je8xsaKDCive5K434FKjKpUosH5gce7y69zF7xK8CGDwxh5jDbi38ZJmr7pGtxWMiVaVaXTPfoy https://explorer.solana.com/tx/WVhuDwi7YnE7Je8xsaKDCive5K434FKjKpUosH5gce7y69zF7xK8CGDwxh5jDbi38ZJmr7pGtxWMiVaVaXTPfoy?cluster=devnet
+farm 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd
+pos1 HMaaaVvLKpe5xwxLpDHicsgD4gGgDEnFpFSeR3Ded7Ar
+pos2 5Zwda1T422B6VuJ7fNuWc2JM6SrtN26jDLyPCWMRsjyT
+stake mint F1cxK9Dws2JrqwMPbMBzBdTD659fWEjhZ5kvPTHvyCyB reward mint 3uprB62c9hJTsV4p1MySiWpdNwL4pCBfZn4pbTXdmtyx
+total 1500000 paid 1266666 reward cobrado pos1 1266666
+OK: demo-active (2 posiciones activas, pos2 con recompensas pendientes)
+ahora ejecuta: node dist/index.js verify 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd

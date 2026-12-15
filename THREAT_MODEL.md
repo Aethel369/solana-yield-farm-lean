@@ -2,8 +2,8 @@
 
 Documento complementario de `AUDIT.md`. Para cada vector: si aplica a esta granja, por qué
 (aplica o no) y qué mitigación existe (teorema, diseño, prueba o “aceptado como riesgo”).
-Fecha: 2026-12-15. Binario auditado: `build/yield_farm.so` (20 656 bytes, SHA-256
-`7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`).
+Fecha: 2026-12-15. Binario auditado: `build/yield_farm.so` (20 672 bytes, SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`).
 
 ## Resumen
 
@@ -12,7 +12,7 @@ Fecha: 2026-12-15. Binario auditado: `build/yield_farm.so` (20 656 bytes, SHA-25
 | 1 | Manipulación/retroceso de slots | Parcial | Semántica `Clock.slot` de la SVM; `reach_inv` cubre cualquier slot (incluso retroceso); `start ≤ last ≤ stop`; `accrue` monótono e idempotente | Aceptado (supuesto de plataforma) |
 | 2 | Congestión / spam de `Harvest` y aperturas | Sí | `withdraw_succeeds`, `exit_always_succeeds`, `reach_solvent_*`; sin pérdida de fondos; sólo disponibilidad temporal | Aceptado (riesgo de red) |
 | 3 | Front-running / sandwich de `Harvest`, `Deposit`, `Withdraw`, `Claim` | Sí, impacto acotado | `earned_split` (redondeo a favor del vault), `claim_twice_second_zero`, `withdraw_settles`; el presupuesto es fijo, no hay precio ni oracle | Aceptado (sin ganancia de principal) |
-| 4 | Token-2022 con extensiones peligrosas (transfer hook, transfer fee, permanent delegate, interest bearing, default account state) | No (rechazado) | `checkToken`/`mintExts` sólo admiten extensiones 18–23 (metadatos/grupos); el resto da `Custom(7)` (`badMint`). Pruebas LiteSVM para tipos 1, 6, 10, 12, 14, 15 y apertura | Mitigado |
+| 4 | Token-2022 con extensiones peligrosas (transfer hook, transfer fee, permanent delegate, interest bearing, default account state) | No (rechazado) | `checkToken`/`mintExts` sólo admiten extensiones 18–23 (metadatos/grupos); el resto da `Custom(7)` (`badMint`). Filtro demostrado en Lean (`TokenPolicy.mintExtsOK_rejects_dangerous`), pruebas LiteSVM para tipos 1, 6, 10, 12, 14, 15 y apertura, y camino de éxito real con Token-2022 MetadataPointer | Mitigado (con demostración del parser puro) |
 | 5 | Mint con freeze authority o cierre/transferencia bloqueada | Sí (DoS, no robo) | No hay teorema sobre autoridades del mint; un freeze de la cuenta del usuario/vault impide `Claim`/`Withdraw`/`Exit` (CPI falla). El stake no se pierde contablemente; el reward vault queda bloqueado | Aceptado como riesgo del token (documentado) |
 | 6 | Token-2022 con transfer fee / interest bearing u otras extensiones que alteren cantidades | No (rechazado) | `checkToken` (`badMint`, Custom(7)); además los vaults sólo admiten 165 bytes o 170 con immutable-owner (`checkVault`, `badVault` Custom(5)) | Mitigado |
 | 7 | Reentrancy / callback desde CPI | No | SPL Token clásico no tiene callbacks; Token-2022 transfer hooks (tipo 14) están rechazados; las instrucciones no hacen CPI a programas arbitrarios (token program se valida con `tokenKind`: SPL Token o Token-2022) | Mitigado por diseño |
@@ -26,7 +26,7 @@ Fecha: 2026-12-15. Binario auditado: `build/yield_farm.so` (20 656 bytes, SHA-25
 | 15 | Capital bloqueado no reclamado | Sí (por diseño) | El presupuesto completo se transfiere al abrir; no hay retiro de lo no reclamado; queda en el reward vault a disposición de nadie | Aceptado (diseño) |
 | 16 | Flash loan / depósito tardío para capturar recompensas pasadas | No | `inv_deposit`/`openPosition`: al depositar `mark := acc` actual; lo ganado antes no es reclamable; `earned_mono_acc` | Mitigado |
 | 17 | Upgrade authority (cambio de binario por el operador) | Sí, hasta `--final` | Documentado en `AUDIT.md` §8; `scripts/finalize.sh` verifica hash del desplegado y ejecuta `--final`. Mientras exista authority, es un riesgo de confianza operativa | Pendiente (tras auditoría) |
-| 18 | Análisis estático/refinamiento del binario | — | El modelo `Model.lean` no está demostrado equivalente al `.so` (hueco formal); evidencia empírica: 85+ comprobaciones y fuzz de 1M con CPI/saldos | Limitación conocida |
+| 18 | Análisis estático/refinamiento del binario | — | El modelo `Model.lean` no está demostrado equivalente al `.so` (hueco formal); evidencia empírica: 102 comprobaciones y fuzz de 1M con CPI/saldos | Limitación conocida |
 
 ## Detalle por vector
 
@@ -69,8 +69,42 @@ GroupPointer, TokenGroup, GroupMemberPointer, GroupMemberToken); cualquier otra 
 `E.badMint = Custom(7)`. Si el mint no tiene extensiones (longitud 82/165/166) el filtro pasa.
 Los vaults además rechazan cualquier extensión de cuenta salvo immutable-owner (tipo 7,
 170 bytes) en `checkVault` (`Custom(5)`).
+
+**Lista blanca y decisión de diseño.** La lista blanca es deliberadamente mínima: sólo los tipos
+18–23 (MetadataPointer, TokenMetadata, GroupPointer, TokenGroup, GroupMemberPointer,
+GroupMemberToken), porque son los únicos que no cambian el importe ni la mecánica de una
+transferencia. Se rechaza todo lo demás, aunque alguna extensión sea benigna o útil:
+* En un **mint** Token-2022 válido, ImmutableOwner(7), MemoTransfer(8) y CpiGuard(11) no son
+  extensiones de mint válidas (son de cuenta); si aparecieran en los bytes del mint, el parser
+  conservador las rechaza igualmente. Otras extensiones de mint fuera de 18–23: MintCloseAuthority(3)
+  (puede cerrar el mint), NonTransferable(9) (impide depositar/retirar), InterestBearingConfig(10)
+  (sólo afecta a la UI, pero se rechaza por conservadurismo), ConfidentialTransferFee(16/17), etc.
+* En las **cuentas de usuario** el programa sólo exige `len ≥ 165` y dueño = firmante; una cuenta
+  con ImmutableOwner(7) funciona; una con MemoTransfer(8) puede fallar al recibir transferencias
+  del programa (la CPI no adjunta memo) y una con CpiGuard(11) puede fallar al depositar (bloquea
+  transferencias por CPI desde esa cuenta). Son decisiones del usuario sobre su cuenta, no del
+  protocolo; se documentan para que un mint/cuenta con extensiones "benignas" no sorprenda.
+Si en el futuro se quiere ampliar la lista blanca (p. ej. aceptar 9 o 10), hay que cambiar
+`TokenPolicy.allowedExt`/`mintExtsOK` y el `require` de `Program.mintExts` y volver a demostrar
+`mintExtsOK_rejects_dangerous` con la nueva lista.
+
+**Demostración formal del filtro.** `YieldFarm/TokenPolicy.lean` define el parser puro
+`mintExtsOK : Nat → List UInt8 → Bool` sobre los bytes del TLV y demuestra:
+* `mintExtsOK_rejects_dangerous`: si el recorrido alcanza una entrada con tipo fuera de 18..23
+  (`ReachesDangerous tlv`), `mintExtsOK fuel tlv = false` (sin axiomas);
+* `mintExtsOK_accepts_safe`: si todas las entradas alcanzadas son 18..23 y termina/queda <4 bytes
+  (`SafeTLV fuel tlv`), devuelve `true` (`propext`);
+* ejemplos por `decide`: tipos 1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`; tipo 14 tras una
+  entrada 18 → `false`.
+`Program.mintExts` aplica el mismo predicado puro `allowedExt` en cada entrada. El bucle que lee la
+memoria desde la mónada `SolanaM` no está refinado formalmente al parser de listas; esa
+correspondencia se cubre con `token2022_tests` y `token2022_success_tests`.
+
 Cobertura: `token2022_tests` en `tests/src/main.rs` (tipos 1, 6, 10, 12, 14, 15 → `Custom(7)`;
-tipo 18 pasa el filtro; `InitializeFarm` con reward mint tipo 14 → `Custom(7)`).
+tipo 18 pasa el filtro; `InitializeFarm` con reward mint tipo 14 → `Custom(7)`) y
+`token2022_success_tests` (mints Token-2022 reales con MetadataPointer tipo 18 inicializada:
+`InitializeFarm`, `Deposit` 1000, `ClaimRewards` 100 000 y `Withdraw` 1000 completan por la CPI
+real de Token-2022 de LiteSVM).
 Nota para el auditor: el mint de **stake** no se pasa en `InitializeFarm` (no forma parte de
 sus cuentas); su filtro se aplica en el primer `Deposit`/`Withdraw`/`Exit`. Un stake mint con
 extensión peligrosa nunca puede depositarse con éxito.
@@ -166,7 +200,9 @@ auditoría externa. Mitigación al ejecutarlo: el binario queda fijo para siempr
 
 ### 18. Refinamiento y confianza en el compilador
 `Model.lean` reproduce `Program.lean` a mano; `lean-svm` no está verificado y el proyector
-`lsk prove` no cubre este tamaño. La evidencia sobre el `.so` es empírica: 94 comprobaciones
-deterministas en LiteSVM (incluido Token-2022 y el borde de `u64::MAX`) y fuzz diferencial de
-1 000 000 de pasos con saldos de token y CPI. No es una demostración; es el hueco formal que
-un auditor debe revisar (y candidato a prueba de refinamiento parcial de `accrue`).
+`lsk prove` no cubre este tamaño. La evidencia sobre el `.so` es empírica: 102 comprobaciones
+deterministas en LiteSVM (incluidos Token-2022 con rechazo y camino de éxito real, y el borde de
+`u64::MAX`) y fuzz diferencial de 1 000 000 de pasos con saldos de token y CPI. La política de
+extensiones Token-2022 sí tiene demostración en Lean sobre su parser puro (`TokenPolicy.lean`).
+El hueco formal que un auditor debe revisar sigue siendo el refinamiento bytecode ↔ fuente/modelo
+(y el candidato a prueba de refinamiento parcial de `accrue`).

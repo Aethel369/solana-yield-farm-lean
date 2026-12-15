@@ -3,3 +3,4 @@ import YieldFarm.Model
 import YieldFarm.Theorems
 
 import YieldFarm.Overflow
+import YieldFarm.TokenPolicy

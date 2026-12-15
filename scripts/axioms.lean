@@ -12,3 +12,6 @@ import YieldFarm
 #print axioms YieldFarm.Proofs.params_immutable
 #print axioms YieldFarm.Proofs.fixed_point_step
 #print axioms YieldFarm.Proofs.earned_split
+
+#print axioms YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous
+#print axioms YieldFarm.TokenPolicy.mintExtsOK_accepts_safe

@@ -631,6 +631,110 @@ fn token2022_tests(r: &mut Report, c: &mut Chain) {
     r.check("token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint", not_badmint, format!("cadena {:?}", res));
 }
 
+// ---------------------------------------------------------------- Token-2022: camino de éxito real
+
+fn pk2(a: &Address) -> solana_pubkey::Pubkey {
+    solana_pubkey::Pubkey::new_from_array(<[u8; 32]>::try_from(a.as_ref()).unwrap())
+}
+
+/// Convierte una instrucción de `spl-token-2022` (solana-instruction 2.x) a la de este arnés.
+macro_rules! t22ix {
+    ($e:expr) => {{
+        let ix = $e.expect("ix token-2022");
+        Instruction {
+            program_id: Address::try_from(ix.program_id.as_ref()).unwrap(),
+            accounts: ix.accounts.iter().map(|m| meta(Address::try_from(m.pubkey.as_ref()).unwrap(), m.is_signer, m.is_writable)).collect(),
+            data: ix.data.clone(),
+        }
+    }};
+}
+
+/// Crea un mint Token-2022 real (6 decimales) con la extensión MetadataPointer (tipo 18)
+/// inicializada: el mint pasa el filtro de `checkToken` y la CPI de transferencias funciona.
+fn t22_metadata_mint(c: &mut Chain) -> Address {
+    use spl_token_2022::{extension::ExtensionType, instruction as t22, state::Mint};
+    let kp = Keypair::new();
+    let len = ExtensionType::try_calculate_account_len::<Mint>(&[ExtensionType::MetadataPointer]).unwrap();
+    let create = c.create_account(&kp.pubkey(), len, &TOKEN_2022);
+    c.send(&[create], &[&kp]).expect("crea cuenta mint 2022");
+    let init_ext = t22ix!(spl_token_2022::extension::metadata_pointer::instruction::initialize(
+        &pk2(&TOKEN_2022), &pk2(&kp.pubkey()), None, Some(pk2(&kp.pubkey()))));
+    let init_mint = t22ix!(t22::initialize_mint2(&pk2(&TOKEN_2022), &pk2(&kp.pubkey()), &pk2(&c.payer.pubkey()), None, 6));
+    c.send(&[init_ext, init_mint], &[]).expect("inicializa mint 2022 con MetadataPointer");
+    kp.pubkey()
+}
+
+fn t22_token_account(c: &mut Chain, mint: &Address, owner: &Address) -> Address {
+    use spl_token_2022::instruction as t22;
+    let kp = Keypair::new();
+    let create = c.create_account(&kp.pubkey(), 165, &TOKEN_2022);
+    c.send(&[create], &[&kp]).expect("crea cuenta token 2022");
+    let init = t22ix!(t22::initialize_account3(&pk2(&TOKEN_2022), &pk2(&kp.pubkey()), &pk2(mint), &pk2(owner)));
+    c.send(&[init], &[]).expect("inicializa cuenta token 2022");
+    kp.pubkey()
+}
+
+fn t22_mint_to(c: &mut Chain, mint: &Address, to: &Address, amount: u64) {
+    use spl_token_2022::instruction as t22;
+    let ix = t22ix!(t22::mint_to(&pk2(&TOKEN_2022), &pk2(mint), &pk2(to), &pk2(&c.payer.pubkey()), &[], amount));
+    c.send(&[ix], &[]).expect("mint_to token 2022");
+}
+
+fn token2022_success_tests(r: &mut Report, c: &mut Chain) {
+    c.set_slot(1_000);
+    let p = Params { rate: 1_000, start: 2_000, end: 2_200 };
+    let budget = p.budget();
+    let stake_mint = t22_metadata_mint(c);
+    let reward_mint = t22_metadata_mint(c);
+
+    let prog = c.prog;
+    let farm = c.fresh(FARM_SIZE, &prog);
+    let (auth, bump) = authority(c, &farm.pubkey());
+    let stake_vault = t22_token_account(c, &stake_mint, &auth);
+    let reward_vault = t22_token_account(c, &reward_mint, &auth);
+    let payer = c.payer.pubkey();
+    let funder_tok = t22_token_account(c, &reward_mint, &payer);
+    let user_stake = t22_token_account(c, &stake_mint, &payer);
+    let user_reward = t22_token_account(c, &reward_mint, &payer);
+    t22_mint_to(c, &reward_mint, &funder_tok, budget);
+    t22_mint_to(c, &stake_mint, &user_stake, 1_000);
+
+    let mut d = vec![0u8, bump];
+    for v in [p.rate, p.start, p.end] { d.extend_from_slice(&v.to_le_bytes()); }
+    let open = Instruction { program_id: c.prog, accounts: vec![
+        meta(farm.pubkey(), true, true), meta(payer, true, false), meta(funder_tok, false, true),
+        meta(reward_vault, false, true), meta(reward_mint, false, false), meta(auth, false, false),
+        meta(TOKEN_2022, false, false), meta(stake_vault, false, false)], data: d };
+    r.ok("token-2022 real: InitializeFarm con mints MetadataPointer", c.send(&[open], &[&farm]));
+
+    c.set_slot(2_000);
+    let pos = c.fresh(POS_SIZE, &prog);
+    let mut d = vec![1u8]; d.extend_from_slice(&1_000u64.to_le_bytes());
+    let dep = Instruction { program_id: c.prog, accounts: vec![
+        meta(farm.pubkey(), false, true), meta(pos.pubkey(), true, true), meta(payer, true, false),
+        meta(user_stake, false, true), meta(stake_vault, false, true), meta(stake_mint, false, false),
+        meta(auth, false, false), meta(TOKEN_2022, false, false)], data: d };
+    r.ok("token-2022 real: Deposit (1000) por la CPI de Token-2022", c.send(&[dep], &[&pos]));
+    r.eq("token-2022 real: el stake vault tiene 1000", c.balance(&stake_vault), 1_000);
+
+    c.set_slot(2_100);
+    let claim = Instruction { program_id: c.prog, accounts: vec![
+        meta(farm.pubkey(), false, true), meta(pos.pubkey(), false, true), meta(payer, true, false),
+        meta(user_reward, false, true), meta(reward_vault, false, true), meta(reward_mint, false, false),
+        meta(auth, false, false), meta(TOKEN_2022, false, false)], data: vec![4] };
+    r.ok("token-2022 real: ClaimRewards por la CPI de Token-2022", c.send(&[claim], &[]));
+    r.eq("token-2022 real: cobra 100 000 (1000/slot × 100 slots)", c.balance(&user_reward), 100_000);
+
+    let withdraw = Instruction { program_id: c.prog, accounts: vec![
+        meta(farm.pubkey(), false, true), meta(pos.pubkey(), false, true), meta(payer, true, false),
+        meta(user_stake, false, true), meta(stake_vault, false, true), meta(stake_mint, false, false),
+        meta(auth, false, false), meta(TOKEN_2022, false, false)],
+        data: { let mut d = vec![2u8]; d.extend_from_slice(&1_000u64.to_le_bytes()); d } };
+    r.ok("token-2022 real: Withdraw (1000) por la CPI de Token-2022", c.send(&[withdraw], &[]));
+    r.eq("token-2022 real: el usuario recupera su stake", c.balance(&user_stake), 1_000);
+    r.eq("token-2022 real: stake vault a 0", c.balance(&stake_vault), 0);
+}
+
 fn rnd(state: &mut u64) -> u64 {
     *state ^= *state << 13;
     *state ^= *state >> 7;
@@ -1087,6 +1191,7 @@ fn main() {
     zero_staked_tests(&mut r, &mut c);
     edge_overflow_tests(&mut r, &mut c);
     token2022_tests(&mut r, &mut c);
+    token2022_success_tests(&mut r, &mut c);
     let steps: u32 = std::env::var("STEPS").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
     let seed: u64 = std::env::var("SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(1);
     let mode = std::env::var("MODE").unwrap_or_else(|_| "fuzz".into());

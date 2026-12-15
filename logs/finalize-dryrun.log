@@ -1,21 +1,21 @@
-== finalize 2026-12-15T19:17:02Z cluster=devnet program=GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi execute=0 ==
+== finalize 2026-12-15T21:20:36Z cluster=devnet program=GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi execute=0 ==
 == 1. hash local ==
 build/yield_farm.so: La suma coincide
-local: 7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f
+local: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
 == 2. estado del programa en devnet ==
 {
   "programId": "GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi",
   "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
   "programdataAddress": "6pb4KqPeQHjVpRd5JV87D4pXkX13awZ3KYgQDGr5A1NX",
   "authority": "2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq",
-  "lastDeploySlot": 533206179,
-  "dataLen": 20656,
-  "lamports": 53634675
+  "lastDeploySlot": 533474036,
+  "dataLen": 20672,
+  "lamports": 53675875
 }
 authority: 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
 == 3. el binario desplegado coincide con el local ==
-Wrote program to /home/aethel117/.hermes/profiles/hermes-t3-control/cache/scratch/deployed-yield-farm.XjhtNH.so
-desplegado: 7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f
+Wrote program to /home/aethel117/.hermes/profiles/hermes-t3-control/cache/scratch/deployed-yield-farm.PVFSZX.so
+desplegado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
 OK: hash desplegado == hash local
 == 4. el firmante es la upgrade authority ==
 firmante: 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq

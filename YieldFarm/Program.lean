@@ -1,4 +1,5 @@
 import Kit
+import YieldFarm.TokenPolicy
 
 /-!
 # YieldFarm: el programa on-chain
@@ -163,7 +164,7 @@ def mintExts (d : Ptr) (len off fuel : UInt64) : SolanaM Unit := do
     if t == 0 then
       return ()
     else
-      SolanaM.require (18 <= t && t <= 23) E.badMint
+      SolanaM.require (YieldFarm.TokenPolicy.allowedExt t.toNat) E.badMint
       let l ← loadU16 d (off + 2)
       mintExts d len (off + 4 + l.toUInt64) (fuel - 1)
 termination_by fuel.toNat

@@ -4,6 +4,7 @@
 //   node dist/index.js demo
 //   node dist/index.js show <farm> [--position <position>]
 //   node dist/index.js verify <farm>
+//   node dist/index.js demo-active   (deja una granja con 2 posiciones activas y owed > 0)
 //   node dist/index.js open   --farm-key <path> --stake-mint <pk> --reward-mint <pk> --rate <n> --start <n> --stop <n>
 //   node dist/index.js deposit --farm <pk> --position-key <path> --stake-mint <pk> --amount <n>
 //   node dist/index.js withdraw|exit --farm <pk> --position-key <path> --stake-mint <pk> --amount <n>
@@ -691,6 +692,67 @@ async function demo() {
   console.log("  cobrado  ", paidDelta.toString(), "de presupuesto", budget.toString());
 }
 
+
+async function demoActive() {
+  const payer = loadPayer();
+  const conn = new Connection(RPC_URL, "confirmed");
+  const stakeMint = await createMint(conn, payer, payer.publicKey, null, 6);
+  const rewardMint = await createMint(conn, payer, payer.publicKey, null, 6);
+  const userStake = await getOrCreateAssociatedTokenAccount(conn, payer, stakeMint, payer.publicKey);
+  const userReward = await getOrCreateAssociatedTokenAccount(conn, payer, rewardMint, payer.publicKey);
+  await mintTo(conn, payer, stakeMint, userStake.address, payer, 2_000_000n);
+
+  const rate = 100_000n;
+  const slot = await conn.getSlot("confirmed");
+  const start = BigInt(slot + 60);
+  const stop = start + 40n;
+  const budget = rate * (stop - start);
+  await mintTo(conn, payer, rewardMint, userReward.address, payer, budget);
+
+  const farmKeypair = Keypair.generate();
+  const opened = await openFarm(conn, payer, {
+    farmKey: farmKeypair.publicKey,
+    signer: farmKeypair,
+    stakeMint,
+    rewardMint,
+    rate,
+    start,
+    stop,
+  });
+  console.log("[0] InitializeFarm", opener(opened.sig), "presupuesto", opened.budget.toString());
+
+  const pos1 = Keypair.generate();
+  const pos2 = Keypair.generate();
+  const sig1 = await depositCmd(conn, payer, farmKeypair.publicKey, pos1, stakeMint, 1_000_000n);
+  const sig2 = await depositCmd(conn, payer, farmKeypair.publicKey, pos2, stakeMint, 500_000n);
+  console.log("[1] Deposit pos1 (1 000 000)", opener(sig1));
+  console.log("[1] Deposit pos2 (500 000)", opener(sig2));
+
+  const target = start + 5n;
+  const deadline = Date.now() + 180_000;
+  while (BigInt(await conn.getSlot("confirmed")) < target) {
+    if (Date.now() > deadline) throw new Error("timeout esperando slots de devnet");
+    await sleep(500);
+  }
+  const now = BigInt(await conn.getSlot("confirmed"));
+  console.log("    slot de cosecha", now.toString(), "(stop", stop.toString() + ")");
+  const sigH = await harvestCmd(conn, payer, farmKeypair.publicKey);
+  console.log("[3] Harvest", opener(sigH));
+  const sigC = await claimCmd(conn, payer, farmKeypair.publicKey, pos1.publicKey, rewardMint);
+  console.log("[4] ClaimRewards pos1", opener(sigC));
+
+  const farm = await readFarm(conn, farmKeypair.publicKey);
+  const rewardBal = BigInt((await conn.getTokenAccountBalance(userReward.address, "confirmed")).value.amount);
+  console.log("farm", farmKeypair.publicKey.toBase58());
+  console.log("pos1", pos1.publicKey.toBase58());
+  console.log("pos2", pos2.publicKey.toBase58());
+  console.log("stake mint", stakeMint.toBase58(), "reward mint", rewardMint.toBase58());
+  console.log("total", farm.total.toString(), "paid", farm.paid.toString(), "reward cobrado pos1", rewardBal.toString());
+  if (farm.total !== 1_500_000n) throw new Error("total esperado 1 500 000");
+  console.log("OK: demo-active (2 posiciones activas, pos2 con recompensas pendientes)");
+  console.log("ahora ejecuta: node dist/index.js verify " + farmKeypair.publicKey.toBase58());
+}
+
 function opener(sig: string): string {
   return `${sig} ${explorer(sig)}`;
 }
@@ -712,6 +774,9 @@ async function main() {
       await showCmd(conn, farm, pos ? pubkey(pos) : undefined);
       break;
     }
+    case "demo-active":
+      await demoActive();
+      break;
     case "verify": {
       if (!args[0]) throw new Error("uso: verify <farm>");
       const failed = await verifyCmd(conn, pubkey(args[0]));

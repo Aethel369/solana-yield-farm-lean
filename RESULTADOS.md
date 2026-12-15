@@ -580,3 +580,179 @@ siguiente candidato natural (`accrue` es la función crítica de contabilidad).
 * El log de buildx se capturó antes de añadir las 9 pruebas de Token-2022; el hash del `.so` no se
   ve afectado (las pruebas no cambian el programa) y el código actual da 94 ok.
 * Sigue pendiente la auditoría externa; `finalize.sh --execute` es el paso posterior.
+
+
+---
+
+# Ronda: política Token-2022 demostrada en Lean, binario 20 672 actualizado en devnet, Token-2022 real positivo, buildx 102 y verify activo
+
+Fecha: 2026-12-15. Todo lo que sigue son salidas reales de esta máquina.
+
+## 1. Qué se añadió
+
+* **`YieldFarm/TokenPolicy.lean` (nuevo):** parser puro del TLV Token-2022
+  (`mintExtsOK : Nat → List UInt8 → Bool`) y teoremas:
+  * `mintExtsOK_rejects_dangerous`: si el recorrido alcanza una entrada con tipo fuera de 18–23
+    (`ReachesDangerous tlv`), `mintExtsOK fuel tlv = false` — **no depende de ningún axioma**;
+  * `mintExtsOK_accepts_safe`: si todas las entradas alcanzadas son 18–23 y termina/queda <4 bytes
+    (`SafeTLV`), devuelve `true` — depende sólo de `propext`;
+  * ejemplos por `decide`: 1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`; tipo 14 tras 18 → `false`.
+  `YieldFarm/Program.lean` ahora importa `YieldFarm.TokenPolicy` y `mintExts` usa el predicado puro
+  `TokenPolicy.allowedExt` en cada entrada (el `.so` cambia: 2542 instrucciones, 20 672 bytes).
+* **Binario nuevo desplegado en devnet:** `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`
+  (20 672 bytes); `SHA256SUMS` actualizado; upgrade por la authority de devnet
+  (firma `2pudauaWWT9A7rWrEg7dVof3JbZfKhJYi36y1Nne6ktSuDmRL4RXVgzfvocT3bRDS2gGTftnmSyuvgQeAm8qrNVw`,
+  lastDeploySlot `533474036`); `solana program dump` coincide con el local.
+* **Token-2022 real positivo (`token2022_success_tests`):** mints Token-2022 reales creados en
+  LiteSVM con extensión MetadataPointer (tipo 18) inicializada; `InitializeFarm`, `Deposit` (1000),
+  `ClaimRewards` (100 000 = 1000/slot × 100 slots) y `Withdraw` (1000) completan por la CPI real
+  de Token-2022 de LiteSVM (nueva dependencia de test `spl-token-2022 8.0.1`, `solana-pubkey 2.4.0`).
+* **Dockerfile multi-stage:** etapa `build` (toolchain fijada + `reproduce.sh`) y etapa `artifact`
+  mínima con `.so`, `logs/`, `SHA256SUMS` y documentación. Imagen resultante **127 MB** (antes
+  1.71 GB). Buildx verificado y log en `logs/docker-buildx-102.log`.
+* **`verify` con granja activa:** cliente TS `demo-active` (2 posiciones activas, la segunda con
+  recompensas pendientes) + `verify` sobre esa granja (`logs/ts-verify-devnet-active.log`).
+* **`AUDIT.md`:** sección «Comandos de re-verificación» (reproduce, test, proofs, docker run,
+  verify, program show/dump, finalize dry-run y teoremas con `#print axioms`).
+* **`THREAT_MODEL.md`:** lista blanca deliberada explicada (por qué se rechazan también
+  extensiones benignas / por qué ImmutableOwner(7), MemoTransfer(8), CpiGuard(11) no son de mint
+  y cómo afectan a cuentas de usuario), y referencia a la demostración en Lean.
+* **`README.md`:** 102/102, binario de 20 672 bytes y hash nuevo, TokenPolicy, Token-2022 real
+  positivo, Docker multi-stage, `verify` activo.
+
+## 2. Verificación formal (salida real)
+
+```
+$ lake build
+Build completed successfully (78 jobs).
+
+$ lake env lean scripts/axioms.lean | tail -2
+'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+```
+
+`make proofs` completo en `logs/proofs.log`; sin `sorry`.
+
+## 3. Compilación y despliegue (salida real)
+
+```
+[lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+  instructions : 2542 (helpers: 22)
+  .text size   : 20336 bytes
+  .rodata size : 0 bytes
+  stack frame  : 400 bytes (spills: 114)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 20672 bytes
+  output       : build/yield_farm.so
+
+$ ./scripts/reproduce.sh
+exit=0
+$ cat logs/sha256.log
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+build/yield_farm.so: La suma coincide
+
+$ solana program deploy build/yield_farm.so --program-id keys/yield_farm-keypair.json --url devnet
+Signature: 2pudauaWWT9A7rWrEg7dVof3JbZfKhJYi36y1Nne6ktSuDmRL4RXVgzfvocT3bRDS2gGTftnmSyuvgQeAm8qrNVw
+
+$ solana program show --output json GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --url devnet
+  "authority": "2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq",
+  "lastDeploySlot": 533474036,
+  "dataLen": 20672,
+```
+
+`solana program dump` del programa desplegado = `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`
+(igual al local).
+
+## 4. Pruebas LiteSVM (salida real: 102 ok, 0 fallos)
+
+```
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
+...
+102 ok, 0 fallos
+```
+
+Carreras largas regeneradas con el binario nuevo (`102 ok` en todas; mismos números de operaciones):
+100k semillas 1 y 2 (62 829/21 056 y 62 840/21 072 aceptadas/rechazos) y 1M semilla 7
+(633 726 / 206 053), `0 fallos` (`logs/fuzz-*.log`). La de 1M tardó ~1 h de reloj porque compartió
+CPU con el build de Docker; el resultado fue `0 fallos en 1000000 pasos`.
+
+## 5. Docker buildx multi-stage (salida real, `logs/docker-buildx-102.log`)
+
+```
+$ docker buildx build --load --progress=plain -t yield-farm-repro .
+...
+#14 3229.0 102 ok, 0 fallos
+...
+#23 DONE 3.0s
+exit=0
+
+$ docker run --rm yield-farm-repro sha256sum build/yield_farm.so
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+$ docker run --rm yield-farm-repro tail -n 2 logs/tests.log
+102 ok, 0 fallos
+$ docker images yield-farm-repro
+yield-farm-repro:latest 127MB
+```
+
+El `.so` construido dentro del contenedor coincide con el local y el de devnet; la imagen baja de
+1.71 GB a 127 MB (etapa final con sólo artefacto/logs/hash/docs).
+
+## 6. Cliente TS: granja activa y verify (salida real)
+
+`node dist/index.js demo-active` (`logs/ts-demo-active-devnet.log`):
+
+```
+farm 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd
+pos1 HMaaaVvLKpe5xwxLpDHicsgD4gGgDEnFpFSeR3Ded7Ar
+pos2 5Zwda1T422B6VuJ7fNuWc2JM6SrtN26jDLyPCWMRsjyT
+total 1500000 paid 1266666 reward cobrado pos1 1266666
+OK: demo-active (2 posiciones activas, pos2 con recompensas pendientes)
+```
+
+`node dist/index.js verify 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd`
+(`logs/ts-verify-devnet-active.log`):
+
+```
+verify granja 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd — slot 533475215 — posiciones 2
+acc alcanzado   accW 2 accF 12297829382473034410
+ok   stake vault == total == Σ amounts (vault 1500000, total 1500000, Σ amounts 1500000)
+ok   reward vault >= Σ owed (vault 2733334, Σ owed 2733333)
+ok   paid + Σ owed <= presupuesto (paid 1266666 + owed 2733333 <= 4000000)
+ok   reward vault + paid == presupuesto (2733334 + 1266666 == 4000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+```
+
+Ahora el ejemplo tiene 2 posiciones activas, `total = 1 500 000 > 0` y `Σ owed = 2 733 333 > 0`.
+
+## 7. finalize.sh --dry-run (salida real, binario nuevo)
+
+```
+$ ./scripts/finalize.sh --dry-run
+local: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+...
+desplegado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+OK: hash desplegado == hash local
+OK: firmante == authority
+== DRY-RUN: no se ejecuta nada. Para finalizar de verdad usa --execute ==
+solana program set-upgrade-authority GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --final --keypair /home/aethel117/.config/solana/id.json --url devnet
+```
+
+No se ejecutó `--execute` (sigue condicionado a la auditoría externa).
+
+## 8. Limitaciones de esta ronda
+
+* La prueba de refinamiento parcial de `accrue` sigue **pendiente** (no iniciada en esta ronda).
+* La demostración de `TokenPolicy` cubre el parser puro sobre listas de bytes; el bucle que lee la
+  memoria en `Program.mintExts` (mónada `SolanaM`) no está refinado formalmente a `mintExtsOK`; se
+  cubre con `token2022_tests` y `token2022_success_tests`.
+* La lista blanca de extensiones sigue siendo conservadora (sólo 18–23); ampliarla exigiría cambiar
+  `TokenPolicy.allowedExt`/`Program.mintExts` y volver a demostrar el teorema.
+* Auditoría externa y `finalize.sh --execute` siguen pendientes.

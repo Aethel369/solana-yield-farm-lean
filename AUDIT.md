@@ -9,8 +9,8 @@ No sustituye a la auditoría: enumera qué se demuestra, qué no, y qué evidenc
 | Dato | Valor |
 |---|---|
 | Programa (devnet) | `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` |
-| Binario | `build/yield_farm.so`, 20 656 bytes, sBPF v3 (ELF64) |
-| SHA-256 | `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f` |
+| Binario | `build/yield_farm.so`, 20 672 bytes, sBPF v3 (ELF64) |
+| SHA-256 | `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185` |
 | Loader | `BPFLoaderUpgradeab1e11111111111111111111111` |
 | ProgramData (devnet) | `6pb4KqPeQHjVpRd5JV87D4pXkX13awZ3KYgQDGr5A1NX` |
 | Upgrade authority (devnet) | `2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq` |
@@ -95,6 +95,19 @@ overflow.
 | `claim_twice_second_zero` | Reclamar dos veces en el mismo slot paga `due` y luego `0` |
 | `params_immutable` | Ninguna instrucción cambia `rate`, `start`, `stop` ni el presupuesto |
 
+### Política Token-2022 (`YieldFarm/TokenPolicy.lean`)
+
+| Teorema | Qué garantiza |
+|---|---|
+| `mintExtsOK_rejects_dangerous` | Si el TLV del mint (bytes, sin la cabecera de 166) alcanza una entrada con tipo fuera de 18..23 siguiendo el mismo recorrido que `mintExts`, el parser puro devuelve `false` (no depende de ningún axioma) |
+| `mintExtsOK_accepts_safe` | Si todas las entradas alcanzadas son de tipo 18..23 y el cursor termina o quedan <4 bytes antes de agotar el combustible, devuelve `true` (sólo `propext`) |
+| ejemplos `decide` | tipos 1, 6, 10, 12, 14, 15 → `false`; tipos 18..23 → `true`; tipo 14 tras una entrada 18 → `false` |
+
+`Program.mintExts` usa el predicado puro `TokenPolicy.allowedExt` en cada entrada (el binario nuevo,
+20 672 bytes, se compila con él). El bucle que lee la memoria en la mónada `SolanaM` no está refinado
+formalmente a `mintExtsOK`; esa correspondencia se cubre con `token2022_tests` (rechazos) y
+`token2022_success_tests` (camino de éxito real).
+
 ### Contabilidad y aritmética de 64 bits
 
 | Teorema | Qué garantiza |
@@ -123,7 +136,9 @@ overflow.
    extensiones (transfer hooks, permanent delegate, freeze authority, etc.).
 4. **Mints y riesgos externos.** Las extensiones Token-2022 que alteran transferencias o dan
    poderes de delegado/congelación se rechazan en `checkToken` (`badMint`, error 7): sólo se admiten
-   los tipos 18–23 (metadatos/grupos) y los vaults sólo aceptan immutable-owner; ver
+   los tipos 18–23 (metadatos/grupos); el filtro está **demostrado en Lean** sobre el parser puro
+   (`TokenPolicy.mintExtsOK_rejects_dangerous`) y probado sobre el programa (tipos 1, 6, 10, 12, 14,
+   15 y camino de éxito con tipo 18). Los vaults sólo aceptan immutable-owner; ver
    `THREAT_MODEL.md` §4–6. Sigue sin cubrirse formalmente la semántica de SPL Token ni que un mint
    SPL Token clásico tenga freeze authority o que su emisor congele cuentas (DoS, no robo); el
    modelo no modela autoridades del mint.
@@ -141,7 +156,7 @@ overflow.
 
 ## 5. Evidencia empírica (salidas reales en `logs/` y `RESULTADOS.md`)
 
-* **94 comprobaciones** deterministas en LiteSVM (Agave, SPL Token real):
+* **102 comprobaciones** deterministas en LiteSVM (Agave, SPL Token real):
   abrir/cerrar granja, depósito, retiro total/parcial, sobre-retiro (`Custom(9)`), dueño
   equivocado (`Custom(3)`), vault equivocado (`Custom(1)`), posición de otra granja (`Custom(2)`),
   firmas ausentes, instrucciones/datos inválidos, harvest idempotente, granja vacía, y
@@ -149,7 +164,9 @@ overflow.
   `acc = (0, presupuesto)`, cobro exacto del presupuesto, vault a 0), y **filtro Token-2022**:
   `InitializeFarm` rechaza reward mint con TransferHook y `ClaimRewards` rechaza extensiones
   tipos 1, 6, 10, 12, 14 y 15 con `Custom(7)`, mientras el tipo 18 (metadata pointer) pasa el
-  filtro (`token2022_tests`).
+  filtro (`token2022_tests`), y **camino de éxito real** con mints Token-2022 reales con extensión
+  MetadataPointer (tipo 18): `InitializeFarm`, `Deposit` (1000), `ClaimRewards` (100 000) y `Withdraw`
+  (1000) completan por la CPI real de Token-2022 (`token2022_success_tests`).
 * **Fuzzing estructurado** (6 perfiles: `normal`, `largo`, `presupuesto~u64::MAX`,
   `rate_alto_1_slot`, `total_minimo_rate_max`, `total~u64::MAX`), con slots en fronteras
   (`start±1`, `stop±1`, `last`, saltos), cantidades en fronteras de `u64`, varias posiciones
@@ -212,7 +229,7 @@ El análisis vector por vector (¿aplica?, por qué, mitigación, evidencia) est
 
 ## 7. Reproducibilidad (independiente del equipo)
 
-* `SHA256SUMS`: `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so`.
+* `SHA256SUMS`: `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so`.
 * `scripts/reproduce.sh`: `rm -rf build && make`, comprueba `sha256sum -c SHA256SUMS`, verifica
   que no hay `sorry`, ejecuta `make proofs` y las pruebas LiteSVM y guarda logs en `logs/`.
   Con `--long` repite las carreras de 100k (semillas 1 y 2) y 1M (semilla 7).
@@ -220,13 +237,13 @@ El análisis vector por vector (¿aplica?, por qué, mitigación, evidencia) est
   dependencias fijadas por `lake-manifest.json` y `tests/Cargo.lock`; ejecuta
   `scripts/reproduce.sh` dentro del contenedor. Uso:
   `docker build -t yield-farm-repro .` y `docker run --rm yield-farm-repro sha256sum build/yield_farm.so`.
-  Verificado en esta máquina con buildx: `logs/docker-buildx.log` registra
-  `docker buildx build --load --progress=plain -t yield-farm-repro .` (exit 0) y
+  Verificado en esta máquina con buildx y `Dockerfile` **multi-stage**: `logs/docker-buildx-102.log`
+  registra `docker buildx build --load --progress=plain -t yield-farm-repro .` (exit 0) y
   `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` =
-  `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`; el `RUN ./scripts/reproduce.sh`
-  del contenedor terminó con salida 0. (Ese build se lanzó antes de añadir las 9 comprobaciones de
-  Token-2022, por eso su log muestra `85 ok, 0 fallos`; el binario no cambia y el código actual da
-  `94 ok, 0 fallos`.) También `logs/docker-container-sha256.log` del contenedor legacy previo.
+  `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; el `RUN ./scripts/reproduce.sh`
+  del contenedor termina con salida 0 y `102 ok, 0 fallos`. La etapa final sólo lleva el `.so`,
+  `logs/`, `SHA256SUMS` y documentación (imagen pequeña). Logs previos (`logs/docker-buildx.log`,
+  `logs/docker-container-*.log`) corresponden al binario anterior de 20 656 bytes.
 * Logs versionados: `logs/toolchain.log`, `logs/build.log`, `logs/sha256.log`,
   `logs/proofs.log`, `logs/tests.log`, `logs/fuzz-100000-seed1.log`,
   `logs/fuzz-100000-seed2.log`, `logs/fuzz-1000000-seed7.log`,
@@ -263,7 +280,7 @@ YieldFarm/Program.lean      programa on-chain
 YieldFarm/Model.lean        modelo en Nat
 YieldFarm/Theorems.lean     teoremas de corrección
 YieldFarm/Overflow.lean     cotas de 64 bits
-tests/src/main.rs           LiteSVM: 85 checks + fuzzing estructurado (6 perfiles, CPI/saldos)
+tests/src/main.rs           LiteSVM: 102 checks + fuzzing estructurado (6 perfiles, CPI/saldos)
 scripts/reproduce.sh        reconstrucción + hash + proofs + tests
 scripts/axioms.lean         #print axioms
 Dockerfile, .dockerignore   entorno fijado
@@ -275,7 +292,54 @@ THREAT_MODEL.md             threat model: 18 vectores, aplicabilidad, mitigació
 scripts/finalize.sh         --final con verificación (dry-run por defecto)
 ```
 
-## 10. Trabajo propuesto para el auditor
+## 10. Comandos de re-verificación (para el auditor)
+
+Todo el paquete es autocontenido; desde la raíz del repo:
+
+```sh
+# 1) Reconstrucción limpia + hash + verificación formal + pruebas LiteSVM (escribe logs/)
+./scripts/reproduce.sh
+
+# 2) Pruebas LiteSVM sueltas (fuzz de 3000 pasos por defecto; STEPS/SEED/MODE)
+make test
+RUSTC_WRAPPER= STEPS=1000000 SEED=7 cargo run --release --manifest-path tests/Cargo.toml
+
+# 3) Teoremas y axiomas (kernel de Lean; lista completa en scripts/axioms.lean)
+make proofs
+lake env lean scripts/axioms.lean
+
+# 4) Contenedor fijado (multi-stage); hash del .so construido dentro
+docker buildx build --load --progress=plain -t yield-farm-repro .
+docker run --rm yield-farm-repro sha256sum build/yield_farm.so
+#    esperado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+
+# 5) Invariantes on-chain con el cliente TS (todas las posiciones de la granja)
+cd clients/ts && npm install && npm run build
+node dist/index.js verify <FARM_PUBKEY>
+
+# 6) Estado del programa y binario desplegado; comprobación de inmutabilidad (dry-run)
+solana program show --output json GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --url devnet
+solana program dump GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi /tmp/deployed.so --url devnet
+sha256sum /tmp/deployed.so
+./scripts/finalize.sh --dry-run
+```
+
+Teoremas a re-probar y qué se espera de `#print axioms` (sólo `propext`, `Quot.sound`,
+`Classical.choice` según el caso; ninguno adicional):
+
+- `YieldFarm.Proofs.reach_inv`, `reach_rewards_bounded`, `reach_solvent_rewards`,
+  `reach_solvent_stake`, `withdraw_succeeds`, `withdraw_settles`, `claim_twice_second_zero`,
+  `exit_always_succeeds`, `exit_pays_stake`, `params_immutable`, `fixed_point_step`, `earned_split`.
+- `YieldFarm.Overflow.reach_accW_le`, `reach_accW_lt`, `reach_accF_lt`, `reach_acc_two_words`,
+  `mark_le_acc`, `reach_owed_le_budget`, `reach_total_le_stakeVault`, etc.
+- `YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous` (sin axiomas),
+  `mintExtsOK_accepts_safe` (`propext`).
+
+Resultado esperado de los comandos: `sha256sum -c SHA256SUMS` → `La suma coincide`; `make test` →
+`102 ok, 0 fallos`; fuzz 1M → `0 fallos en 1000000 pasos`; `verify` → `OK: invariantes verificadas
+on-chain`; `finalize.sh --dry-run` → `OK: hash desplegado == hash local` y `OK: firmante == authority`.
+
+## 11. Trabajo propuesto para el auditor
 
 1. Revisión independiente de `Program.lean` frente a `Model.lean`/`Theorems.lean` (o prueba de
    refinamiento con más memoria/tiempo).

@@ -1,6 +1,6 @@
-    Finished `release` profile [optimized] target(s) in 4.76s
+    Finished `release` profile [optimized] target(s) in 2.04s
      Running `kache test-runner tests/target/release/yield-farm-tests`
-yield_farm.so 20656 bytes
+yield_farm.so 20672 bytes
 
 ok    abrir: una granja se abre
 ok    abrir: el registro guarda vaults, calendario y estado vacío
@@ -95,6 +95,14 @@ ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) c
 ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
 ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
 ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
   normal                 depósito 2623/4720  retiro 1911/3331  claim 2460/2460  salida 1037/1037  harvest 2310/2310  | pico accW 0 total 24345999 paid 0
   largo                  depósito 2772/4894  retiro 1919/3304  claim 2584/2584  salida 1006/1006  harvest 2336/2336  | pico accW 0 total 4398046511103 paid 0
   presupuesto~u64::MAX   depósito 2815/4802  retiro 1833/3284  claim 2535/2535  salida 999/999  harvest 2289/2289  | pico accW 42022492233857911 total 6341068275337658365 paid 16264184384788787897
@@ -103,5 +111,5 @@ ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint 
   total~u64::MAX         depósito 3076/4760  retiro 1960/3367  claim 2457/2457  salida 1023/1023  harvest 2335/2335  | pico accW 97184320497526091 total 15372286728091293007 paid 16436139417333840792
 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 100000 pasos)
 
-94 ok, 0 fallos
+102 ok, 0 fallos
 exit=0

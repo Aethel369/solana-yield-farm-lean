@@ -1,5 +1,5 @@
 lake build
-Build completed successfully (76 jobs).
+Build completed successfully (78 jobs).
 lake env lean scripts/axioms.lean
 'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
 'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
@@ -13,3 +13,5 @@ lake env lean scripts/axioms.lean
 'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
 'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
 'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
