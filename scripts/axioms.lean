@@ -15,3 +15,6 @@ import YieldFarm
 
 #print axioms YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous
 #print axioms YieldFarm.TokenPolicy.mintExtsOK_accepts_safe
+
+#print axioms YieldFarm.Refines.accrue_early_le_last
+#print axioms YieldFarm.Refines.accrue_empty_total

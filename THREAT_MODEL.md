@@ -88,6 +88,37 @@ Si en el futuro se quiere ampliar la lista blanca (p. ej. aceptar 9 o 10), hay q
 `TokenPolicy.allowedExt`/`mintExtsOK` y el `require` de `Program.mintExts` y volver a demostrar
 `mintExtsOK_rejects_dangerous` con la nueva lista.
 
+**Impacto cuantificado de la lista blanca (medición propia, 2026-12-15).** El censo reproducible
+`scripts/token2022_census.cjs` (salida en `logs/token2022-mainnet-census.json`) toma la lista de
+tokens verificados de Jupiter (`lite-api.jup.ag/tokens/v2/tag?query=verified`: 3 852 tokens, de
+ellos 2 532 son mints Token-2022) y consulta cada mint en mainnet-beta con `getMultipleAccounts`,
+parseando el TLV desde el offset 166. Resultado:
+
+| Población (mints Token-2022 verificados) | Mints | % |
+|---|---|---|
+| Sin extensiones de mint | 4 | 0,2 % |
+| Sólo extensiones 18–23 (las acepta la granja) | 267 | 10,5 % |
+| Con alguna extensión fuera de 18–23 (la granja la rechaza con `badMint`) | 2 261 | 89,3 % |
+
+Tipos de extensión encontrados (un mint puede tener varios): 18 MetadataPointer (2 512),
+19 TokenMetadata (2 512), 14 TransferHook (2 187), 4 ConfidentialTransferMint (2 171),
+26 Pausable (2 171), 6 DefaultAccountState (2 169), 25 ScaledUiAmount (2 161),
+12 PermanentDelegate (1 691), 1 TransferFeeConfig (91), 16 ConfidentialTransferFeeConfig (24),
+3 MintCloseAuthority (22), 28 (7), 10 InterestBearingConfig (2). Muchos de los TransferHook
+observados tienen el `program_id` vacío (slot reservado, inerte hoy), pero la extensión está
+presente y su authority puede apuntarlo a un programa después; la granja no distingue ese caso.
+
+Conclusión honesta: la lista blanca 18–23 es **segura pero muy restrictiva**: con los datos de
+hoy, sólo ~10,7 % de los mints Token-2022 verificados de Jupiter podrían usarse en la granja; el
+resto se rechaza, en su mayoría por TransferHook/Pausable/DefaultAccountState/PermanentDelegate
+incluso cuando el hook está inerte. Es una decisión de diseño conservadora, no un bug; queda
+documentada para que los usuarios sepan que la granja hoy es efectivamente "Token-2022 con
+extensiones de metadatos/grupos solamente". Ampliarla exigiría aceptar explícitamente extensiones
+con semántica de transferencia conocida (p. ej. InterestBearing, que no cambia importes en unidades
+base) o comprobar configuraciones inertes (hook con `program_id` nulo), con tests y teoremas
+nuevos. Límite del censo: es una muestra de la lista verificada de Jupiter, no un censo de toda
+la cadena (`getProgramAccounts` sobre Token-2022 está rechazado por los RPC públicos).
+
 **Demostración formal del filtro.** `YieldFarm/TokenPolicy.lean` define el parser puro
 `mintExtsOK : Nat → List UInt8 → Bool` sobre los bytes del TLV y demuestra:
 * `mintExtsOK_rejects_dangerous`: si el recorrido alcanza una entrada con tipo fuera de 18..23

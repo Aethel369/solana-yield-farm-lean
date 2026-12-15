@@ -756,3 +756,132 @@ No se ejecutó `--execute` (sigue condicionado a la auditoría externa).
 * La lista blanca de extensiones sigue siendo conservadora (sólo 18–23); ampliarla exigiría cambiar
   `TokenPolicy.allowedExt`/`Program.mintExts` y volver a demostrar el teorema.
 * Auditoría externa y `finalize.sh --execute` siguen pendientes.
+
+
+---
+
+# Ronda: intento de refinamiento parcial de `accrue`, argumento SolanaM↔TokenPolicy, censo Token-2022, caché Docker y `accF/S` en verify
+
+Fecha: 2026-12-15. Todo lo que sigue son salidas reales de esta máquina.
+
+## 1. Qué se añadió
+
+* **`YieldFarm/AccrueRefines.lean` (nuevo): intento parcial real de refinamiento de `accrue`.**
+  Se demuestran en Lean, contra `Program.accrue` (mónada `SolanaM`) y la función pura
+  `Model.accrue`, las dos ramas tempranas:
+  * `accrue_early_le_last`: si `t = min now endSlot ≤ last`, `Program.accrue` devuelve
+    `(last, accF, accW)` sin cambiar el estado (ramas `t ≤ f.last` del modelo);
+  * `accrue_empty_total`: si `t > last` y `total = 0`, devuelve `(t, accF, accW)` (sólo avanza
+    `last`; `acc` no cambia), como `Model.accrue`.
+  Axiomas: `[propext, Classical.choice, Quot.sound]` (los estándar; los teoremas de TokenPolicy
+  usan menos). La rama general (con `checkedMul64`, `mulDiv64`, `checkedAdd64` y acarreo de dos
+  palabras) y el refinamiento bytecode quedan **sin demostrar**; en el módulo se documenta por qué:
+  falta desenrollar los `if` de la mónada y relacionar `(accF', accW')` con `ac + ⌊r·S/total⌋`
+  (`fixed_point_step` da la aritmética pero no como igualdad de la tripleta), y `Spec/AUTO.md` de
+  lean-solana-kit v0.2.0 lista `checkedMul64` y los bucles fuera de account-walk/div/zero como
+  fuera del alcance de `lsk prove` (`bytecode: NOT PROVEN`). `lake build` compila los 80 jobs.
+* **Correspondencia `SolanaM` ↔ `TokenPolicy`: argumento informal en `AUDIT.md`** (§ Política
+  Token-2022): se recorren los 5 casos de `Program.mintExts` (`fuel = 0`, `len < off+4`, `t = 0`,
+  `18 ≤ t ≤ 23` con `off+4+l`, otro) y se emparejan uno a uno con los patrones de `mintExtsOK`
+  (offset 166, `tlvType` little-endian, `List.drop`, combustible 8, lecturas sin cambio de estado),
+  indicando el lema pendiente (`mintExts_reads_exactly_tlv`, una lema de lectura de memoria).
+* **Censo empírico de extensiones Token-2022 en mainnet** (`scripts/token2022_census.cjs`,
+  salida `logs/token2022-mainnet-census.json`): lista verificada de Jupiter (3 852 tokens;
+  2 532 mints Token-2022) + `getMultipleAccounts` en mainnet-beta + parseo del TLV desde 166:
+  * 4 mints sin extensiones, 267 sólo con extensiones 18–23 → **271 aceptados (10,7 %)** por la
+    granja; 2 261 (89,3 %) con alguna extensión fuera de 18–23 → rechazados por `badMint`.
+  * Tipos más frecuentes: 18 MetadataPointer 2512, 19 TokenMetadata 2512, 14 TransferHook 2187,
+    4 ConfidentialTransferMint 2171, 26 Pausable 2171, 6 DefaultAccountState 2169,
+    25 ScaledUiAmount 2161, 12 PermanentDelegate 1691; 1 TransferFeeConfig 91, etc.
+  * Documentado en `THREAT_MODEL.md` §4: la whitelist es segura pero muy restrictiva; ampliarla
+    exige cambiar política + tests + re-demostrar. Límite: muestra de Jupiter, no censo de cadena.
+* **Dockerfile con capa de dependencias y `--mount=type=cache`:** se copian
+  `lean-toolchain/lakefile.toml/lake-manifest.json` y se ejecuta `lake build Kit && lake exe
+  lean-svm --help` antes de copiar el código; `reproduce.sh` corre con cachés de `.lake`,
+  `tests/target` y registros de cargo. Logs: `logs/docker-buildx-102-cache.log` (primera vez:
+  dependencias 1423 s + `reproduce.sh` 1012 s) y `logs/docker-buildx-102-cache2.log` (segunda vez
+  tras cambiar documentación: `#15 DONE 42.8s`, exit 0, `102 ok`, mismo hash y `docker run ...
+  sha256sum` = `00291c9e…a7185`). Imagen final sigue en 127 MB.
+* **Cliente TS `verify`:** imprime `accF/S` redondeado a 4 decimales (`accF 12297829382473034410
+  (accF/S = 0.6667)` en `logs/ts-verify-devnet-active.log`).
+* **`AUDIT.md` §12 «Gaps formales conocidos»:** tabla con (a) refinamiento bytecode↔modelo,
+  (b) correspondencia SolanaM↔TokenPolicy, (c) refinamiento parcial de `accrue`, (d) semántica
+  SPL/Token-2022, (e) riesgos económicos del THREAT_MODEL, (f) impacto de la lista blanca.
+
+## 2. Refinamiento parcial de `accrue` (salida real)
+
+```
+$ lake build
+✔ [76/80] Built YieldFarm.AccrueRefines (2.5s)
+✔ [78/80] Built YieldFarm (2.2s)
+Build completed successfully (80 jobs).
+
+$ lake env lean scripts/axioms.lean | tail -4
+'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+'YieldFarm.Refines.accrue_early_le_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Refines.accrue_empty_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+## 3. Censo Token-2022 (salida real del script)
+
+```
+{
+  "observed": "2026-12-15T22:29:40.508Z",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "population": "Jupiter verified token list (https://lite-api.jup.ag/tokens/v2/tag?query=verified)",
+  "totalVerifiedTokens": 3852,
+  "token2022Mints": 2532,
+  "token2022ShareOfVerified": 65.73,
+  "mintsWithoutMintExtensions": 4,
+  "mintsWithOnlyExtensions18to23": 267,
+  "mintsWithAnyExtensionOutside18to23": 2261,
+  "extensionTypeCounts": {
+    "1": 91, "3": 22, "4": 2171, "6": 2169, "10": 2, "12": 1691,
+    "14": 2187, "16": 24, "18": 2512, "19": 2512, "25": 2161, "26": 2171, "28": 7
+  }
+}
+```
+
+(`getProgramAccounts` sobre Token-2022 está rechazado por los RPC públicos; el censo usa
+`getMultipleAccounts` mint a mint sobre la lista verificada de Jupiter.)
+
+## 4. Docker con caché (salida real, `logs/docker-buildx-102-cache2.log`)
+
+```
+#13 DONE 1423.7s     # (primera vez: lake build Kit + lean-svm -> caché)
+#15 DONE 1012.3s     # (primera vez: reproduce.sh con cachés)
+#15 DONE 42.8s       # (segunda vez tras cambiar documentación: reproduce.sh reutiliza todo)
+exit=0
+102 ok, 0 fallos
+docker run --rm yield-farm-repro sha256sum build/yield_farm.so
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+```
+
+## 5. verify con `accF/S` (salida real)
+
+```
+acc alcanzado   accW 2 accF 12297829382473034410 (accF/S = 0.6667)
+ok   stake vault == total == Σ amounts (vault 1500000, total 1500000, Σ amounts 1500000)
+ok   reward vault >= Σ owed (vault 2733334, Σ owed 2733333)
+ok   paid + Σ owed <= presupuesto (paid 1266666 + owed 2733333 <= 4000000)
+ok   reward vault + paid == presupuesto (2733334 + 1266666 == 4000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+```
+
+## 6. Estado del binario
+
+`build/yield_farm.so` no cambió en esta ronda (el programa no se tocó): 20 672 bytes, SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; `reproduce.sh` reconstruye
+el mismo hash, devnet sigue en ese binario y `logs/tests.log` da `102 ok, 0 fallos`.
+
+## 7. Limitaciones y pendientes
+
+* Refinamiento parcial de `accrue`: sólo las dos ramas tempranas; la rama general y la prueba de
+  refinamiento bytecode (`lsk prove`) siguen pendientes.
+* Correspondencia SolanaM↔TokenPolicy: argumento informal; falta el lema formal de lectura de
+  memoria (`mintExts_reads_exactly_tlv`).
+* Censo: muestra de la lista verificada de Jupiter, no de toda la cadena; la whitelist conservadora
+  rechaza ~89,3 % de los mints Token-2022 de esa muestra.
+* Auditoría externa y `scripts/finalize.sh --execute` siguen pendientes (condicionado a la auditoría).

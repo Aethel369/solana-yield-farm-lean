@@ -583,8 +583,10 @@ async function verifyCmd(conn: Connection, farmKey: PublicKey): Promise<number> 
       `${marksBad} posiciones con mark > acc`,
     ],
   ];
+  const fracScaled = (acc.accF * 10000n + S / 2n) / S;
+  const fracStr = (Number(fracScaled) / 10000).toFixed(4);
   console.log("verify granja", farmKey.toBase58(), "— slot", slot.toString(), "— posiciones", raw.length);
-  console.log("acc alcanzado   accW", acc.accW.toString(), "accF", acc.accF.toString());
+  console.log("acc alcanzado   accW", acc.accW.toString(), "accF", acc.accF.toString(), `(accF/S = ${fracStr})`);
   let failed = 0;
   for (const [name, ok, detail] of checks) {
     if (!ok) failed += 1;

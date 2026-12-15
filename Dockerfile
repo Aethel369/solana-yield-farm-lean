@@ -34,10 +34,25 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
       | sh -s -- -y --default-toolchain 1.100.1 --profile minimal --no-modify-path
 
 WORKDIR /work
+
+# Pre-descarga y compila las dependencias fijadas (Lean 4.36.0 + lean-solana-kit/lean-svm) antes
+# de copiar el código: esta capa sólo se invalida si cambian lakefile/lake-manifest/lean-toolchain.
+# Los montajes de caché de BuildKit conservan .lake, tests/target y los registros de cargo entre
+# builds (una re-verificación tras cambiar el código fuente reutiliza Lean/Kit/lean-svm y crates).
+COPY lean-toolchain lakefile.toml lake-manifest.json ./
+RUN --mount=type=cache,target=/work/.lake \
+    --mount=type=cache,target=/opt/cargo/registry \
+    --mount=type=cache,target=/opt/cargo/git \
+    lake build Kit && lake exe lean-svm --help >/dev/null
+
 COPY . .
 
 # Build limpio + hash + proofs + pruebas LiteSVM; las salidas quedan en /work/logs.
-RUN ./scripts/reproduce.sh
+RUN --mount=type=cache,target=/work/.lake \
+    --mount=type=cache,target=/work/tests/target \
+    --mount=type=cache,target=/opt/cargo/registry \
+    --mount=type=cache,target=/opt/cargo/git \
+    ./scripts/reproduce.sh
 
 FROM debian:bookworm-slim AS artifact
 

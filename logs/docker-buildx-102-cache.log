@@ -1,0 +1,1136 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.24kB 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.1s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/debian:bookworm-slim
+#4 DONE 0.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 92B done
+#5 DONE 0.0s
+
+#6 [build 1/9] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#6 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 0.0s done
+#6 DONE 0.0s
+
+#7 [build 2/9] RUN apt-get update && apt-get install -y --no-install-recommends       ca-certificates curl git make build-essential clang lld pkg-config libssl-dev     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [build 3/9] RUN curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh       | sh -s -- -y --default-toolchain none
+#8 CACHED
+
+#9 [build 4/9] RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs       | sh -s -- -y --default-toolchain 1.100.1 --profile minimal --no-modify-path
+#9 CACHED
+
+#10 [build 5/9] WORKDIR /work
+#10 CACHED
+
+#11 [internal] load build context
+#11 transferring context: 559.47kB 0.6s done
+#11 DONE 0.6s
+
+#12 [build 6/9] COPY lean-toolchain lakefile.toml lake-manifest.json ./
+#12 DONE 0.1s
+
+#13 [build 7/9] RUN --mount=type=cache,target=/work/.lake     --mount=type=cache,target=/opt/cargo/registry     --mount=type=cache,target=/opt/cargo/git     lake build Kit && lake exe lean-svm --help >/dev/null
+#13 2.297 info: downloading https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst
+#13 96.98 info: installing /opt/elan/toolchains/leanprover--lean4---v4.36.0
+#13 184.2 info: lean-solana-kit: materializing new dependency
+#13 184.2 info: lean-solana-kit: fetching revision '490190a5da8e195a93a172203863c15a6e5abf7f' from https://github.com/Lean-Client/lean-solana-kit
+#13 185.6 info: lean-solana-kit: checking out revision '490190a5da8e195a93a172203863c15a6e5abf7f'
+#13 187.9 info: lean-svm: materializing new dependency
+#13 187.9 info: lean-svm: fetching revision '0b534f9df7dbb53c39579a1c89f827b26ae20e42' from https://github.com/aeyakovenko/lean-svm
+#13 188.7 info: lean-svm: checking out revision '0b534f9df7dbb53c39579a1c89f827b26ae20e42'
+#13 201.0 ✔ [2/12] Built LeanSVM.Types (9.5s)
+#13 213.1 ✔ [4/18] Built LeanSVM.Sha256 (21s)
+#13 216.8 ✔ [6/22] Built LeanSVM.SBPF.ISA (15s)
+#13 221.9 ✔ [8/28] Built LeanSVM.Compiler.IR (4.8s)
+#13 223.0 ✔ [9/28] Built LeanSVM.SBPF.ELF (1.1s)
+#13 225.7 ✔ [10/30] Built LeanSVM.SBPF.Peephole (2.7s)
+#13 248.1 ✔ [14/32] Built LeanSVM.Compiler.RegAlloc (22s)
+#13 275.4 ✔ [16/65] Built LeanSVM.Compiler.Optimize (27s)
+#13 281.4 ✔ [19/65] Built LeanSVM.Compiler.CodeGen (5.0s)
+#13 290.7 ✔ [21/65] Built LeanSVM.Compiler.Validate (9.3s)
+#13 316.1 ✔ [23/65] Built LeanSVM.Runtime (102s)
+#13 337.8 ✔ [25/65] Built LeanSVM.Input (21s)
+#13 397.0 ✔ [27/65] Built LeanSVM.Compiler.Lower (80s)
+#13 411.1 ✔ [28/65] Built LeanSVM.Math (73s)
+#13 419.1 ✔ [31/65] Built LeanSVM.Compiler.Driver (7.0s)
+#13 420.8 ✔ [33/65] Built LeanSVM.CPI (23s)
+#13 653.3 ✔ [35/65] Built LeanSVM.Compiler.Proofs (234s)
+#13 660.0 ✔ [37/65] Built LeanSVM (6.7s)
+#13 665.3 ✔ [39/65] Built Kit.Step (5.2s)
+#13 676.5 ✔ [41/65] Built Kit.Pda (11s)
+#13 677.0 ✔ [42/65] Built Kit.Checks (11s)
+#13 693.9 ✔ [45/65] Built Kit.Mem (17s)
+#13 733.5 ✔ [47/65] Built Kit.Keys (39s)
+#13 760.3 ✔ [49/65] Built Kit.MulDiv (66s)
+#13 767.9 ✔ [51/65] Built Kit.Math (7.5s)
+#13 774.0 ✔ [53/65] Built Kit.Lamports (6.1s)
+#13 780.7 ✔ [55/65] Built Kit.Token (6.7s)
+#13 994.0 ✔ [57/65] Built Kit.TokenCall (213s)
+#13 1138.5 ✔ [59/65] Built Kit.TokenMint (144s)
+#13 1249.2 ✔ [61/65] Built Kit.System (110s)
+#13 1253.0 ✔ [63/65] Built Kit (3.8s)
+#13 1253.0 Build completed successfully (65 jobs).
+#13 1255.4 ✔ [33/59] Built LeanSVM.Types:c.o (1.7s)
+#13 1258.4 ✔ [34/59] Built LeanSVM.Sha256:c.o (4.7s)
+#13 1272.4 ✔ [35/59] Built LeanSVM.Runtime:c.o (17s)
+#13 1275.1 ✔ [36/59] Built LeanSVM.Math:c.o (2.6s)
+#13 1276.1 ✔ [37/59] Built LeanSVM.Input:c.o (17s)
+#13 1281.5 ✔ [38/59] Built LeanSVM.CPI:c.o (6.4s)
+#13 1290.1 ✔ [39/59] Built LeanSVM.SBPF.ISA:c.o (14s)
+#13 1292.8 ✔ [40/59] Built LeanSVM.SBPF.ELF:c.o (2.7s)
+#13 1293.0 ✔ [41/59] Built LeanSVM.SBPF.Peephole:c.o (11s)
+#13 1307.6 ✔ [42/59] Built LeanSVM.Compiler.IR:c.o (14s)
+#13 1377.0 ✔ [43/59] Built LeanSVM.Compiler.Lower:c.o (84s)
+#13 1377.2 ✔ [44/59] Built LeanSVM.Compiler.Optimize:c.o (69s)
+#13 1386.4 ✔ [45/59] Built LeanSVM.Compiler.CodeGen:c.o (9.2s)
+#13 1398.4 ✔ [47/59] Built LeanSVM.Compiler.RegAlloc:c.o (21s)
+#13 1398.5 ✔ [50/59] Built LeanSVM.Compiler.Validate:c.o (12s)
+#13 1400.1 ✔ [53/59] Built LeanSVM.Compiler.Driver:c.o (1.7s)
+#13 1400.6 ✔ [54/59] Built LeanSVM:c.o (477ms)
+#13 1406.9 ✔ [55/59] Built Main (6.3s)
+#13 1409.7 ✔ [57/59] Built Main:c.o (2.8s)
+#13 1415.5 ✔ [58/59] Built LeanSVM.Compiler.Proofs:c.o (16s)
+#13 1422.7 ✔ [59/59] Built «lean-svm»:exe (7.2s)
+#13 DONE 1423.7s
+
+#14 [build 8/9] COPY . .
+#14 DONE 3.6s
+
+#15 [build 9/9] RUN --mount=type=cache,target=/work/.lake     --mount=type=cache,target=/work/tests/target     --mount=type=cache,target=/opt/cargo/registry     --mount=type=cache,target=/opt/cargo/git     ./scripts/reproduce.sh
+#15 0.938 == herramientas ==
+#15 1.080 Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+#15 1.268 cargo 1.100.1 (3acc79c0c 2026-11-05)
+#15 1.486 rustc 1.100.1 (20ddd0171 2026-11-25)
+#15 1.513 sha256sum (GNU coreutils) 9.1
+#15 1.514 == sin 'sorry' en la verificación formal ==
+#15 1.519 == build limpio (sólo build/: los artefactos de cargo se reutilizan) ==
+#15 1.533 lake build YieldFarm.Program
+#15 5.538 ✔ [66/69] Built YieldFarm.TokenPolicy (3.7s)
+#15 11.07 ✔ [68/69] Built YieldFarm.Program (5.6s)
+#15 11.07 Build completed successfully (69 jobs).
+#15 11.08 mkdir -p build
+#15 11.09 lake exe lean-svm build YieldFarm.Program YieldFarm.entrypoint -o build/yield_farm.so
+#15 13.12 [lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+#15 13.12   instructions : 2542 (helpers: 22)
+#15 13.12   .text size   : 20336 bytes
+#15 13.12   .rodata size : 0 bytes
+#15 13.12   stack frame  : 400 bytes (spills: 114)
+#15 13.12   heap alloc   : 0 bytes (zero-allocation)
+#15 13.12   ELF .so size : 20672 bytes
+#15 13.12   output       : build/yield_farm.so
+#15 13.31 == hash del binario ==
+#15 13.31 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+#15 13.31 build/yield_farm.so: OK
+#15 13.32 == proofs (lake build + #print axioms) ==
+#15 13.32 lake build
+#15 15.48 ✔ [70/78] Built YieldFarm.Model (1.8s)
+#15 29.46 ✔ [72/78] Built YieldFarm.Theorems (14s)
+#15 30.68 ✔ [74/78] Built YieldFarm.Overflow (1.2s)
+#15 33.52 ✔ [76/78] Built YieldFarm (2.8s)
+#15 33.52 Build completed successfully (78 jobs).
+#15 33.53 lake env lean scripts/axioms.lean
+#15 36.22 'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.reach_solvent_rewards' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.reach_solvent_stake' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.withdraw_succeeds' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.withdraw_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.claim_twice_second_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.exit_always_succeeds' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.exit_pays_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]
+#15 36.22 'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+#15 36.22 'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+#15 36.40 == pruebas LiteSVM (fuzz estructurado, 3000 pasos) ==
+#15 36.64     Updating crates.io index
+#15 40.99  Downloading crates ...
+#15 41.15   Downloaded ppv-lite86 v0.2.21
+#15 41.16   Downloaded pkcs8 v0.11.0
+#15 41.17   Downloaded polyval v0.6.2
+#15 41.17   Downloaded primefield v0.14.0
+#15 41.18   Downloaded aead v0.5.2
+#15 41.19   Downloaded qstring v0.7.2
+#15 41.20   Downloaded proc-macro-crate v3.5.0
+#15 41.20   Downloaded rand_chacha v0.3.1
+#15 41.20   Downloaded qualifier_attr v0.2.2
+#15 41.21   Downloaded radium v0.7.0
+#15 41.23   Downloaded rand_xorshift v0.3.0
+#15 41.24   Downloaded signature v2.2.0
+#15 41.24   Downloaded solana-instructions-sysvar v2.2.2
+#15 41.24   Downloaded solana-keccak-hasher v3.1.0
+#15 41.27   Downloaded solana-address v1.1.0
+#15 41.27   Downloaded solana-compute-budget-interface v3.1.0
+#15 41.28   Downloaded solana-borsh v3.0.2
+#15 41.28   Downloaded solana-define-syscall v4.0.1
+#15 41.28   Downloaded solana-define-syscall v5.4.0
+#15 41.29   Downloaded solana-keypair v3.1.2
+#15 41.29   Downloaded proc-macro-crate v0.1.5
+#15 41.30   Downloaded rfc6979 v0.6.0
+#15 41.31   Downloaded ark-ff-macros v0.4.2
+#15 41.33   Downloaded rustc_version v0.4.1
+#15 41.33   Downloaded solana-bincode v3.1.0
+#15 41.33   Downloaded solana-hash v2.3.0
+#15 41.34   Downloaded ark-poly v0.4.2
+#15 41.35   Downloaded solana-builtins-default-costs v4.3.2
+#15 41.35   Downloaded solana-fee v4.3.2
+#15 41.35   Downloaded serde_bytes v0.11.19
+#15 41.35   Downloaded solana-clock v4.0.0
+#15 41.36   Downloaded solana-derivation-path v2.2.1
+#15 41.36   Downloaded solana-epoch-rewards v3.2.0
+#15 41.36   Downloaded ark-ff-macros v0.5.0
+#15 41.36   Downloaded solana-atomic-u64 v3.0.1
+#15 41.37   Downloaded block-buffer v0.9.0
+#15 41.37   Downloaded solana-account-info v2.3.0
+#15 41.37   Downloaded solana-blake3-hasher v3.1.0
+#15 41.38   Downloaded ark-poly v0.5.0
+#15 41.38   Downloaded fnv v1.0.7
+#15 41.39   Downloaded rand_core v0.6.4
+#15 41.39   Downloaded solana-hash v4.6.0
+#15 41.40   Downloaded solana-instructions-sysvar v4.0.0
+#15 41.40   Downloaded five8 v0.2.1
+#15 41.40   Downloaded cfg_aliases v0.2.2
+#15 41.41   Downloaded solana-account-info v3.1.1
+#15 41.41   Downloaded solana-get-sysvar v1.0.0
+#15 41.41   Downloaded solana-instruction v3.5.1
+#15 41.41   Downloaded arrayref v0.3.9
+#15 41.42   Downloaded byte-slice-cast v1.2.3
+#15 41.42   Downloaded solana-curve25519 v2.3.13
+#15 41.43   Downloaded solana-curve25519 v4.0.1
+#15 41.43   Downloaded solana-clock v3.2.1
+#15 41.43   Downloaded solana-derivation-path v3.0.0
+#15 41.44   Downloaded solana-compute-budget v4.3.2
+#15 41.45   Downloaded ark-serialize-derive v0.4.2
+#15 41.45   Downloaded solana-atomic-u64 v2.2.1
+#15 41.45   Downloaded solana-compute-budget-program v4.3.2
+#15 41.45   Downloaded solana-epoch-schedule v3.3.0
+#15 41.46   Downloaded signature v3.0.0
+#15 41.46   Downloaded cpubits v0.1.1
+#15 41.47   Downloaded solana-fee-structure v4.1.0
+#15 41.48   Downloaded solana-cpi v2.2.1
+#15 41.49   Downloaded ark-serialize v0.5.0
+#15 41.49   Downloaded solana-fee-calculator v3.3.0
+#15 41.50   Downloaded solana-cpi v3.1.0
+#15 41.50   Downloaded crypto-common v0.1.7
+#15 41.51   Downloaded solana-feature-gate-interface v4.0.0
+#15 41.52   Downloaded solana-address-lookup-table-interface v3.2.0
+#15 41.52   Downloaded solana-hash-512 v1.2.0
+#15 41.53   Downloaded solana-instruction v4.0.0
+#15 41.53   Downloaded cfg-if v1.0.5
+#15 41.54   Downloaded solana-epoch-rewards v2.2.1
+#15 41.54   Downloaded solana-epoch-schedule v2.2.1
+#15 41.54   Downloaded cpufeatures v0.3.1
+#15 41.55   Downloaded base16ct v1.0.0
+#15 41.55   Downloaded darling_macro v0.23.0
+#15 41.55   Downloaded solana-decode-error v2.3.0
+#15 41.56   Downloaded strsim v0.11.1
+#15 41.56   Downloaded solana-fee-calculator v2.2.1
+#15 41.56   Downloaded borsh-derive v0.10.4
+#15 41.57   Downloaded spl-token-group-interface v0.6.0
+#15 41.57   Downloaded eager v0.1.0
+#15 41.58   Downloaded block-buffer v0.10.4
+#15 41.58   Downloaded five8_const v0.1.4
+#15 41.58   Downloaded void v1.0.2
+#15 41.58   Downloaded crypto-common v0.2.2
+#15 41.59   Downloaded curve25519-dalek-derive v0.1.1
+#15 41.59   Downloaded agave-reserved-account-keys v4.3.2
+#15 41.60   Downloaded ark-serialize-derive v0.5.0
+#15 41.60   Downloaded rand_core v0.9.5
+#15 41.61   Downloaded solana-borsh v2.2.1
+#15 41.61   Downloaded rustc-demangle v0.1.28
+#15 41.62   Downloaded digest v0.9.0
+#15 41.62   Downloaded primeorder v0.14.0
+#15 41.64   Downloaded rand_core v0.10.1
+#15 41.64   Downloaded shlex v2.0.1
+#15 41.64   Downloaded solana-account v4.7.0
+#15 41.65   Downloaded generic-array v0.14.7
+#15 41.66   Downloaded base64ct v1.8.3
+#15 41.67   Downloaded sha2 v0.9.9
+#15 41.69   Downloaded quote v1.0.47
+#15 41.71   Downloaded solana-address v2.7.0
+#15 41.72   Downloaded rand_chacha v0.9.0
+#15 41.73   Downloaded sha2 v0.10.9
+#15 41.73   Downloaded block-buffer v0.12.1
+#15 41.74   Downloaded borsh-derive-internal v0.10.4
+#15 41.74   Downloaded crunchy v0.2.4
+#15 41.74   Downloaded sec1 v0.8.1
+#15 41.75   Downloaded rustversion v1.0.23
+#15 41.76   Downloaded solana-instruction-error v2.5.0
+#15 41.76   Downloaded cfg_eval v0.1.2
+#15 41.77   Downloaded solana-signature v2.3.0
+#15 41.77   Downloaded solana-stable-layout v3.0.1
+#15 41.77   Downloaded solana-stake-history v1.1.0
+#15 41.78   Downloaded borsh-schema-derive-internal v0.10.4
+#15 41.78   Downloaded enum-ordinalize v4.4.2
+#15 41.79   Downloaded cpufeatures v0.2.17
+#15 41.79   Downloaded feature-probe v0.1.1
+#15 41.79   Downloaded spl-elgamal-registry v0.2.0
+#15 41.80   Downloaded ark-serialize v0.4.2
+#15 41.80   Downloaded spl-program-error v0.7.0
+#15 41.81   Downloaded spl-program-error-derive v0.5.0
+#15 41.81   Downloaded inout v0.1.4
+#15 41.82   Downloaded solana-last-restart-slot v2.2.1
+#15 41.82   Downloaded solana-msg v2.2.1
+#15 41.82   Downloaded solana-msg v3.1.0
+#15 41.82   Downloaded serdect v0.4.3
+#15 41.83   Downloaded enum-ordinalize-derive v4.4.2
+#15 41.83   Downloaded five8_core v1.0.0
+#15 41.83   Downloaded solana-clock v2.2.3
+#15 41.84   Downloaded solana-instruction v2.3.3
+#15 41.84   Downloaded solana-bn254 v3.2.1
+#15 41.85   Downloaded five8_const v1.0.0
+#15 41.85   Downloaded enum-iterator v2.3.0
+#15 41.85   Downloaded thiserror-impl v1.0.69
+#15 41.86   Downloaded aes-gcm-siv v0.11.1
+#15 41.87   Downloaded ark-bn254 v0.4.0
+#15 41.88   Downloaded darling_macro v0.24.1
+#15 41.89   Downloaded equivalent v1.0.3
+#15 41.90   Downloaded solana-last-restart-slot v3.2.0
+#15 41.91   Downloaded solana-slot-history v3.2.0
+#15 41.91   Downloaded derivation-path v0.2.0
+#15 41.92   Downloaded solana-pubkey v3.0.0
+#15 41.92   Downloaded solana-sha256-hasher v3.1.0
+#15 41.92   Downloaded solana-svm-measure v4.3.2
+#15 41.93   Downloaded solana-program-entrypoint v2.3.0
+#15 41.93   Downloaded solana-security-txt v1.1.3
+#15 41.94   Downloaded solana-sysvar-id v2.2.1
+#15 41.94   Downloaded wnaf v0.14.1
+#15 41.94   Downloaded itoa v1.0.19
+#15 41.95   Downloaded solana-builtins v4.3.2
+#15 41.95   Downloaded ark-bn254 v0.5.0
+#15 41.96   Downloaded serde_with_macros v3.25.0
+#15 41.96   Downloaded bytemuck_derive v1.12.1
+#15 41.97   Downloaded ark-std v0.5.0
+#15 41.97   Downloaded ascii v0.9.3
+#15 41.98   Downloaded autocfg v1.5.1
+#15 41.99   Downloaded cipher v0.4.4
+#15 41.99   Downloaded proc-macro2 v1.0.107
+#15 42.00   Downloaded ark-std v0.4.0
+#15 42.00   Downloaded funty v2.0.0
+#15 42.01   Downloaded solana-transaction-error v3.4.0
+#15 42.01   Downloaded solana-wincode-varint v1.1.0
+#15 42.01   Downloaded solana-system-interface v3.3.0
+#15 42.02   Downloaded hash32 v0.3.1
+#15 42.02   Downloaded lazy_static v1.5.1
+#15 42.03   Downloaded solana-packet v4.3.0
+#15 42.03   Downloaded solana-program-error v3.0.1
+#15 42.04   Downloaded solana-pubkey v4.3.0
+#15 42.04   Downloaded solana-seed-derivable v2.2.1
+#15 42.04   Downloaded solana-signature v3.5.2
+#15 42.05   Downloaded solana-signer v3.0.1
+#15 42.05   Downloaded solana-transaction-context v4.3.2
+#15 42.05   Downloaded solana-svm-type-overrides v4.3.2
+#15 42.06   Downloaded solana-sysvar v4.2.0
+#15 42.07   Downloaded spki v0.8.1
+#15 42.09   Downloaded spl-discriminator v0.4.1
+#15 42.10   Downloaded tap v1.0.1
+#15 42.11   Downloaded ark-ff-asm v0.5.0
+#15 42.12   Downloaded thiserror v2.0.21
+#15 42.14   Downloaded thiserror-impl v2.0.21
+#15 42.15   Downloaded solana-loader-v3-interface v7.0.0
+#15 42.15   Downloaded unreachable v1.0.0
+#15 42.15   Downloaded solana-loader-v3-interface v8.1.1
+#15 42.16   Downloaded solana-program-pack v2.2.1
+#15 42.16   Downloaded solana-sanitize v3.0.1
+#15 42.16   Downloaded solana-sdk-ids v2.2.1
+#15 42.17   Downloaded solana-svm-timings v4.3.2
+#15 42.17   Downloaded solana-zk-elgamal-proof-interface v0.1.3
+#15 42.18   Downloaded opaque-debug v0.3.1
+#15 42.18   Downloaded solana-svm-log-collector v4.3.2
+#15 42.18   Downloaded solana-transaction-error v2.2.1
+#15 42.19   Downloaded solana-program-entrypoint v3.1.1
+#15 42.19   Downloaded zeroize_derive v1.5.0
+#15 42.19   Downloaded solana-serialize-utils v2.2.1
+#15 42.20   Downloaded spl-discriminator-syn v0.2.1
+#15 42.21   Downloaded ident_case v1.0.1
+#15 42.21   Downloaded solana-signer v2.2.1
+#15 42.21   Downloaded spl-discriminator-derive v0.2.0
+#15 42.21   Downloaded zmij v1.0.23
+#15 42.22   Downloaded semver v1.0.28
+#15 42.23   Downloaded sha2 v0.11.2
+#15 42.25   Downloaded solana-big-mod-exp v4.0.0
+#15 42.25   Downloaded cmov v0.5.4
+#15 42.26   Downloaded solana-compute-budget-instruction v4.3.2
+#15 42.26   Downloaded unicode-ident v1.0.27
+#15 42.28   Downloaded borsh v0.10.4
+#15 42.30   Downloaded bs58 v0.5.1
+#15 42.32   Downloaded ansi_term v0.12.1
+#15 42.34   Downloaded digest v0.10.7
+#15 42.35   Downloaded bincode v1.3.3
+#15 42.36   Downloaded pbkdf2 v0.11.0
+#15 42.38   Downloaded solana-nullable v1.3.0
+#15 42.39   Downloaded five8_core v0.1.2
+#15 42.39   Downloaded either v1.19.0
+#15 42.40   Downloaded solana-bls-signatures v3.4.0
+#15 42.41   Downloaded solana-bls12-381-syscall v0.1.1
+#15 42.42   Downloaded solana-rent v4.4.0
+#15 42.42   Downloaded ff v0.13.1
+#15 42.43   Downloaded foldhash v0.1.5
+#15 42.43   Downloaded serde_core v1.0.229
+#15 42.44   Downloaded serde_derive v1.0.229
+#15 42.46   Downloaded solana-poseidon v4.0.0
+#15 42.46   Downloaded solana-sdk-macro v2.2.1
+#15 42.46   Downloaded spl-token-confidential-transfer-proof-generation v0.4.1
+#15 42.46   Downloaded solana-slot-history v2.2.1
+#15 42.48   Downloaded solana-sdk-macro v3.0.1
+#15 42.48   Downloaded rand v0.8.8
+#15 42.51   Downloaded spl-token-confidential-transfer-proof-extraction v0.3.0
+#15 42.52   Downloaded universal-hash v0.5.1
+#15 42.53   Downloaded constant_time_eq v0.6.2
+#15 42.55   Downloaded ctr v0.9.2
+#15 42.57   Downloaded digest v0.11.3
+#15 42.58   Downloaded enum-iterator-derive v1.5.0
+#15 42.58   Downloaded ff v0.14.0
+#15 42.59   Downloaded five8 v1.0.0
+#15 42.59   Downloaded solana-stake-interface v1.2.1
+#15 42.60   Downloaded thiserror v1.0.69
+#15 42.61   Downloaded keccak v0.1.6
+#15 42.61   Downloaded solana-short-vec v3.3.0
+#15 42.62   Downloaded toml_datetime v1.1.3+spec-1.1.0
+#15 42.62   Downloaded percent-encoding v2.3.2
+#15 42.62   Downloaded const-oid v0.9.6
+#15 42.63   Downloaded group v0.14.0
+#15 42.63   Downloaded borsh-derive v1.8.1
+#15 42.65   Downloaded bv v0.11.1
+#15 42.66   Downloaded byteorder v1.5.0
+#15 42.67   Downloaded num_cpus v1.17.0
+#15 42.68   Downloaded solana-precompile-error v3.0.0
+#15 42.68   Downloaded solana-program-error v2.2.2
+#15 42.68   Downloaded solana-program-memory v2.3.1
+#15 42.68   Downloaded solana-program-memory v3.1.0
+#15 42.69   Downloaded solana-seed-derivable v3.0.1
+#15 42.69   Downloaded solana-sha512-hasher v1.0.1
+#15 42.69   Downloaded solana-svm-callback v4.3.2
+#15 42.69   Downloaded solana-svm-feature-set v4.3.2
+#15 42.70   Downloaded solana-loader-v4-interface v3.1.0
+#15 42.70   Downloaded solana-slot-hashes v2.2.1
+#15 42.70   Downloaded solana-system-interface v1.0.0
+#15 42.70   Downloaded arrayvec v0.7.9
+#15 42.72   Downloaded solana-bpf-loader-program v4.3.2
+#15 42.74   Downloaded toml v0.5.11
+#15 42.76   Downloaded pastey v0.2.3
+#15 42.78   Downloaded agave-feature-set v4.3.2
+#15 42.78   Downloaded hmac v0.12.1
+#15 42.79   Downloaded solana-pubkey v2.4.0
+#15 42.79   Downloaded version_check v0.9.5
+#15 42.79   Downloaded spl-memo v6.0.0
+#15 42.80   Downloaded solana-sysvar-id v3.1.0
+#15 42.80   Downloaded spki v0.7.3
+#15 42.81   Downloaded subtle v2.6.1
+#15 42.81   Downloaded num-derive v0.4.2
+#15 42.82   Downloaded solana-secp256k1-recover v3.3.1
+#15 42.82   Downloaded solana-svm-transaction v5.0.0
+#15 42.83   Downloaded threadpool v1.8.1
+#15 42.83   Downloaded solana-sanitize v2.2.1
+#15 42.83   Downloaded solana-serialize-utils v3.1.2
+#15 42.83   Downloaded ark-ff-asm v0.4.2
+#15 42.84   Downloaded libsecp256k1-gen-ecmult v0.3.0
+#15 42.84   Downloaded merlin v3.0.0
+#15 42.84   Downloaded rand v0.9.5
+#15 42.86   Downloaded solana-vote-interface v6.1.0
+#15 42.86   Downloaded pairing v0.23.0
+#15 42.87   Downloaded spl-type-length-value v0.8.0
+#15 42.87   Downloaded solana-zk-token-proof-program v4.3.2
+#15 42.88   Downloaded libsecp256k1-gen-genmult v0.3.0
+#15 42.88   Downloaded solana-native-token v3.0.0
+#15 42.88   Downloaded solana-nonce v3.3.0
+#15 42.89   Downloaded solana-native-token v2.3.0
+#15 42.89   Downloaded solana-program-option v2.2.1
+#15 42.89   Downloaded solana-sdk-ids v3.1.0
+#15 42.90   Downloaded solana-nonce-account v4.3.0
+#15 42.90   Downloaded solana-rent v2.2.1
+#15 42.90   Downloaded once_cell v1.21.4
+#15 42.92   Downloaded solana-seed-phrase v3.0.1
+#15 42.92   Downloaded zeroize v1.9.2
+#15 42.93   Downloaded num-integer v0.1.47
+#15 42.94   Downloaded solana-sha256-hasher v2.3.0
+#15 42.95   Downloaded spl-token-metadata-interface v0.7.0
+#15 42.95   Downloaded num_enum v0.7.6
+#15 42.97   Downloaded darling v0.23.0
+#15 42.99   Downloaded ecdsa v0.17.0
+#15 43.00   Downloaded find-msvc-tools v0.1.16
+#15 43.00   Downloaded serde v1.0.229
+#15 43.01   Downloaded ed25519 v2.2.3
+#15 43.02   Downloaded educe v0.6.0
+#15 43.04   Downloaded paste v1.0.15
+#15 43.05   Downloaded toml_parser v1.1.7+spec-1.1.0
+#15 43.06   Downloaded pkcs8 v0.10.2
+#15 43.07   Downloaded ark-ec v0.4.2
+#15 43.09   Downloaded spl-transfer-hook-interface v0.10.0
+#15 43.10   Downloaded solana-slot-hashes v3.2.0
+#15 43.10   Downloaded solana-zk-sdk-pod v0.1.2
+#15 43.11   Downloaded spl-token-confidential-transfer-ciphertext-arithmetic v0.3.1
+#15 43.12   Downloaded getrandom v0.2.17
+#15 43.14   Downloaded solana-serde-varint v3.0.1
+#15 43.14   Downloaded getrandom v0.3.4
+#15 43.15   Downloaded solana-seed-phrase v2.2.1
+#15 43.16   Downloaded num_enum_derive v0.7.6
+#15 43.16   Downloaded rand v0.10.4
+#15 43.17   Downloaded allocator-api2 v0.2.22
+#15 43.18   Downloaded wyz v0.5.1
+#15 43.18   Downloaded solana-syscalls v4.3.2
+#15 43.19   Downloaded spl-token v8.0.0
+#15 43.20   Downloaded getrandom v0.4.3
+#15 43.21   Downloaded ahash v0.8.15
+#15 43.22   Downloaded solana-message v4.6.0
+#15 43.23   Downloaded agave-transaction-view v6.1.0
+#15 43.24   Downloaded toml_edit v0.25.21+spec-1.1.0
+#15 43.25   Downloaded aes v0.8.4
+#15 43.26   Downloaded solana-program-runtime v4.3.2
+#15 43.27   Downloaded typenum v1.20.1
+#15 43.29   Downloaded ark-ff v0.4.2
+#15 43.30   Downloaded indexmap v2.14.2
+#15 43.31   Downloaded solana-sysvar v2.3.0
+#15 43.32   Downloaded memchr v2.8.3
+#15 43.34   Downloaded wincode v0.6.3
+#15 43.36   Downloaded serde_json v1.0.154
+#15 43.39   Downloaded spl-token-2022 v8.0.1
+#15 43.42   Downloaded serde_with v3.25.0
+#15 43.46   Downloaded hkdf v0.12.4
+#15 43.47   Downloaded solana-runtime-transaction v4.3.2
+#15 43.48   Downloaded solana-sbpf v0.23.0
+#15 43.50   Downloaded spl-pod v0.5.1
+#15 43.51   Downloaded solana-ed25519 v0.2.4
+#15 43.55   Downloaded syn v3.0.10
+#15 43.59   Downloaded zerocopy v0.8.66
+#15 43.66   Downloaded group v0.13.0
+#15 43.66   Downloaded syn v2.0.119
+#15 43.70   Downloaded light-poseidon v0.2.0
+#15 43.72   Downloaded light-poseidon v0.4.1
+#15 43.74   Downloaded solana-zk-elgamal-proof-program v4.3.2
+#15 43.75   Downloaded wincode-derive v0.5.1
+#15 43.76   Downloaded litesvm v0.18.2
+#15 43.79   Downloaded bytemuck v1.25.2
+#15 43.80   Downloaded blstrs v0.7.1
+#15 43.81   Downloaded bitflags v2.13.2
+#15 43.83   Downloaded elliptic-curve v0.14.3
+#15 43.84   Downloaded derivative v2.2.0
+#15 43.86   Downloaded ctutils v0.4.8
+#15 43.87   Downloaded darling v0.24.1
+#15 43.88   Downloaded libsecp256k1 v0.7.2
+#15 43.89   Downloaded const-oid v0.10.3
+#15 43.91   Downloaded solana-system-program v4.3.2
+#15 43.91   Downloaded uriparse v0.6.4
+#15 43.92   Downloaded log v0.4.35
+#15 43.94   Downloaded ark-ec v0.5.0
+#15 43.95   Downloaded hmac v0.13.0
+#15 43.97   Downloaded hybrid-array v0.4.15
+#15 43.97   Downloaded libsecp256k1-core v0.3.0
+#15 43.98   Downloaded solana-transaction v4.3.0
+#15 43.99   Downloaded sha3 v0.10.9
+#15 44.02   Downloaded darling_core v0.23.0
+#15 44.03   Downloaded spl-tlv-account-resolution v0.10.0
+#15 44.03   Downloaded tinyvec v1.13.3
+#15 44.04   Downloaded borsh v1.8.1
+#15 44.07   Downloaded num-traits v0.2.19
+#15 44.07   Downloaded base64 v0.22.1
+#15 44.08   Downloaded bytes v1.12.2
+#15 44.10   Downloaded darling_core v0.24.1
+#15 44.11   Downloaded solana-vote-program v4.3.2
+#15 44.12   Downloaded ark-ff v0.5.0
+#15 44.14   Downloaded combine v3.8.1
+#15 44.17   Downloaded ed25519-dalek v2.2.0
+#15 44.28   Downloaded der v0.7.10
+#15 44.38   Downloaded hashbrown v0.13.2
+#15 44.41   Downloaded itertools v0.10.5
+#15 44.46   Downloaded der v0.8.3
+#15 44.48   Downloaded k256 v0.14.0
+#15 44.54   Downloaded num-bigint v0.4.8
+#15 44.57   Downloaded itertools v0.12.1
+#15 44.59   Downloaded itertools v0.13.0
+#15 44.61   Downloaded cc v1.12.0
+#15 44.67   Downloaded solana-zk-sdk v7.0.1
+#15 44.72   Downloaded hashbrown v0.17.2
+#15 44.73   Downloaded itertools v0.14.0
+#15 44.76   Downloaded solana-zk-sdk v2.3.13
+#15 44.80   Downloaded hashbrown v0.15.5
+#15 44.82   Downloaded winnow v1.0.5
+#15 44.84   Downloaded itertools v0.15.0
+#15 44.86   Downloaded bitvec v1.1.1
+#15 44.91   Downloaded blake3 v1.8.8
+#15 44.94   Downloaded syn v1.0.109
+#15 44.99   Downloaded curve25519-dalek v4.1.3
+#15 45.14   Downloaded crypto-bigint v0.7.11
+#15 45.18   Downloaded blst v0.3.17
+#15 45.22   Downloaded sha2-const-stable v0.1.0
+#15 45.40   Downloaded libc v0.2.191
+#15 45.94    Compiling proc-macro2 v1.0.107
+#15 45.94    Compiling quote v1.0.47
+#15 47.34    Compiling unicode-ident v1.0.27
+#15 47.70    Compiling libc v0.2.191
+#15 51.32    Compiling cfg-if v1.0.5
+#15 51.47    Compiling syn v2.0.119
+#15 54.40    Compiling version_check v0.9.5
+#15 55.49    Compiling typenum v1.20.1
+#15 59.73    Compiling subtle v2.6.1
+#15 60.23    Compiling generic-array v0.14.7
+#15 60.53    Compiling getrandom v0.2.17
+#15 61.52    Compiling rand_core v0.6.4
+#15 62.31    Compiling syn v3.0.10
+#15 77.23    Compiling zeroize_derive v1.5.0
+#15 78.87    Compiling zeroize v1.9.2
+#15 82.88    Compiling crypto-common v0.1.7
+#15 83.18    Compiling zerocopy v0.8.66
+#15 87.44    Compiling block-buffer v0.10.4
+#15 87.87    Compiling serde_core v1.0.229
+#15 88.54    Compiling digest v0.10.7
+#15 105.5    Compiling serde v1.0.229
+#15 106.2    Compiling serde_derive v1.0.229
+#15 108.8    Compiling autocfg v1.5.1
+#15 110.2    Compiling cpufeatures v0.2.17
+#15 110.3    Compiling num-traits v0.2.19
+#15 110.9    Compiling bytemuck_derive v1.12.1
+#15 115.5    Compiling bytemuck v1.25.2
+#15 121.1    Compiling semver v1.0.28
+#15 122.2    Compiling rustc_version v0.4.1
+#15 123.2    Compiling sha2 v0.10.9
+#15 124.5    Compiling curve25519-dalek-derive v0.1.1
+#15 126.3    Compiling curve25519-dalek v4.1.3
+#15 133.4    Compiling ppv-lite86 v0.2.21
+#15 135.2    Compiling rand_core v0.10.1
+#15 135.7    Compiling thiserror v2.0.21
+#15 136.5    Compiling getrandom v0.4.3
+#15 137.1    Compiling thiserror-impl v2.0.21
+#15 143.1    Compiling ident_case v1.0.1
+#15 143.3    Compiling strsim v0.11.1
+#15 143.7    Compiling feature-probe v0.1.1
+#15 144.1    Compiling bv v0.11.1
+#15 144.3    Compiling darling_core v0.23.0
+#15 148.9    Compiling wincode v0.6.3
+#15 150.4    Compiling pastey v0.2.3
+#15 151.9    Compiling five8_core v1.0.0
+#15 152.1    Compiling getrandom v0.3.4
+#15 152.9    Compiling solana-sanitize v3.0.1
+#15 153.2    Compiling five8 v1.0.0
+#15 154.5    Compiling rand_core v0.9.5
+#15 155.3    Compiling bincode v1.3.3
+#15 157.6    Compiling solana-program-error v3.0.1
+#15 157.9    Compiling darling_macro v0.23.0
+#15 157.9    Compiling rand_chacha v0.9.0
+#15 158.7    Compiling darling v0.23.0
+#15 158.8    Compiling wincode-derive v0.5.1
+#15 160.1    Compiling rand v0.9.5
+#15 163.7    Compiling five8_const v1.0.0
+#15 164.7    Compiling sha2-const-stable v0.1.0
+#15 165.7    Compiling solana-atomic-u64 v3.0.1
+#15 165.8    Compiling ahash v0.8.15
+#15 166.4    Compiling once_cell v1.21.4
+#15 168.0    Compiling syn v1.0.109
+#15 179.5    Compiling solana-hash v4.6.0
+#15 181.4    Compiling solana-sha256-hasher v3.1.0
+#15 182.0    Compiling solana-address v2.7.0
+#15 184.7    Compiling hashbrown v0.17.2
+#15 187.7    Compiling equivalent v1.0.3
+#15 187.9    Compiling winnow v1.0.5
+#15 194.3    Compiling toml_parser v1.1.7+spec-1.1.0
+#15 198.1    Compiling indexmap v2.14.2
+#15 198.3    Compiling rand_chacha v0.3.1
+#15 201.6    Compiling toml_datetime v1.1.3+spec-1.1.0
+#15 202.1    Compiling rand v0.8.8
+#15 203.5    Compiling toml_edit v0.25.21+spec-1.1.0
+#15 211.0    Compiling hashbrown v0.13.2
+#15 212.4    Compiling proc-macro-crate v3.5.0
+#15 214.9    Compiling solana-pubkey v4.3.0
+#15 215.9    Compiling cfg_aliases v0.2.2
+#15 216.2    Compiling memchr v2.8.3
+#15 216.7    Compiling borsh v1.8.1
+#15 220.5    Compiling borsh-derive v1.8.1
+#15 224.9    Compiling solana-sdk-ids v3.1.0
+#15 226.1    Compiling either v1.19.0
+#15 245.6    Compiling solana-instruction-error v2.5.0
+#15 248.9    Compiling hybrid-array v0.4.15
+#15 251.7    Compiling five8_core v0.1.2
+#15 251.8    Compiling toml v0.5.11
+#15 252.0    Compiling cmov v0.5.4
+#15 253.0    Compiling bs58 v0.5.1
+#15 253.6    Compiling ctutils v0.4.8
+#15 255.0    Compiling five8 v0.2.1
+#15 255.5    Compiling borsh-schema-derive-internal v0.10.4
+#15 256.8    Compiling proc-macro-crate v0.1.5
+#15 258.4    Compiling borsh-derive-internal v0.10.4
+#15 259.8    Compiling const-oid v0.10.3
+#15 260.3    Compiling solana-sanitize v2.2.1
+#15 260.6    Compiling borsh-derive v0.10.4
+#15 261.3    Compiling solana-atomic-u64 v2.2.1
+#15 261.4    Compiling borsh v0.10.4
+#15 261.4    Compiling solana-hash v2.3.0
+#15 262.6    Compiling crypto-common v0.2.2
+#15 268.1    Compiling solana-sha256-hasher v2.3.0
+#15 268.8    Compiling five8_const v0.1.4
+#15 269.7    Compiling solana-decode-error v2.3.0
+#15 269.8    Compiling lazy_static v1.5.1
+#15 270.0    Compiling solana-pubkey v2.4.0
+#15 270.4    Compiling block-buffer v0.12.1
+#15 270.9    Compiling zmij v1.0.23
+#15 271.4    Compiling base64 v0.22.1
+#15 273.4    Compiling digest v0.11.3
+#15 273.6    Compiling solana-instruction v4.0.0
+#15 274.1    Compiling serde_json v1.0.154
+#15 274.2    Compiling solana-instruction v3.5.1
+#15 274.5    Compiling itoa v1.0.19
+#15 275.3    Compiling solana-sysvar-id v3.1.0
+#15 276.0    Compiling solana-get-sysvar v1.0.0
+#15 276.4    Compiling foldhash v0.1.5
+#15 277.4    Compiling allocator-api2 v0.2.22
+#15 279.5    Compiling hashbrown v0.15.5
+#15 284.5    Compiling solana-sdk-macro v3.0.1
+#15 285.9    Compiling byteorder v1.5.0
+#15 287.5    Compiling cpufeatures v0.3.1
+#15 287.8    Compiling shlex v2.0.1
+#15 288.4    Compiling find-msvc-tools v0.1.16
+#15 289.1    Compiling cc v1.12.0
+#15 291.6    Compiling solana-instruction v2.3.3
+#15 292.8    Compiling arrayvec v0.7.9
+#15 293.9    Compiling log v0.4.35
+#15 294.6    Compiling rustversion v1.0.23
+#15 295.4    Compiling sha2 v0.11.2
+#15 297.3    Compiling signature v2.2.0
+#15 303.6    Compiling ed25519 v2.2.3
+#15 304.3    Compiling solana-ed25519 v0.2.4
+#15 304.7    Compiling hmac v0.12.1
+#15 305.1    Compiling rand v0.10.4
+#15 305.6    Compiling pbkdf2 v0.11.0
+#15 305.9    Compiling solana-sdk-ids v2.2.1
+#15 306.4    Compiling solana-transaction-error v3.4.0
+#15 306.8    Compiling solana-clock v4.0.0
+#15 307.5    Compiling bitflags v2.13.2
+#15 308.9    Compiling solana-program-memory v3.1.0
+#15 309.2    Compiling solana-account-info v3.1.1
+#15 309.9    Compiling solana-clock v3.2.1
+#15 310.1    Compiling constant_time_eq v0.6.2
+#15 310.5    Compiling solana-epoch-schedule v3.3.0
+#15 311.6    Compiling opaque-debug v0.3.1
+#15 312.1    Compiling blake3 v1.8.8
+#15 312.7    Compiling num-derive v0.4.2
+#15 316.5    Compiling solana-signature v3.5.2
+#15 318.0    Compiling solana-signer v3.0.1
+#15 319.3    Compiling percent-encoding v2.3.2
+#15 320.3    Compiling solana-msg v2.2.1
+#15 320.4    Compiling keccak v0.1.6
+#15 326.1    Compiling fnv v1.0.7
+#15 326.2    Compiling uriparse v0.6.4
+#15 329.0    Compiling solana-program-error v2.2.2
+#15 329.5    Compiling qstring v0.7.2
+#15 336.2    Compiling solana-fee-calculator v3.3.0
+#15 337.0    Compiling solana-rent v4.4.0
+#15 337.7    Compiling solana-slot-hashes v3.2.0
+#15 339.2    Compiling num-integer v0.1.47
+#15 339.9    Compiling inout v0.1.4
+#15 340.3    Compiling solana-define-syscall v4.0.1
+#15 340.4    Compiling thiserror v1.0.69
+#15 341.1    Compiling derivation-path v0.2.0
+#15 341.7    Compiling num-bigint v0.4.8
+#15 342.1    Compiling solana-program-entrypoint v3.1.1
+#15 342.6    Compiling cipher v0.4.4
+#15 348.9    Compiling sha3 v0.10.9
+#15 350.6    Compiling solana-stake-history v1.1.0
+#15 351.5    Compiling solana-epoch-rewards v3.2.0
+#15 352.2    Compiling solana-last-restart-slot v3.2.0
+#15 352.6    Compiling solana-slot-history v3.2.0
+#15 353.5    Compiling solana-short-vec v3.3.0
+#15 354.3    Compiling serde_bytes v0.11.19
+#15 355.2    Compiling solana-sysvar v4.2.0
+#15 364.7    Compiling universal-hash v0.5.1
+#15 365.0    Compiling thiserror-impl v1.0.69
+#15 365.7    Compiling paste v1.0.15
+#15 366.4    Compiling polyval v0.6.2
+#15 367.4    Compiling solana-account v4.7.0
+#15 369.4    Compiling solana-message v4.6.0
+#15 369.6    Compiling aes v0.8.4
+#15 374.7    Compiling ctr v0.9.2
+#15 375.4    Compiling aead v0.5.2
+#15 375.8    Compiling solana-msg v3.1.0
+#15 375.9    Compiling void v1.0.2
+#15 376.1    Compiling unreachable v1.0.0
+#15 376.3    Compiling solana-system-interface v3.3.0
+#15 379.9    Compiling aes-gcm-siv v0.11.1
+#15 380.5    Compiling solana-transaction v4.3.0
+#15 385.4    Compiling merlin v3.0.0
+#15 386.2    Compiling solana-serialize-utils v3.1.2
+#15 386.7    Compiling solana-svm-feature-set v4.3.2
+#15 386.9    Compiling ascii v0.9.3
+#15 388.8    Compiling combine v3.8.1
+#15 389.2    Compiling solana-svm-transaction v5.0.0
+#15 390.0    Compiling hash32 v0.3.1
+#15 390.3    Compiling enum-iterator-derive v1.5.0
+#15 393.8    Compiling solana-program-memory v2.3.1
+#15 394.1    Compiling crunchy v0.2.4
+#15 394.6    Compiling rustc-demangle v0.1.28
+#15 400.1    Compiling solana-account-info v2.3.0
+#15 400.8    Compiling enum-iterator v2.3.0
+#15 408.4    Compiling solana-sbpf v0.23.0
+#15 408.7    Compiling solana-instructions-sysvar v4.0.0
+#15 410.2    Compiling solana-sysvar-id v2.2.1
+#15 410.3    Compiling itertools v0.14.0
+#15 419.4    Compiling solana-precompile-error v3.0.0
+#15 419.7    Compiling solana-fee-structure v4.1.0
+#15 420.0    Compiling eager v0.1.0
+#15 420.2    Compiling radium v0.7.0
+#15 420.6    Compiling solana-svm-timings v4.3.2
+#15 422.0    Compiling solana-svm-callback v4.3.2
+#15 422.2    Compiling solana-loader-v3-interface v7.0.0
+#15 423.6    Compiling solana-transaction-context v4.3.2
+#15 430.2    Compiling solana-derivation-path v2.2.1
+#15 431.9    Compiling solana-svm-log-collector v4.3.2
+#15 432.2    Compiling solana-transaction-error v2.2.1
+#15 432.8    Compiling solana-stable-layout v3.0.1
+#15 433.1    Compiling solana-signature v2.3.0
+#15 434.2    Compiling solana-svm-type-overrides v4.3.2
+#15 434.4    Compiling enum-ordinalize-derive v4.4.2
+#15 436.3    Compiling cpubits v0.1.1
+#15 436.5    Compiling tap v1.0.1
+#15 436.8    Compiling solana-svm-measure v4.3.2
+#15 437.1    Compiling solana-program-runtime v4.3.2
+#15 467.6    Compiling wyz v0.5.1
+#15 468.5    Compiling crypto-bigint v0.7.11
+#15 478.3    Compiling enum-ordinalize v4.4.2
+#15 478.4    Compiling solana-signer v2.2.1
+#15 480.4    Compiling solana-seed-derivable v2.2.1
+#15 481.5    Compiling solana-seed-phrase v2.2.1
+#15 482.4    Compiling der v0.8.3
+#15 489.2    Compiling itertools v0.12.1
+#15 497.6    Compiling ark-std v0.5.0
+#15 498.0    Compiling ff v0.14.0
+#15 498.4    Compiling ark-serialize-derive v0.5.0
+#15 498.7    Compiling funty v2.0.0
+#15 499.5    Compiling ark-serialize v0.5.0
+#15 502.2    Compiling bitvec v1.1.1
+#15 504.3    Compiling solana-zk-sdk v2.3.13
+#15 513.8    Compiling educe v0.6.0
+#15 525.1    Compiling ark-ff-macros v0.5.0
+#15 528.0    Compiling solana-seed-phrase v3.0.1
+#15 529.0    Compiling itertools v0.13.0
+#15 535.2    Compiling ark-std v0.4.0
+#15 535.9    Compiling ark-serialize-derive v0.4.2
+#15 537.2    Compiling ark-ff-asm v0.5.0
+#15 538.6    Compiling ark-ff v0.5.0
+#15 550.6    Compiling ark-serialize v0.4.2
+#15 551.9    Compiling ff v0.13.1
+#15 552.4    Compiling group v0.14.0
+#15 553.2    Compiling spki v0.8.1
+#15 554.1    Compiling ark-ff-macros v0.4.2
+#15 557.3    Compiling digest v0.9.0
+#15 557.5    Compiling blst v0.3.17
+#15 558.4    Compiling solana-sdk-macro v2.2.1
+#15 560.2    Compiling itertools v0.10.5
+#15 563.4    Compiling derivative v2.2.0
+#15 565.2    Compiling ark-ff-asm v0.4.2
+#15 566.7    Compiling rand_xorshift v0.3.0
+#15 567.1    Compiling num_cpus v1.17.0
+#15 570.8    Compiling solana-program-option v2.2.1
+#15 571.5    Compiling base16ct v1.0.0
+#15 572.1    Compiling sec1 v0.8.1
+#15 572.3    Compiling libsecp256k1-core v0.3.0
+#15 575.1    Compiling ark-ff v0.4.2
+#15 575.4    Compiling threadpool v1.8.1
+#15 579.9    Compiling group v0.13.0
+#15 581.0    Compiling ark-poly v0.5.0
+#15 601.7    Compiling pkcs8 v0.11.0
+#15 606.0    Compiling ed25519-dalek v2.2.0
+#15 606.7    Compiling darling_core v0.24.1
+#15 622.1    Compiling darling_macro v0.24.1
+#15 622.9    Compiling solana-keypair v3.1.2
+#15 624.6    Compiling elliptic-curve v0.14.3
+#15 627.0    Compiling spl-discriminator-syn v0.2.1
+#15 627.6    Compiling ark-poly v0.4.2
+#15 628.6    Compiling ark-ec v0.5.0
+#15 633.7    Compiling pairing v0.23.0
+#15 633.9    Compiling spl-pod v0.5.1
+#15 635.5    Compiling primefield v0.14.0
+#15 636.5    Compiling hmac v0.13.0
+#15 637.1    Compiling byte-slice-cast v1.2.3
+#15 638.1    Compiling arrayref v0.3.9
+#15 638.3    Compiling blstrs v0.7.1
+#15 638.6    Compiling ark-bn254 v0.5.0
+#15 643.8    Compiling rfc6979 v0.6.0
+#15 644.4    Compiling wnaf v0.14.1
+#15 645.0    Compiling ark-ec v0.4.2
+#15 645.4    Compiling spl-discriminator-derive v0.2.0
+#15 645.9    Compiling agave-feature-set v4.3.2
+#15 653.8    Compiling darling v0.24.1
+#15 653.9    Compiling libsecp256k1-gen-genmult v0.3.0
+#15 654.3    Compiling libsecp256k1-gen-ecmult v0.3.0
+#15 654.6    Compiling solana-packet v4.3.0
+#15 655.8    Compiling signature v3.0.0
+#15 656.6    Compiling ecdsa v0.17.0
+#15 657.7    Compiling libsecp256k1 v0.7.2
+#15 658.1    Compiling serde_with_macros v3.25.0
+#15 660.0    Compiling ark-bn254 v0.4.0
+#15 661.2    Compiling spl-discriminator v0.4.1
+#15 661.7    Compiling primeorder v0.14.0
+#15 661.9    Compiling solana-cpi v2.2.1
+#15 662.3    Compiling solana-serialize-utils v2.2.1
+#15 662.9    Compiling block-buffer v0.9.0
+#15 663.1    Compiling solana-nullable v1.3.0
+#15 663.4    Compiling solana-zk-sdk-pod v0.1.2
+#15 664.1    Compiling k256 v0.14.0
+#15 665.3    Compiling sha2 v0.9.9
+#15 674.6    Compiling solana-instructions-sysvar v2.2.2
+#15 675.9    Compiling serde_with v3.25.0
+#15 680.0    Compiling light-poseidon v0.2.0
+#15 688.5    Compiling light-poseidon v0.4.1
+#15 694.5    Compiling solana-clock v2.2.3
+#15 694.9    Compiling solana-program-entrypoint v2.3.0
+#15 695.5    Compiling solana-derivation-path v3.0.0
+#15 696.8    Compiling solana-system-interface v1.0.0
+#15 698.3    Compiling solana-bincode v3.1.0
+#15 698.5    Compiling cfg_eval v0.1.2
+#15 699.2    Compiling solana-hash-512 v1.2.0
+#15 699.4    Compiling solana-sha512-hasher v1.0.1
+#15 699.6    Compiling solana-stake-interface v1.2.1
+#15 700.0    Compiling solana-seed-derivable v3.0.1
+#15 700.2    Compiling solana-poseidon v4.0.0
+#15 719.0    Compiling solana-secp256k1-recover v3.3.1
+#15 720.0    Compiling solana-zk-elgamal-proof-interface v0.1.3
+#15 721.5    Compiling spl-type-length-value v0.8.0
+#15 722.7    Compiling solana-bls12-381-syscall v0.1.1
+#15 726.1    Compiling solana-bn254 v3.2.1
+#15 758.6    Compiling solana-epoch-rewards v2.2.1
+#15 759.3    Compiling solana-last-restart-slot v2.2.1
+#15 759.8    Compiling solana-rent v2.2.1
+#15 760.4    Compiling solana-epoch-schedule v2.2.1
+#15 761.2    Compiling spl-program-error-derive v0.5.0
+#15 763.7    Compiling solana-slot-history v2.2.1
+#15 764.7    Compiling solana-slot-hashes v2.2.1
+#15 766.4    Compiling solana-keccak-hasher v3.1.0
+#15 767.4    Compiling solana-big-mod-exp v4.0.0
+#15 768.9    Compiling solana-blake3-hasher v3.1.0
+#15 769.4    Compiling solana-nonce v3.3.0
+#15 771.7    Compiling solana-cpi v3.1.0
+#15 772.2    Compiling hkdf v0.12.4
+#15 773.0    Compiling solana-fee-calculator v2.2.1
+#15 774.2    Compiling solana-wincode-varint v1.1.0
+#15 774.6    Compiling solana-curve25519 v4.0.1
+#15 782.3    Compiling solana-curve25519 v2.3.13
+#15 790.0    Compiling solana-serde-varint v3.0.1
+#15 790.5    Compiling solana-define-syscall v5.4.0
+#15 790.7    Compiling solana-syscalls v4.3.2
+#15 815.0    Compiling solana-vote-interface v6.1.0
+#15 840.1    Compiling solana-sysvar v2.3.0
+#15 842.6    Compiling solana-zk-sdk v7.0.1
+#15 889.9    Compiling solana-nonce-account v4.3.0
+#15 891.6    Compiling spl-program-error v0.7.0
+#15 892.0    Compiling solana-bls-signatures v3.4.0
+#15 896.4    Compiling solana-builtins-default-costs v4.3.2
+#15 896.5    Compiling solana-compute-budget v4.3.2
+#15 896.9    Compiling solana-compute-budget-interface v3.1.0
+#15 897.4    Compiling solana-borsh v3.0.2
+#15 897.9    Compiling num_enum_derive v0.7.6
+#15 898.2    Compiling solana-address v1.1.0
+#15 898.4    Compiling qualifier_attr v0.2.2
+#15 900.8    Compiling bytes v1.12.2
+#15 902.1    Compiling num_enum v0.7.6
+#15 902.5    Compiling solana-bpf-loader-program v4.3.2
+#15 906.1    Compiling agave-transaction-view v6.1.0
+#15 909.0    Compiling solana-pubkey v3.0.0
+#15 909.2    Compiling solana-compute-budget-instruction v4.3.2
+#15 909.9    Compiling solana-vote-program v4.3.2
+#15 910.9    Compiling spl-tlv-account-resolution v0.10.0
+#15 912.9    Compiling solana-system-program v4.3.2
+#15 919.1    Compiling solana-zk-elgamal-proof-program v4.3.2
+#15 923.3    Compiling spl-token-confidential-transfer-proof-extraction v0.3.0
+#15 924.3    Compiling solana-compute-budget-program v4.3.2
+#15 924.6    Compiling solana-zk-token-proof-program v4.3.2
+#15 924.9    Compiling solana-program-pack v2.2.1
+#15 925.1    Compiling solana-borsh v2.2.1
+#15 927.1    Compiling spl-token-metadata-interface v0.7.0
+#15 931.9    Compiling spl-token v8.0.0
+#15 934.1    Compiling solana-builtins v4.3.2
+#15 936.2    Compiling spl-elgamal-registry v0.2.0
+#15 937.6    Compiling spl-transfer-hook-interface v0.10.0
+#15 938.4    Compiling solana-runtime-transaction v4.3.2
+#15 940.2    Compiling solana-loader-v4-interface v3.1.0
+#15 940.4    Compiling spl-token-confidential-transfer-ciphertext-arithmetic v0.3.1
+#15 940.4    Compiling spl-memo v6.0.0
+#15 941.1    Compiling spl-token-group-interface v0.6.0
+#15 941.2    Compiling agave-reserved-account-keys v4.3.2
+#15 942.2    Compiling spl-token-confidential-transfer-proof-generation v0.4.1
+#15 943.6    Compiling solana-fee v4.3.2
+#15 944.0    Compiling solana-loader-v3-interface v8.1.1
+#15 945.3    Compiling solana-feature-gate-interface v4.0.0
+#15 946.3    Compiling solana-address-lookup-table-interface v3.2.0
+#15 946.3    Compiling itertools v0.15.0
+#15 950.2    Compiling ansi_term v0.12.1
+#15 951.7    Compiling solana-native-token v3.0.0
+#15 952.2    Compiling solana-security-txt v1.1.3
+#15 952.3    Compiling solana-native-token v2.3.0
+#15 952.8    Compiling spl-token-2022 v8.0.1
+#15 955.3    Compiling litesvm v0.18.2
+#15 999.9    Compiling yield-farm-tests v0.1.0 (/work/tests)
+#15 1007.8     Finished `release` profile [optimized] target(s) in 16m 11s
+#15 1008.2      Running `tests/target/release/yield-farm-tests`
+#15 1008.2 yield_farm.so 20672 bytes
+#15 1008.2 
+#15 1008.3 ok    abrir: una granja se abre
+#15 1008.3 ok    abrir: el registro guarda vaults, calendario y estado vacío
+#15 1008.3 ok    abrir: todo el presupuesto pasa del fundador al reward vault
+#15 1008.3 ok    abrir: el stake vault queda intacto
+#15 1008.3 ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+#15 1008.3 ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 1008.3 ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 1008.3 ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 1008.3 ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 1008.3 ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 1008.3 ok    depositar: 1000 en la posición nueva
+#15 1008.3 ok    depositar: el farm de la cadena es el del modelo
+#15 1008.3 ok    depositar: la posición de la cadena es la del modelo
+#15 1008.3 ok    depositar: el stake vault tiene el total
+#15 1008.3 ok    depositar: el usuario tiene 9000
+#15 1008.3 ok    depositar: 500 más en la misma posición
+#15 1008.3 ok    depositar: el farm coincide
+#15 1008.3 ok    depositar: la posición coincide
+#15 1008.3 ok    reclamar: paga lo debido
+#15 1008.3 ok    reclamar: lo pagado es lo que dice el modelo
+#15 1008.3 ok    reclamar: due del modelo == owed previo
+#15 1008.3 ok    reclamar: el farm coincide
+#15 1008.3 ok    reclamar: la posición coincide
+#15 1008.3 ok    reclamar: un segundo claim en el mismo slot va bien
+#15 1008.3 ok    reclamar: el segundo claim en el mismo slot paga 0
+#15 1008.3 ok    retirar: 600 (parcial)
+#15 1008.3 ok    retirar: el farm coincide
+#15 1008.3 ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+#15 1008.3 ok    retirar: stake de vuelta al usuario
+#15 1008.3 ok    retirar: el stake vault baja 600
+#15 1008.3 ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+#15 1008.3 ok    retirar: lo cobrado tras retirar es lo del modelo
+#15 1008.3 ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+#15 1008.3 ok    harvest: con una sola cuenta (farm)
+#15 1008.3 ok    harvest: last := slot
+#15 1008.3 ok    harvest: acc subió
+#15 1008.3 ok    harvest: no mueve stake ni pagos
+#15 1008.3 ok    harvest: el farm coincide con el modelo
+#15 1008.3 ok    harvest: un segundo harvest en el mismo slot no cambia nada
+#15 1008.3 ok    harvest: idempotente
+#15 1008.3 ok    salida: emergencia devuelve el stake
+#15 1008.3 ok    salida: devuelve exactamente el stake
+#15 1008.3 ok    salida: el usuario recupera su stake
+#15 1008.3 ok    salida: el stake vault queda a 0
+#15 1008.3 ok    salida: el farm coincide
+#15 1008.3 ok    salida: la posición queda a 0
+#15 1008.3 ok    rechazos: depósito inicial
+#15 1008.3 ok    rechazos: otro usuario con su posición
+#15 1008.3 ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+#15 1008.3 ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+#15 1008.3 ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+#15 1008.3 ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 1008.3 ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+#15 1008.3 ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+#15 1008.3 ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 1008.3 ok    rechazos: depósito en la segunda granja
+#15 1008.3 ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+#15 1008.3 ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+#15 1008.3 ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+#15 1008.3 ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+#15 1008.3 ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+#15 1008.4 ok    vacío: harvest sin nadie en stake
+#15 1008.4 ok    vacío: last := 4000, acc := 0
+#15 1008.4 ok    vacío: el primero entra
+#15 1008.4 ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+#15 1008.4 ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+#15 1008.4 ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+#15 1008.4 ok    vacío: due == 1.000.000
+#15 1008.4 ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+#15 1008.4 ok    borde: depósito de 1 con presupuesto ~u64::MAX
+#15 1008.4 ok    borde: el farm coincide tras el depósito
+#15 1008.4 ok    borde: harvest a mitad del calendario
+#15 1008.4 ok    borde: el farm coincide a mitad (accW = rate·dt)
+#15 1008.4 ok    borde: claim al final del calendario
+#15 1008.4 ok    borde: due = presupuesto exacto
+#15 1008.4 ok    borde: el usuario cobra el presupuesto entero
+#15 1008.4 ok    borde: el reward vault queda a 0
+#15 1008.4 ok    borde: acc = (0, presupuesto) en el tope de u64
+#15 1008.4 ok    borde: accW ≤ u64::MAX sin desbordar
+#15 1008.4 ok    borde: el farm coincide tras el claim
+#15 1008.4 ok    borde: retirar el stake de 1 tras vaciar el reward
+#15 1008.4 ok    borde: stake vault a 0
+#15 1008.4 ok    borde: claim final (ya no queda nada)
+#15 1008.4 ok    borde: el claim final paga 0
+#15 1008.4 ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+#15 1008.4 ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 1008.4 ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+#15 1008.4 ok    token-2022 real: InitializeFarm con mints MetadataPointer
+#15 1008.4 ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+#15 1008.4 ok    token-2022 real: el stake vault tiene 1000
+#15 1008.4 ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+#15 1008.4 ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+#15 1008.4 ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+#15 1008.4 ok    token-2022 real: el usuario recupera su stake
+#15 1008.4 ok    token-2022 real: stake vault a 0
+#15 1012.1   normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+#15 1012.1   largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+#15 1012.1   presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+#15 1012.1   rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+#15 1012.1   total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+#15 1012.1   total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
+#15 1012.1 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+#15 1012.1 
+#15 1012.1 102 ok, 0 fallos
+#15 1012.1 OK: binario, teoremas y pruebas reproducidos.
+#15 DONE 1012.3s
+
+#16 [artifact  2/10] RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates coreutils     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [artifact  3/10] WORKDIR /work
+#17 CACHED
+
+#18 [artifact  4/10] COPY --from=build /work/build/yield_farm.so build/yield_farm.so
+#18 CACHED
+
+#19 [artifact  5/10] COPY --from=build /work/logs logs
+#19 DONE 0.2s
+
+#20 [artifact  6/10] COPY --from=build /work/SHA256SUMS SHA256SUMS
+#20 DONE 0.1s
+
+#21 [artifact  7/10] COPY --from=build /work/README.md /work/AUDIT.md /work/THREAT_MODEL.md ./
+#21 DONE 0.1s
+
+#22 [artifact  8/10] COPY --from=build /work/clients/ts/README.md clients/ts/README.md
+#22 DONE 0.1s
+
+#23 [artifact  9/10] COPY --from=build /work/scripts scripts
+#23 DONE 0.1s
+
+#24 [artifact 10/10] RUN sha256sum -c SHA256SUMS
+#24 0.607 build/yield_farm.so: OK
+#24 DONE 0.7s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 0.5s done
+#25 exporting manifest sha256:6393f539eb43684e7e311c2101cd79dc03ba5da5df6e1f46ee01eb30dce514e2
+#25 exporting manifest sha256:6393f539eb43684e7e311c2101cd79dc03ba5da5df6e1f46ee01eb30dce514e2 0.0s done
+#25 exporting config sha256:23dcf2b70b13a83e900bc9a48680272abb4aaba2f4b9c9691ddc3bc1c3c4bcf1 0.0s done
+#25 exporting attestation manifest sha256:df81bb9b31d113deb31343b6a379546286d8b17c984c7603faf045e8786f8447 0.0s done
+#25 exporting manifest list sha256:07ee81711291c13e6a6131fb7206f49670d6e798eb5e56cadb33c6a0fb256d2a 0.0s done
+#25 naming to docker.io/library/yield-farm-repro:latest
+#25 naming to docker.io/library/yield-farm-repro:latest done
+#25 unpacking to docker.io/library/yield-farm-repro:latest 0.1s done
+#25 DONE 0.9s
+exit=0
+
+== docker run --rm yield-farm-repro sha256sum build/yield_farm.so ==
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+== docker run --rm yield-farm-repro tail -n 2 logs/tests.log ==
+
+102 ok, 0 fallos

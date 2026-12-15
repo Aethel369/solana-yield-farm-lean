@@ -1,0 +1,257 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.24kB 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.1s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.1s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/debian:bookworm-slim
+#4 DONE 0.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 92B 0.0s done
+#5 DONE 0.0s
+
+#6 [build 1/9] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#6 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 0.1s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 524.38kB 1.3s done
+#7 DONE 1.3s
+
+#8 [build 2/9] RUN apt-get update && apt-get install -y --no-install-recommends       ca-certificates curl git make build-essential clang lld pkg-config libssl-dev     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [build 3/9] RUN curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh       | sh -s -- -y --default-toolchain none
+#9 CACHED
+
+#10 [build 4/9] RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs       | sh -s -- -y --default-toolchain 1.100.1 --profile minimal --no-modify-path
+#10 CACHED
+
+#11 [build 5/9] WORKDIR /work
+#11 CACHED
+
+#12 [build 6/9] COPY lean-toolchain lakefile.toml lake-manifest.json ./
+#12 CACHED
+
+#13 [build 7/9] RUN --mount=type=cache,target=/work/.lake     --mount=type=cache,target=/opt/cargo/registry     --mount=type=cache,target=/opt/cargo/git     lake build Kit && lake exe lean-svm --help >/dev/null
+#13 CACHED
+
+#14 [build 8/9] COPY . .
+#14 DONE 4.7s
+
+#15 [build 9/9] RUN --mount=type=cache,target=/work/.lake     --mount=type=cache,target=/work/tests/target     --mount=type=cache,target=/opt/cargo/registry     --mount=type=cache,target=/opt/cargo/git     ./scripts/reproduce.sh
+#15 1.103 == herramientas ==
+#15 2.137 Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+#15 2.373 cargo 1.100.1 (3acc79c0c 2026-11-05)
+#15 2.721 rustc 1.100.1 (20ddd0171 2026-11-25)
+#15 2.768 sha256sum (GNU coreutils) 9.1
+#15 2.773 == sin 'sorry' en la verificación formal ==
+#15 2.789 == build limpio (sólo build/: los artefactos de cargo se reutilizan) ==
+#15 2.836 lake build YieldFarm.Program
+#15 3.974 Build completed successfully (69 jobs).
+#15 3.995 mkdir -p build
+#15 3.996 lake exe lean-svm build YieldFarm.Program YieldFarm.entrypoint -o build/yield_farm.so
+#15 24.40 [lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+#15 24.40   instructions : 2542 (helpers: 22)
+#15 24.40   .text size   : 20336 bytes
+#15 24.40   .rodata size : 0 bytes
+#15 24.40   stack frame  : 400 bytes (spills: 114)
+#15 24.40   heap alloc   : 0 bytes (zero-allocation)
+#15 24.40   ELF .so size : 20672 bytes
+#15 24.40   output       : build/yield_farm.so
+#15 24.54 == hash del binario ==
+#15 24.54 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+#15 24.55 build/yield_farm.so: OK
+#15 24.55 == proofs (lake build + #print axioms) ==
+#15 24.55 lake build
+#15 29.80 ✔ [76/80] Built YieldFarm.AccrueRefines (4.9s)
+#15 32.81 ✔ [78/80] Built YieldFarm (2.9s)
+#15 32.81 Build completed successfully (80 jobs).
+#15 32.81 lake env lean scripts/axioms.lean
+#15 35.67 'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.reach_solvent_rewards' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.reach_solvent_stake' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.withdraw_succeeds' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.withdraw_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.claim_twice_second_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.exit_always_succeeds' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.exit_pays_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]
+#15 35.67 'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+#15 35.67 'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+#15 35.67 'YieldFarm.Refines.accrue_early_le_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 35.67 'YieldFarm.Refines.accrue_empty_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+#15 35.85 == pruebas LiteSVM (fuzz estructurado, 3000 pasos) ==
+#15 38.36     Finished `release` profile [optimized] target(s) in 2.48s
+#15 38.43      Running `tests/target/release/yield-farm-tests`
+#15 38.48 yield_farm.so 20672 bytes
+#15 38.48 
+#15 38.55 ok    abrir: una granja se abre
+#15 38.55 ok    abrir: el registro guarda vaults, calendario y estado vacío
+#15 38.55 ok    abrir: todo el presupuesto pasa del fundador al reward vault
+#15 38.55 ok    abrir: el stake vault queda intacto
+#15 38.55 ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+#15 38.56 ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 38.56 ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 38.57 ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+#15 38.58 ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 38.58 ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 38.59 ok    depositar: 1000 en la posición nueva
+#15 38.59 ok    depositar: el farm de la cadena es el del modelo
+#15 38.59 ok    depositar: la posición de la cadena es la del modelo
+#15 38.59 ok    depositar: el stake vault tiene el total
+#15 38.59 ok    depositar: el usuario tiene 9000
+#15 38.59 ok    depositar: 500 más en la misma posición
+#15 38.59 ok    depositar: el farm coincide
+#15 38.59 ok    depositar: la posición coincide
+#15 38.60 ok    reclamar: paga lo debido
+#15 38.60 ok    reclamar: lo pagado es lo que dice el modelo
+#15 38.60 ok    reclamar: due del modelo == owed previo
+#15 38.60 ok    reclamar: el farm coincide
+#15 38.60 ok    reclamar: la posición coincide
+#15 38.60 ok    reclamar: un segundo claim en el mismo slot va bien
+#15 38.60 ok    reclamar: el segundo claim en el mismo slot paga 0
+#15 38.60 ok    retirar: 600 (parcial)
+#15 38.60 ok    retirar: el farm coincide
+#15 38.60 ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+#15 38.60 ok    retirar: stake de vuelta al usuario
+#15 38.60 ok    retirar: el stake vault baja 600
+#15 38.60 ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+#15 38.60 ok    retirar: lo cobrado tras retirar es lo del modelo
+#15 38.60 ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+#15 38.60 ok    harvest: con una sola cuenta (farm)
+#15 38.60 ok    harvest: last := slot
+#15 38.60 ok    harvest: acc subió
+#15 38.60 ok    harvest: no mueve stake ni pagos
+#15 38.60 ok    harvest: el farm coincide con el modelo
+#15 38.60 ok    harvest: un segundo harvest en el mismo slot no cambia nada
+#15 38.60 ok    harvest: idempotente
+#15 38.61 ok    salida: emergencia devuelve el stake
+#15 38.61 ok    salida: devuelve exactamente el stake
+#15 38.61 ok    salida: el usuario recupera su stake
+#15 38.61 ok    salida: el stake vault queda a 0
+#15 38.61 ok    salida: el farm coincide
+#15 38.61 ok    salida: la posición queda a 0
+#15 38.62 ok    rechazos: depósito inicial
+#15 38.62 ok    rechazos: otro usuario con su posición
+#15 38.62 ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+#15 38.63 ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+#15 38.63 ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+#15 38.63 ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 38.63 ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+#15 38.63 ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+#15 38.63 ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+#15 38.65 ok    rechazos: depósito en la segunda granja
+#15 38.65 ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+#15 38.65 ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+#15 38.65 ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+#15 38.65 ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+#15 38.66 ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+#15 38.67 ok    vacío: harvest sin nadie en stake
+#15 38.67 ok    vacío: last := 4000, acc := 0
+#15 38.67 ok    vacío: el primero entra
+#15 38.67 ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+#15 38.68 ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+#15 38.68 ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+#15 38.68 ok    vacío: due == 1.000.000
+#15 38.69 ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+#15 38.69 ok    borde: depósito de 1 con presupuesto ~u64::MAX
+#15 38.69 ok    borde: el farm coincide tras el depósito
+#15 38.69 ok    borde: harvest a mitad del calendario
+#15 38.69 ok    borde: el farm coincide a mitad (accW = rate·dt)
+#15 38.70 ok    borde: claim al final del calendario
+#15 38.70 ok    borde: due = presupuesto exacto
+#15 38.70 ok    borde: el usuario cobra el presupuesto entero
+#15 38.70 ok    borde: el reward vault queda a 0
+#15 38.70 ok    borde: acc = (0, presupuesto) en el tope de u64
+#15 38.70 ok    borde: accW ≤ u64::MAX sin desbordar
+#15 38.70 ok    borde: el farm coincide tras el claim
+#15 38.70 ok    borde: retirar el stake de 1 tras vaciar el reward
+#15 38.70 ok    borde: stake vault a 0
+#15 38.70 ok    borde: claim final (ya no queda nada)
+#15 38.70 ok    borde: el claim final paga 0
+#15 38.71 ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+#15 38.72 ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+#15 38.72 ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.72 ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.72 ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.72 ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.73 ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.73 ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+#15 38.73 ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+#15 38.74 ok    token-2022 real: InitializeFarm con mints MetadataPointer
+#15 38.75 ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+#15 38.75 ok    token-2022 real: el stake vault tiene 1000
+#15 38.75 ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+#15 38.75 ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+#15 38.75 ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+#15 38.75 ok    token-2022 real: el usuario recupera su stake
+#15 38.75 ok    token-2022 real: stake vault a 0
+#15 42.53   normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+#15 42.53   largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+#15 42.53   presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+#15 42.53   rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+#15 42.53   total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+#15 42.53   total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
+#15 42.53 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+#15 42.53 
+#15 42.53 102 ok, 0 fallos
+#15 42.53 OK: binario, teoremas y pruebas reproducidos.
+#15 DONE 42.8s
+
+#16 [artifact  2/10] RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates coreutils     && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [artifact  3/10] WORKDIR /work
+#17 CACHED
+
+#18 [artifact  4/10] COPY --from=build /work/build/yield_farm.so build/yield_farm.so
+#18 CACHED
+
+#19 [artifact  5/10] COPY --from=build /work/logs logs
+#19 DONE 0.1s
+
+#20 [artifact  6/10] COPY --from=build /work/SHA256SUMS SHA256SUMS
+#20 DONE 0.1s
+
+#21 [artifact  7/10] COPY --from=build /work/README.md /work/AUDIT.md /work/THREAT_MODEL.md ./
+#21 DONE 0.1s
+
+#22 [artifact  8/10] COPY --from=build /work/clients/ts/README.md clients/ts/README.md
+#22 DONE 0.1s
+
+#23 [artifact  9/10] COPY --from=build /work/scripts scripts
+#23 DONE 0.1s
+
+#24 [artifact 10/10] RUN sha256sum -c SHA256SUMS
+#24 0.715 build/yield_farm.so: OK
+#24 DONE 0.7s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 0.6s done
+#25 exporting manifest sha256:92cb10cf3793ad838042839801cb4ff9c9404a499d90b52d2b6fd9b55b3a6590 0.0s done
+#25 exporting config sha256:e56fb8eb04f2f9c6cdff8830f67be1d18494c41ff51f9b0f06e5497a227d61af 0.0s done
+#25 exporting attestation manifest sha256:1bce676d5a67ea7ea3b50240d51a37e02cffbc9c7807b97def2a37ca76236801 0.0s done
+#25 exporting manifest list sha256:d952bd658cce81aac9feb0cda3bc23c18b77a5e8d29b27770b91fd898fddfdf7 0.0s done
+#25 naming to docker.io/library/yield-farm-repro:latest done
+#25 unpacking to docker.io/library/yield-farm-repro:latest 0.1s done
+#25 DONE 0.9s
+exit=0
+
+== docker run --rm yield-farm-repro sha256sum build/yield_farm.so ==
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+== docker run --rm yield-farm-repro tail -n 2 logs/tests.log ==
+
+102 ok, 0 fallos

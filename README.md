@@ -22,7 +22,14 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   parser puro (`mintExtsOK : Nat → List UInt8 → Bool`) y demuestra
   `mintExtsOK_rejects_dangerous` (si el TLV alcanza una extensión fuera de 18–23, devuelve `false`),
   `mintExtsOK_accepts_safe` y ejemplos (1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`); el programa
-  usa el predicado puro `allowedExt` en cada entrada (`badMint = Custom(7)`).
+  usa el predicado puro `allowedExt` en cada entrada (`badMint = Custom(7)`). Censo propio
+  (`scripts/token2022_census.cjs`, `logs/token2022-mainnet-census.json`): la lista blanca 18–23
+  acepta 271 de 2 532 mints Token-2022 verificados de Jupiter (10,7 %); el 89,3 % restante se
+  rechaza (decisión conservadora documentada en `THREAT_MODEL.md` §4)
+* **Refinamiento parcial de `accrue` (intento):** `YieldFarm/AccrueRefines.lean` demuestra en Lean
+  las dos ramas tempranas de `Program.accrue` (`accrue_early_le_last`: `t ≤ last`;
+  `accrue_empty_total`: `total = 0`) contra la función pura `Model.accrue`; la rama general
+  (mulDiv/checkedAdd de 128 bits) y el refinamiento bytecode siguen abiertos (ver `AUDIT.md` §12)
   **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas
   fijas (`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario. El fuzz es determinista
   para cada `(STEPS, SEED)` salvo las direcciones aleatorias de las cuentas, que no afectan a la
@@ -244,12 +251,17 @@ Lenguaje de las pruebas y de la documentación: español. Nombres de código: in
   (o `make reproduce-long`) repite además las carreras de fuzz de 100 000 pasos (semillas 1 y 2) y
   1 000 000 pasos (semilla 7) en `logs/fuzz-*.log`.
 * `Dockerfile` **multi-stage** fija Debian bookworm + Lean 4.36.0 (elan) + rustc/cargo 1.100.1
-  (rustup), ejecuta `scripts/reproduce.sh` en la etapa `build` y copia a una imagen final mínima
-  (`artifact`) sólo `build/yield_farm.so`, `logs/`, `SHA256SUMS` y documentación. Verificado con Docker
-  buildx en este equipo: `docker buildx build --load --progress=plain -t yield-farm-repro .` terminó
-  con exit 0 y `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` dio
+  (rustup): la etapa `build` pre-descarga y compila las dependencias fijadas (`lake build Kit` +
+  `lean-svm`) antes de copiar el código, y usa `--mount=type=cache` de BuildKit para `.lake`,
+  `tests/target` y los registros de cargo; la etapa `artifact` copia sólo `build/yield_farm.so`,
+  `logs/`, `SHA256SUMS` y documentación. Verificado con Docker buildx en este equipo:
+  `docker buildx build --load --progress=plain -t yield-farm-repro .` terminó con exit 0 y
+  `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` dio
   `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`
-  (`logs/docker-buildx-102.log`; `logs/docker-buildx.log` es el build anterior de 20 656 bytes).
+  (`logs/docker-buildx-102-cache.log` es el build con caché — 41 min la primera vez; una segunda
+  ejecución tras cambiar el código reutilizó las capas y cachés: `#15 DONE 42.8s` en
+  `logs/docker-buildx-102-cache2.log`; `logs/docker-buildx-102.log` es el build multi-stage sin
+  caché, y `logs/docker-buildx.log` el del binario anterior de 20 656 bytes).
 * `logs/` versiona la salida de la última reproducción registrada; el hash reconstruido coincide byte a
   byte con `build/yield_farm.so` y con el binario desplegado en devnet (ver `RESULTADOS.md`).
 
@@ -261,11 +273,13 @@ YieldFarm/Model.lean      el modelo matemático en Nat
 YieldFarm/Theorems.lean   los teoremas y sus pruebas
 YieldFarm/Overflow.lean   cotas de 64 bits del acumulador y la contabilidad
 YieldFarm/TokenPolicy.lean parser puro del TLV Token-2022 + teoremas de rechazo/aceptación
+YieldFarm/AccrueRefines.lean  refinamiento parcial de accrue (ramas tempranas)
 YieldFarm.lean            importa los módulos
 tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado (CPI)
 scripts/axioms.lean       #print axioms de los teoremas principales
 scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
 scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
+scripts/token2022_census.cjs  censo reproducible de extensiones de mints Token-2022 (Jupiter + RPC)
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, buildx, finalize, TS en devnet)

@@ -132,7 +132,7 @@ OK: demo-active (2 posiciones activas, pos2 con recompensas pendientes)
 
 ```
 verify granja 7mj5X6veu4cYajMmS9B81eHvunY8YZSCfSNWrSR8Xygd — slot 533475215 — posiciones 2
-acc alcanzado   accW 2 accF 12297829382473034410
+acc alcanzado   accW 2 accF 12297829382473034410 (accF/S = 0.6667)
 ok   stake vault == total == Σ amounts (vault 1500000, total 1500000, Σ amounts 1500000)
 ok   reward vault >= Σ owed (vault 2733334, Σ owed 2733333)
 ok   paid + Σ owed <= presupuesto (paid 1266666 + owed 2733333 <= 4000000)

@@ -108,6 +108,26 @@ overflow.
 formalmente a `mintExtsOK`; esa correspondencia se cubre con `token2022_tests` (rechazos) y
 `token2022_success_tests` (camino de éxito real).
 
+**Correspondencia `SolanaM` ↔ `TokenPolicy`: argumento informal.** `checkToken` llama a
+`mintExts mint.dataPtr len 166 8` (offset 166 = tras la cabecera de 166 bytes del mint Token-2022:
+82 de estado base + relleno + byte de AccountType en 165; el TLV empieza en 166). En cada paso el
+bucle:
+1. si `fuel = 0` falla con `badMint` → `mintExtsOK 0 _ = false`;
+2. si `len < off + 4` termina con éxito → los patrones `[]`, `[_]`, `[_, _]`, `[_, _, _]` de
+   `mintExtsOK` (menos de 4 bytes restantes) devuelven `true`;
+3. lee `t` con `loadU16 d off` (dos bytes little-endian) → `tlvType b0 b1 = b0.toNat + 256*b1.toNat`;
+   si `t = 0` termina con éxito → `mintExtsOK` devuelve `true` en la rama `t = 0`;
+4. si `18 ≤ t ≤ 23` lee `l` con `loadU16 d (off+2)` y recurre a `off + 4 + l` con `fuel - 1`
+   → `tlvLen b2 b3` y `mintExtsOK fuel (rest.drop l)`. Si `l` salta más allá de `len`, el bucle
+   siguiente ve `len < off' + 4` y acepta; `List.drop` de una lista más corta da `[]` y
+   `mintExtsOK fuel [] = true` (si `fuel ≥ 1`; si se agotó el combustible, ambos rechazan);
+5. en otro caso falla con `badMint` → `mintExtsOK` devuelve `false`.
+Los únicos desajustes posibles son mecánicos: `loadU16` es little-endian y `tlvType` también; el
+estado `s` no cambia en las lecturas; y `fuel` inicial es 8 en ambos. El teorema que cerraría el
+hueco (`mintExts_reads_exactly_tlv`) tendría que formalizar la relación entre `s.mem` (memoria de
+la SVM), `loadU16` y la lista `List UInt8` que consume `mintExtsOK`; es un lema de lectura de
+memoria repetida con `off` creciente, no de aritmética de recompensas.
+
 ### Contabilidad y aritmética de 64 bits
 
 | Teorema | Qué garantiza |
@@ -242,8 +262,15 @@ El análisis vector por vector (¿aplica?, por qué, mitigación, evidencia) est
   `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` =
   `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; el `RUN ./scripts/reproduce.sh`
   del contenedor termina con salida 0 y `102 ok, 0 fallos`. La etapa final sólo lleva el `.so`,
-  `logs/`, `SHA256SUMS` y documentación (imagen pequeña). Logs previos (`logs/docker-buildx.log`,
-  `logs/docker-container-*.log`) corresponden al binario anterior de 20 656 bytes.
+  `logs/`, `SHA256SUMS` y documentación (imagen 127 MB). `logs/docker-buildx-102-cache.log` es el
+  mismo build con la capa de dependencias (`lake build Kit` + `lean-svm`) separada y
+  `--mount=type=cache` en `.lake`, `tests/target` y registros de cargo: 1423 s la capa de
+  dependencias + 1012 s `reproduce.sh` (~41 min la primera vez); una segunda ejecución tras
+  cambiar documentación/fuentes reutilizó la capa de dependencias y los cachés
+  (`logs/docker-buildx-102-cache2.log`: `#15 DONE 42.8s`, exit 0, `102 ok, 0 fallos`, mismo hash).
+  Logs previos
+  (`logs/docker-buildx.log`, `logs/docker-container-*.log`) corresponden al binario anterior de
+  20 656 bytes.
 * Logs versionados: `logs/toolchain.log`, `logs/build.log`, `logs/sha256.log`,
   `logs/proofs.log`, `logs/tests.log`, `logs/fuzz-100000-seed1.log`,
   `logs/fuzz-100000-seed2.log`, `logs/fuzz-1000000-seed7.log`,
@@ -280,6 +307,8 @@ YieldFarm/Program.lean      programa on-chain
 YieldFarm/Model.lean        modelo en Nat
 YieldFarm/Theorems.lean     teoremas de corrección
 YieldFarm/Overflow.lean     cotas de 64 bits
+YieldFarm/TokenPolicy.lean   parser puro TLV Token-2022 + teoremas
+YieldFarm/AccrueRefines.lean refinamiento parcial de accrue (ramas tempranas)
 tests/src/main.rs           LiteSVM: 102 checks + fuzzing estructurado (6 perfiles, CPI/saldos)
 scripts/reproduce.sh        reconstrucción + hash + proofs + tests
 scripts/axioms.lean         #print axioms
@@ -349,3 +378,15 @@ on-chain`; `finalize.sh --dry-run` → `OK: hash desplegado == hash local` y `OK
 5. Verificación del hash y reproducción con `Dockerfile`/`scripts/reproduce.sh` y rerun del
    fuzz de 1M.
 6. Recomendación sobre el momento de ejecutar `--final` y sobre el despliegue en mainnet.
+
+
+## 12. Gaps formales conocidos (resumen para el auditor)
+
+| # | Gap | Qué falta exactamente | Evidencia / mitigación actual |
+|---|---|---|---|
+| a | Refinamiento bytecode ↔ modelo/fuente | `Refines Built.yield_farm YieldFarm.entrypoint` no está demostrado; el proyector `lsk prove` no cubre este tamaño (`Proof/` tiene la definición del build y el intento, sin cierre) | Pruebas LiteSVM (102 checks) y fuzz diferencial de 1 000 000 de pasos con CPI/saldos; el hueco formal principal |
+| b | Correspondencia `SolanaM` ↔ `TokenPolicy` | `TokenPolicy.mintExtsOK` está probado sobre `List UInt8`; no está demostrado que el bucle de `Program.mintExts` (lecturas `loadU16` desde `d + 166`, avance `off + 4 + l`, casos de truncamiento y combustible 8) produce exactamente esa lista y aplica `allowedExt` en cada entrada | Argumento informal en `THREAT_MODEL.md` §4 y `TokenPolicy.lean`; `token2022_tests` (rechazos 1/6/10/12/14/15 + apertura) y `token2022_success_tests` (mints reales con MetadataPointer) |
+| c | Refinamiento parcial de `accrue` | `AccrueRefines.lean`: se demuestran las dos ramas tempranas (`t ≤ last` y `total = 0`) de `Program.accrue`; falta la rama general (`checkedMul64` + `mulDiv64` + `checkedAdd64` + acarreo de dos palabras) y relacionar la tripleta con `Model.accrue`; y el bytecode de `accrue` con `lsk prove` (fuera de alcance del proyector: `checkedMul64`, bucles no soportados) | `AccrueRefines.lean` (teoremas `accrue_early_le_last`, `accrue_empty_total`); `fixed_point_step` en `Theorems.lean` da la aritmética de la rama general pero sin conectar con la mónada |
+| d | Semántica completa de SPL Token/Token-2022 | Sólo se filtra el TLV del mint y se prueban transferencias reales por CPI en LiteSVM; no hay modelo formal de SPL Token/Token-2022, de sus autoridades (freeze, permanent delegate, etc.), ni de las extensiones de cuenta (`MemoTransfer`/`CpiGuard` en cuentas de usuario) | `THREAT_MODEL.md` §4–7; pruebas reales de rechazo/éxito en LiteSVM |
+| e | Riesgos económicos del THREAT_MODEL | Los 18 vectores están analizados cualitativamente; no hay modelo económico formal (slots, congestión, front-running/sandwich, incentivos de `Harvest`) | `THREAT_MODEL.md`; teoremas de corrección contable (`earned_split`, redondeo a favor del vault, `reach_rewards_bounded`) que acotan el impacto |
+| f | Lista blanca Token-2022 y usabilidad | Whitelist 18–23 rechaza ~89,3 % de los mints Token-2022 verificados de Jupiter (muestra `logs/token2022-mainnet-census.json`); no es un gap de seguridad sino de compatibilidad | Decisión conservadora documentada en `THREAT_MODEL.md` §4; ampliarla exige cambiar política y re-demostrar |
