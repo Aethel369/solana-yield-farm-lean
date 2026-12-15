@@ -5,7 +5,7 @@ tokens en stake y cobra lo que le toca; nadie la administra. El programa on-chai
 se compila a sBPF v3 con [lean-svm](https://github.com/aeyakovenko/lean-svm) a través de
 [lean-solana-kit](https://github.com/Lean-Client/lean-solana-kit), y sus propiedades se demuestran
 **en Lean mismo** (`YieldFarm/Theorems.lean`) y se prueban contra la cadena real en LiteSVM (Agave, con el
-programa SPL Token real), incluida una ejecución aleatoria verificada paso a paso contra un modelo.
+programa SPL Token real), incluido un fuzzing estructurado verificado paso a paso contra un modelo.
 
 * **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 656 bytes, `build/yield_farm.so`)
 * **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
@@ -13,7 +13,9 @@ programa SPL Token real), incluida una ejecución aleatoria verificada paso a pa
 * **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
   y las dos palabras del acumulador caben en el rango de 64 (y 128 para `acc`) cuando el
   presupuesto y el total caben en `u64`; el invariante incluye `hAcc : acc / S ≤ released`
-* **Pruebas:** 69/69 en LiteSVM, incluida una ejecución aleatoria de 20 000 pasos sin discrepancias
+* **Pruebas:** 85/85 en LiteSVM: casos deterministas (incluido el borde de desbordamiento a `u64::MAX`)
+  y fuzzing estructurado sobre 5 perfiles de granja, verificado paso a paso contra el modelo; carreras
+  registradas de 100 000 y 1 000 000 de pasos sin discrepancias (ver `logs/` y `RESULTADOS.md`)
 * Licencia: Apache-2.0 (ver `NOTICE` para atribución del diseño)
 
 ## Qué es una granja
@@ -131,7 +133,7 @@ con cualquier secuencia de pasos en cualquier slot (el reloj puede retroceder: `
 * El modelo `Model.lean` refleja el programa **a mano**; no hay prueba de que el bytecode compilado refine al
   modelo (el proyector de lean-solana-kit todavía no cubre programas de este tamaño: `lsk prove` diría
   `bytecode: NOT PROVEN`). Lo que sí hay es la prueba en LiteSVM: el programa compilado coincide con el
-  modelo tras 20 000 pasos aleatorios.
+  modelo tras 1 000 000 de pasos de fuzzing estructurado y en el borde de `u64::MAX`.
 * Que `mulDiv64`/`checkedMul64` del Kit no desborden en los casos del modelo (aritmética de 64 bits con
   redondeo a favor del vault); los tests cubren los caminos normales y de redondeo.
 * Riesgos de mercado, de los mints (congelación, transfer hooks), ni de las extensiones de Token-2022
@@ -152,12 +154,25 @@ incluida la creación de cuentas vía la transacción del sistema y el ATA de re
   desconocida y datos de longitud incorrecta (`InvalidInstructionData`), harvest mal formado;
 * granja sin nadie en stake: harvest avanza `last` sin cambiar `acc`; el primero que entra sólo cobra lo
   ganado desde que entró;
-* ejecución aleatoria (`STEPS=3000` por defecto, `SEED`): tras cada paso, registros de la cadena == modelo,
-  `stake vault == total == Σ amounts`, `reward vault ≥ Σ owed`, `paid + Σ owed ≤ budget`,
-  `reward vault + paid == budget`.
+* borde de desbordamiento determinista: granja con `rate = 2^32−1` y `stop − start = 2^32−1` (presupuesto
+  máximo que cabe en `u64`), `total = 1`, `harvest` a mitad del calendario y `claim` al final: el acumulador
+  llega a `acc = (0, presupuesto)`, el usuario cobra exactamente `(2^32−1)² = 18 446 744 065 119 617 025` y
+  el reward vault queda a 0;
+* fuzzing estructurado (`MODE=fuzz`, por defecto; `STEPS=3000`, `SEED`): 5 granjas con perfiles distintos
+  (`normal`, `largo`, `presupuesto~u64::MAX`, `rate_alto_1_slot`, `total_minimo_rate_max`). En cada paso el
+  slot se elige entre aristas (`start−1`, `start`, `start+1`, `end−1`, `end`, `end+1`, `last`, saltos
+  pequeños y grandes, sin retroceder) y la operación entre depósito (posición nueva, posición existente,
+  segundo dueño con posición propia), retiro, claim, salida de emergencia y harvest. Las cantidades de
+  retiro toman aristas (`0`, `1`, `2`, `stake/2`, `stake±1`, `total`, `total+1`, `u64::MAX`, aleatorio) y
+  las de depósito aristas (`0`, `1`, `2`, `3`, `2^20`, `2^40`, `2^60`, `total±1`, `saldo/2`, `saldo`, aleatorio)
+  acotadas por el saldo. Tras cada paso: registro de la cadena == modelo, `stake vault == total == Σ amounts`,
+  `reward vault ≥ Σ owed`, `paid + Σ owed ≤ budget`, `reward vault + paid == budget`, y las negativas
+  coinciden (la cadena rechaza ⇔ el modelo falla). El resumen imprime por perfil las operaciones
+  aceptadas/total y los picos de `accW`, `total` y `paid`. `MODE=uniform` conserva la ejecución aleatoria
+  uniforme de la ronda anterior.
 
 ```
-69 ok, 0 fallos
+85 ok, 0 fallos
 ```
 
 ## Compilar y ejecutar
@@ -168,12 +183,26 @@ Requisitos: Linux x86-64, `elan` con Lean 4.36 (`lean-toolchain`), Rust 1.97+ (p
 ```sh
 export PATH="$HOME/.elan/bin:$PATH"
 make            # build/yield_farm.so  (Lean -> sBPF v3)
-make test       # pruebas en LiteSVM (STEPS= SEED=)
+make test       # pruebas en LiteSVM (STEPS= SEED= MODE=fuzz|uniform)
+make check      # fuzz estructurado de 20 000 pasos con semillas 1 y 7
 make proofs     # lake build (programa + modelo + teoremas) y #print axioms
+make reproduce  # build limpio + hash + proofs + test; logs en logs/ (scripts/reproduce.sh)
+make reproduce-long  # idem + 100 000 pasos (semillas 1 y 2) y 1 000 000 pasos (semilla 7)
 make deploy     # imprime los comandos de despliegue a devnet (no ejecuta nada)
 ```
 
 Lenguaje de las pruebas y de la documentación: español. Nombres de código: inglés.
+
+## Reproducibilidad
+
+* `SHA256SUMS` fija el hash del binario: `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`.
+* `scripts/reproduce.sh` (o `make reproduce`) hace `make clean && make`, comprueba
+  `sha256sum -c SHA256SUMS`, reejecuta `make proofs` y las pruebas LiteSVM, y guarda todas las salidas
+  reales en `logs/` (`toolchain.log`, `build.log`, `sha256.log`, `proofs.log`, `tests.log`). Con `--long`
+  (o `make reproduce-long`) repite además las carreras de fuzz de 100 000 pasos (semillas 1 y 2) y
+  1 000 000 pasos (semilla 7) en `logs/fuzz-*.log`.
+* `logs/` versiona la salida de la última reproducción registrada; el hash reconstruido coincide byte a
+  byte con `build/yield_farm.so` y con el binario desplegado en devnet (ver `RESULTADOS.md`).
 
 ## Estructura
 
@@ -182,8 +211,11 @@ YieldFarm/Program.lean    el programa on-chain (sBPF v3)
 YieldFarm/Model.lean      el modelo matemático en Nat
 YieldFarm/Theorems.lean   los teoremas y sus pruebas
 YieldFarm.lean            importa los tres
-tests/                    LiteSVM (Rust): pruebas + modelo diferencial + ejecución aleatoria
+tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado
 scripts/axioms.lean       #print axioms de los teoremas principales
+scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
+SHA256SUMS                hash esperado de build/yield_farm.so
+logs/                     salidas reales de la reproducción (build, proofs, tests, fuzz)
 build/yield_farm.so       el binario compilado (20 656 bytes)
 ```
 

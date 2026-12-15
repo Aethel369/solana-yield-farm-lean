@@ -1,0 +1,15 @@
+lake build
+Build completed successfully (76 jobs).
+lake env lean scripts/axioms.lean
+'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_solvent_rewards' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_solvent_stake' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.withdraw_succeeds' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.withdraw_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.claim_twice_second_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.exit_always_succeeds' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.exit_pays_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]

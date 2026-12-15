@@ -1,0 +1,97 @@
+    Finished `release` profile [optimized] target(s) in 2.23s
+     Running `kache test-runner tests/target/release/yield-farm-tests`
+yield_farm.so 20656 bytes
+
+ok    abrir: una granja se abre
+ok    abrir: el registro guarda vaults, calendario y estado vacío
+ok    abrir: todo el presupuesto pasa del fundador al reward vault
+ok    abrir: el stake vault queda intacto
+ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    depositar: 1000 en la posición nueva
+ok    depositar: el farm de la cadena es el del modelo
+ok    depositar: la posición de la cadena es la del modelo
+ok    depositar: el stake vault tiene el total
+ok    depositar: el usuario tiene 9000
+ok    depositar: 500 más en la misma posición
+ok    depositar: el farm coincide
+ok    depositar: la posición coincide
+ok    reclamar: paga lo debido
+ok    reclamar: lo pagado es lo que dice el modelo
+ok    reclamar: due del modelo == owed previo
+ok    reclamar: el farm coincide
+ok    reclamar: la posición coincide
+ok    reclamar: un segundo claim en el mismo slot va bien
+ok    reclamar: el segundo claim en el mismo slot paga 0
+ok    retirar: 600 (parcial)
+ok    retirar: el farm coincide
+ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+ok    retirar: stake de vuelta al usuario
+ok    retirar: el stake vault baja 600
+ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+ok    retirar: lo cobrado tras retirar es lo del modelo
+ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+ok    harvest: con una sola cuenta (farm)
+ok    harvest: last := slot
+ok    harvest: acc subió
+ok    harvest: no mueve stake ni pagos
+ok    harvest: el farm coincide con el modelo
+ok    harvest: un segundo harvest en el mismo slot no cambia nada
+ok    harvest: idempotente
+ok    salida: emergencia devuelve el stake
+ok    salida: devuelve exactamente el stake
+ok    salida: el usuario recupera su stake
+ok    salida: el stake vault queda a 0
+ok    salida: el farm coincide
+ok    salida: la posición queda a 0
+ok    rechazos: depósito inicial
+ok    rechazos: otro usuario con su posición
+ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    rechazos: depósito en la segunda granja
+ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+ok    vacío: harvest sin nadie en stake
+ok    vacío: last := 4000, acc := 0
+ok    vacío: el primero entra
+ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+ok    vacío: due == 1.000.000
+ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+ok    borde: depósito de 1 con presupuesto ~u64::MAX
+ok    borde: el farm coincide tras el depósito
+ok    borde: harvest a mitad del calendario
+ok    borde: el farm coincide a mitad (accW = rate·dt)
+ok    borde: claim al final del calendario
+ok    borde: due = presupuesto exacto
+ok    borde: el usuario cobra el presupuesto entero
+ok    borde: el reward vault queda a 0
+ok    borde: acc = (0, presupuesto) en el tope de u64
+ok    borde: accW ≤ u64::MAX sin desbordar
+ok    borde: el farm coincide tras el claim
+ok    borde: retirar el stake de 1 tras vaciar el reward
+ok    borde: stake vault a 0
+ok    borde: claim final (ya no queda nada)
+ok    borde: el claim final paga 0
+  normal                 depósito 58147/58147  retiro 22310/39949  claim 29815/29815  salida 12205/12205  harvest 17957/17957  | pico accW 1003 total 30000000 paid 9999999
+  largo                  depósito 57911/57911  retiro 22177/39640  claim 29947/29947  salida 12189/12189  harvest 17954/17954  | pico accW 0 total 6597069766656 paid 0
+  presupuesto~u64::MAX   depósito 57326/57326  retiro 22401/39748  claim 30044/30044  salida 12131/12131  harvest 18204/18204  | pico accW 4 total 6917529027641081856 paid 16613993402875924094
+  rate_alto_1_slot       depósito 58320/58320  retiro 22832/40557  claim 29959/29959  salida 12005/12005  harvest 18060/18060  | pico accW 0 total 6755399441055744 paid 0
+  total_minimo_rate_max  depósito 58051/58051  retiro 21889/39904  claim 29991/29991  salida 11917/11917  harvest 18058/18058  | pico accW 63835522273802807 total 384 paid 17049110397789256985
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 1000000 pasos)
+
+85 ok, 0 fallos
+exit=0

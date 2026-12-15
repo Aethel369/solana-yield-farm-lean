@@ -1,0 +1,12 @@
+lake build YieldFarm.Program
+Build completed successfully (67 jobs).
+mkdir -p build
+lake exe lean-svm build YieldFarm.Program YieldFarm.entrypoint -o build/yield_farm.so
+[lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+  instructions : 2540 (helpers: 22)
+  .text size   : 20320 bytes
+  .rodata size : 0 bytes
+  stack frame  : 400 bytes (spills: 114)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 20656 bytes
+  output       : build/yield_farm.so
