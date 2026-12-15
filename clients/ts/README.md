@@ -65,8 +65,48 @@ OK: demo completa
 granja/posición, los saldos de los vaults y si las invariantes de stake y reward se cumplen.
 En esa misma demo, tras la salida, `logs/ts-show-devnet.log` muestra `invariante stake OK`,
 `invariante reward OK`, `reward vault = 1 400 000`, `paid = 1 600 000` y en la posición
-`amount = 0`, `rewards = 499 999` (recompensas liquidadas por el `Withdraw` que el
-`EmergencyExit` no toca; un `claim` posterior las paga).
+`amount = 0`, `rewards = 499 999`.
+
+Sobre estos dos valores que a veces sorprenden:
+
+* **`accF` grande no es un error.** `acc` se guarda en punto fijo `1/S` con `S = 2^64−1` en dos
+  palabras: `accW` (parte entera) y `accF` (fracción `0 ≤ accF < S`). En la demo `accF =
+  1 844 674 407 370 955 161 ≈ S/10` es simplemente la parte fraccionaria canónica que produce
+  `rate·Δt / total`; el teorema `reach_accF_lt` de `YieldFarm/Overflow.lean` garantiza que
+  siempre queda por debajo de `S`.
+* **`rewards = 499 999` tras `Withdraw`/`EmergencyExit` es correcto.** Las recompensas liquidadas
+  por `Withdraw` quedan guardadas en la posición hasta que se llama a `ClaimRewards`; el
+  `EmergencyExit` devuelve exactamente el stake (`exit_pays_stake`) y no toca las recompensas
+  pendientes. Un `claim` posterior las paga aunque `amount` sea 0.
+
+### `verify <farm>`: invariantes on-chain para todos los poseedores
+
+`node dist/index.js verify <FARM_PUBKEY>` recorre **todas** las posiciones de la granja (vía
+`getProgramAccounts` con filtros por `magic` y por `farm`), reconstruye en BigInt el acumulador
+y lo debido a cada posición con el mismo modelo que `YieldFarm/Model.lean`, y comprueba:
+
+1. `stake vault == total == Σ amounts`
+2. `reward vault ≥ Σ owed`
+3. `paid + Σ owed ≤ budget` (`budget = rate·(stop−start)`)
+4. `reward vault + paid == budget`
+5. `mark ≤ acc` en todas las posiciones
+
+Salida real sobre la granja de la demo (`logs/ts-verify-devnet.log`):
+
+```
+verify granja 8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4 — slot 533443337 — posiciones 1
+acc alcanzado   accW 2 accF 1844674407370955161
+ok   stake vault == total == Σ amounts (vault 0, total 0, Σ amounts 0)
+ok   reward vault >= Σ owed (vault 1400000, Σ owed 499999)
+ok   paid + Σ owed <= presupuesto (paid 1600000 + owed 499999 <= 3000000)
+ok   reward vault + paid == presupuesto (1400000 + 1600000 == 3000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+```
+
+Si alguna invariante falla, imprime `FAIL` y termina con código de salida 1. Es útil para
+usuarios y auditores: las propiedades del modelo son observables sobre la cadena sin confiar en
+el cliente que las consulta.
 
 ## Comandos individuales (paso a paso)
 
@@ -111,6 +151,7 @@ node dist/index.js exit \
 
 # Inspeccionar estado e invariantes
 node dist/index.js show <FARM_PUBKEY> --position <POSITION_PUBKEY>
+node dist/index.js verify <FARM_PUBKEY>    # todas las posiciones + invariantes on-chain
 ```
 
 ### Reglas que impone el programa y conviene recordar
@@ -125,6 +166,8 @@ node dist/index.js show <FARM_PUBKEY> --position <POSITION_PUBKEY>
 - `EmergencyExit` devuelve el stake exacto y no toca `acc`, `last`, `paid` ni las recompensas
   liquidadas de la posición. Las recompensas ya liquidadas se pueden reclamar después con
   `claim`.
+- Las recompensas liquidadas por `Withdraw` quedan en la posición (`rewards`) hasta que se
+  llama a `ClaimRewards` (o `EmergencyExit` + `ClaimRewards`); no se pierden por retirar.
 - Los vaults pertenecen a la autoridad PDA `find_program_address(["farm", farm], PROGRAM_ID)`.
   Sólo el programa firma por ella; el cliente nunca necesita esa clave.
 - El programa en devnet es actualizable por su autoridad; no es inmutable hasta que se
@@ -143,6 +186,7 @@ node dist/index.js show <FARM_PUBKEY> --position <POSITION_PUBKEY>
 
 ```
 package.json, tsconfig.json
-src/index.ts    cliente CLI (demo, show, open, deposit, withdraw, claim, exit, harvest)
+src/index.ts    cliente CLI (demo, show, verify, open, deposit, withdraw, claim, exit, harvest)
+src/bs58.d.ts   tipos mínimos de bs58 (filtro getProgramAccounts)
 dist/           compilado (npm run build)
 ```

@@ -19,6 +19,7 @@ use {
 };
 
 const TOKEN: Address = address!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+const TOKEN_2022: Address = address!("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
 const SYSTEM: Address = address!("11111111111111111111111111111111");
 const SOL: u64 = 1_000_000_000;
 const FARM_SIZE: usize = 152;
@@ -556,6 +557,80 @@ fn edge_overflow_tests(r: &mut Report, c: &mut Chain) {
     r.eq("borde: el claim final paga 0", c.balance(&u.reward_tok), bal);
 }
 
+// ---------------------------------------------------------------- Token-2022: filtro de extensiones
+
+
+/// Cuenta de token "a mano" (165 bytes, dueña del SPL Token clásico) con `mint` y `owner`, para
+/// pruebas de filtrado que no deben llegar a la CPI real.
+fn raw_token_account(c: &mut Chain, mint: &Address, owner: &Address) -> Address {
+    let a = Address::new_unique();
+    let mut d = vec![0u8; 165];
+    d[0..32].copy_from_slice(mint.as_ref());
+    d[32..64].copy_from_slice(owner.as_ref());
+    d[108] = 1; // state: initialized
+    c.svm.set_account(a, Account { lamports: rent(165), data: d, owner: TOKEN, ..Default::default() }).unwrap();
+    a
+}
+
+/// Mint falso de Token-2022 (170 bytes) con una extensión TLV de tipo `ext` y longitud 0 en el
+/// offset 166. `mintExts` sólo permite los tipos 18..23 (metadatos/grupos); el resto debe dar
+/// `Custom(7)` (badMint).
+fn fake_ext_mint(c: &mut Chain, ext: u16) -> Address {
+    let m = Address::new_unique();
+    let mut data = vec![0u8; 170];
+    data[44] = 6; // decimals (no se llega a usar en los rechazos)
+    data[165] = 1; // AccountType::Mint
+    data[166..168].copy_from_slice(&ext.to_le_bytes());
+    data[168..170].copy_from_slice(&0u16.to_le_bytes());
+    c.svm.set_account(m, Account { lamports: SOL, data, owner: TOKEN_2022, ..Default::default() }).unwrap();
+    m
+}
+
+fn token2022_tests(r: &mut Report, c: &mut Chain) {
+    c.set_slot(2_000);
+    let f = make_farm(c, P);
+    let u = make_user(c, &f, 5_000);
+    r.ok("token-2022: depósito inicial para tener posición y cuenta de recompensa", deposit(c, &f, &u, 1_000));
+
+    // InitializeFarm: el reward mint con extensión peligrosa se rechaza con Custom(7).
+    let p = P;
+    let fake = fake_ext_mint(c, 14); // TransferHook
+    let prog = c.prog;
+    let farm = c.fresh(FARM_SIZE, &prog);
+    let (auth, bump) = authority(c, &farm.pubkey());
+    let stake_vault = raw_token_account(c, &f.stake_mint, &auth);
+    let reward_vault = raw_token_account(c, &fake, &auth);
+    let funder = c.wallet();
+    let funder_tok = raw_token_account(c, &fake, &funder.pubkey());
+    let ix = open_ix(c, &farm.pubkey(), &funder.pubkey(), &funder_tok, &reward_vault, &fake, &auth, &TOKEN, &stake_vault, bump, p);
+    r.refused("token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7))",
+        c.send(&[ix], &[&farm, &funder]), "Custom(7)");
+
+    for (t, name) in [
+        (1u16, "transfer fee"),
+        (6, "default account state"),
+        (10, "interest bearing"),
+        (12, "permanent delegate"),
+        (14, "transfer hook"),
+        (15, "transfer hook account"),
+    ] {
+        let fake = fake_ext_mint(c, t);
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.reward_vault, &fake, &TOKEN_2022, false, true, vec![4]);
+        let k = &u.kp;
+        r.refused(&format!("token-2022: ClaimRewards rechaza extensión tipo {t} ({name}) con Custom(7)"),
+            c.send(&[ix], &[k]), "Custom(7)");
+    }
+
+    // Los tipos 18..23 (metadatos/grupos) pasan el filtro: el fallo ya no es badMint, sino la CPI
+    // (en este test la cuenta de usuario es de SPL Token clásico y no de Token-2022).
+    let fake_meta = fake_ext_mint(c, 18); // MetadataPointer
+    let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.reward_vault, &fake_meta, &TOKEN_2022, false, true, vec![4]);
+    let k = &u.kp;
+    let res = c.send(&[ix], &[k]);
+    let not_badmint = match &res { Ok(_) => false, Err(e) => !e.contains("Custom(7)") };
+    r.check("token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint", not_badmint, format!("cadena {:?}", res));
+}
+
 fn rnd(state: &mut u64) -> u64 {
     *state ^= *state << 13;
     *state ^= *state >> 7;
@@ -1011,6 +1086,7 @@ fn main() {
     refusal_tests(&mut r, &mut c);
     zero_staked_tests(&mut r, &mut c);
     edge_overflow_tests(&mut r, &mut c);
+    token2022_tests(&mut r, &mut c);
     let steps: u32 = std::env::var("STEPS").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
     let seed: u64 = std::env::var("SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(1);
     let mode = std::env::var("MODE").unwrap_or_else(|_| "fuzz".into());

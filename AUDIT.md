@@ -121,10 +121,12 @@ overflow.
    de los vaults, y clasifica errores esperados (`Custom(1)` = SPL Token `InsufficientFunds`,
    `ArithmeticOverflow`, `Custom(9)` = `overWithdraw`), pero no demuestra nada sobre tokens con
    extensiones (transfer hooks, permanent delegate, freeze authority, etc.).
-4. **Mints y riesgos externos.** El reward mint puede tener freeze authority, transfer hooks
-   (Token-2022), o el stake mint puede ser de un token arbitrario; el programa no lo impide más
-   allá de permitir sólo extensiones Token-2022 de tipos no prohibidos (error 7 `badMint`).
-   Congelar cuentas, pausar transferencias o un mint malicioso son riesgos no cubiertos.
+4. **Mints y riesgos externos.** Las extensiones Token-2022 que alteran transferencias o dan
+   poderes de delegado/congelación se rechazan en `checkToken` (`badMint`, error 7): sólo se admiten
+   los tipos 18–23 (metadatos/grupos) y los vaults sólo aceptan immutable-owner; ver
+   `THREAT_MODEL.md` §4–6. Sigue sin cubrirse formalmente la semántica de SPL Token ni que un mint
+   SPL Token clásico tenga freeze authority o que su emisor congele cuentas (DoS, no robo); el
+   modelo no modela autoridades del mint.
 5. **Reloj y slots.** Se asume la semántica de `Clock.slot` de la SVM; no se modela
    manipulación de slots, saltos ni congestión. El modelo admite que el reloj retroceda.
 6. **Cierre de cuentas / rent / lamports.** No hay instrucción de cierre; los tests cubren el
@@ -139,12 +141,15 @@ overflow.
 
 ## 5. Evidencia empírica (salidas reales en `logs/` y `RESULTADOS.md`)
 
-* **85 comprobaciones** deterministas en LiteSVM (Agave, SPL Token real):
+* **94 comprobaciones** deterministas en LiteSVM (Agave, SPL Token real):
   abrir/cerrar granja, depósito, retiro total/parcial, sobre-retiro (`Custom(9)`), dueño
   equivocado (`Custom(3)`), vault equivocado (`Custom(1)`), posición de otra granja (`Custom(2)`),
   firmas ausentes, instrucciones/datos inválidos, harvest idempotente, granja vacía, y
   **prueba de borde** con presupuesto `(2^32−1)²` y `total = 1` (acumulador en el tope de `u64`,
-  `acc = (0, presupuesto)`, cobro exacto del presupuesto, vault a 0).
+  `acc = (0, presupuesto)`, cobro exacto del presupuesto, vault a 0), y **filtro Token-2022**:
+  `InitializeFarm` rechaza reward mint con TransferHook y `ClaimRewards` rechaza extensiones
+  tipos 1, 6, 10, 12, 14 y 15 con `Custom(7)`, mientras el tipo 18 (metadata pointer) pasa el
+  filtro (`token2022_tests`).
 * **Fuzzing estructurado** (6 perfiles: `normal`, `largo`, `presupuesto~u64::MAX`,
   `rate_alto_1_slot`, `total_minimo_rate_max`, `total~u64::MAX`), con slots en fronteras
   (`start±1`, `stop±1`, `last`, saltos), cantidades en fronteras de `u64`, varias posiciones
@@ -166,8 +171,13 @@ overflow.
   (InitializeFarm, Deposit, Harvest, ClaimRewards, Withdraw, EmergencyExit) contra el programa
   desplegado (`logs/ts-demo-devnet.log`): cobró 1 600 000 de un presupuesto de 3 000 000, el
   stake volvió íntegro y los vaults cumplieron sus invariantes (`logs/ts-show-devnet.log`).
+  `verify <farm>` reconstruye las invariantes on-chain para todas las posiciones de la granja
+  (`logs/ts-verify-devnet.log`: `OK: invariantes verificadas on-chain`).
 
 ## 6. Vectores de ataque económicos que la verificación formal NO cubre
+
+El análisis vector por vector (¿aplica?, por qué, mitigación, evidencia) está en
+`THREAT_MODEL.md`; resumen de los vectores económicos:
 
 1. **Manipulación/anticipación de slots y front-running al `Harvest`.** `Harvest` es
    permissionless y de una cuenta. Un atacante puede adelantar el `Harvest` de otro pagando el
@@ -210,9 +220,13 @@ overflow.
   dependencias fijadas por `lake-manifest.json` y `tests/Cargo.lock`; ejecuta
   `scripts/reproduce.sh` dentro del contenedor. Uso:
   `docker build -t yield-farm-repro .` y `docker run --rm yield-farm-repro sha256sum build/yield_farm.so`.
-  Verificado en esta máquina: `scripts/reproduce.sh` corrió dentro del contenedor con salida 0
-  (`logs/docker-container-tests.log`, 85 ok / 0 fallos) y su `build/yield_farm.so` tiene el mismo
-  SHA-256 `7d0ea6d6…2eb5f` (`logs/docker-container-sha256.log`).
+  Verificado en esta máquina con buildx: `logs/docker-buildx.log` registra
+  `docker buildx build --load --progress=plain -t yield-farm-repro .` (exit 0) y
+  `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` =
+  `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`; el `RUN ./scripts/reproduce.sh`
+  del contenedor terminó con salida 0. (Ese build se lanzó antes de añadir las 9 comprobaciones de
+  Token-2022, por eso su log muestra `85 ok, 0 fallos`; el binario no cambia y el código actual da
+  `94 ok, 0 fallos`.) También `logs/docker-container-sha256.log` del contenedor legacy previo.
 * Logs versionados: `logs/toolchain.log`, `logs/build.log`, `logs/sha256.log`,
   `logs/proofs.log`, `logs/tests.log`, `logs/fuzz-100000-seed1.log`,
   `logs/fuzz-100000-seed2.log`, `logs/fuzz-1000000-seed7.log`,
@@ -232,8 +246,15 @@ solana program deploy build/yield_farm.so \
 solana program set-upgrade-authority GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --final --url <cluster>
 ```
 
-**No se ha ejecutado** en esta ronda: se recomienda esperar a cerrar la auditoría. Una vez sin
-authority, el programa no puede actualizarse ni siquiera por su creador.
+`scripts/finalize.sh` automatiza el paso con red de seguridad: por defecto hace dry-run
+(comprueba `SHA256SUMS`, consulta el programa, descarga el binario desplegado y exige que su
+SHA-256 sea igual al local, y comprueba que el firmante es la authority); con `--execute` ejecuta
+`set-upgrade-authority --final` (o `deploy --final` si no existe), verifica después que la
+authority es nula y guarda `logs/finalize.log` con Program ID y hash en cadena.
+
+**No se ha ejecutado** en esta ronda: se recomienda esperar a cerrar la auditoría (el dry-run sí
+se ejecutó y está en `logs/finalize-dryrun.log`). Una vez sin authority, el programa no puede
+actualizarse ni siquiera por su creador.
 
 ## 9. Paquete de evidencia entregado
 
@@ -250,6 +271,8 @@ SHA256SUMS                  hash esperado
 logs/                       salidas reales (build, proofs, tests, fuzz 100k/1M, demo TS devnet)
 clients/ts/                 cliente TypeScript + guía de usuario
 AUDIT.md                    este documento
+THREAT_MODEL.md             threat model: 18 vectores, aplicabilidad, mitigación y evidencia
+scripts/finalize.sh         --final con verificación (dry-run por defecto)
 ```
 
 ## 10. Trabajo propuesto para el auditor

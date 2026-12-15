@@ -13,15 +13,19 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
 * **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
   y las dos palabras del acumulador caben en el rango de 64 (y 128 para `acc`) cuando el
   presupuesto y el total caben en `u64`; el invariante incluye `hAcc : acc / S ≤ released`
-* **Pruebas:** 85/85 en LiteSVM: casos deterministas (incluido el borde de desbordamiento a `u64::MAX`)
-  y fuzzing estructurado sobre 6 perfiles de granja con saldos de token y errores de CPI verificados,
-  carreras registradas de 100 000 (semillas 1 y 2) y 1 000 000 de pasos (semilla 7) sin discrepancias
-  (ver `logs/` y `RESULTADOS.md`). **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos
-  con los 6 perfiles y semillas fijas; cualquier discrepancia invalida el binario
+* **Pruebas:** 94/94 en LiteSVM: casos deterministas (borde de desbordamiento a `u64::MAX` y rechazo
+  de extensiones peligrosas de Token-2022 con `Custom(7)`), y fuzzing estructurado sobre 6 perfiles de
+  granja con saldos de token y errores de CPI verificados; carreras registradas de 100 000 (semillas 1
+  y 2) y 1 000 000 de pasos (semilla 7) sin discrepancias (ver `logs/` y `RESULTADOS.md`).
+  **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas
+  fijas (`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario. El fuzz es determinista
+  para cada `(STEPS, SEED)` salvo las direcciones aleatorias de las cuentas, que no afectan a la
+  semántica comprobada
 * **Reproducibilidad:** `SHA256SUMS`, `scripts/reproduce.sh`, `Dockerfile` con toolchain fijada y
   `logs/` versionados; el hash reconstruido coincide con el `.so` de devnet
-* **Cliente y auditoría:** `clients/ts/` (cliente TypeScript + guía, probado en devnet) y `AUDIT.md`
-  (paquete de auditoría: teoremas, límites y vectores económicos)
+* **Cliente y auditoría:** `clients/ts/` (cliente TypeScript + guía, con `verify <farm>` que
+  reconstruye las invariantes on-chain para todas las posiciones; `demo` probado en devnet),
+  `AUDIT.md` (paquete de auditoría) y `THREAT_MODEL.md` (análisis vector por vector)
 * Licencia: Apache-2.0 (ver `NOTICE` para atribución del diseño)
 
 ## Qué es una granja
@@ -164,6 +168,12 @@ incluida la creación de cuentas vía la transacción del sistema y el ATA de re
   máximo que cabe en `u64`), `total = 1`, `harvest` a mitad del calendario y `claim` al final: el acumulador
   llega a `acc = (0, presupuesto)`, el usuario cobra exactamente `(2^32−1)² = 18 446 744 065 119 617 025` y
   el reward vault queda a 0;
+* Token-2022: `InitializeFarm` rechaza un `reward_mint` con extensión TransferHook (tipo 14) con
+  `Custom(7)` (`badMint`); `ClaimRewards` rechaza los tipos 1 (transfer fee), 6, 10, 12 (permanent
+  delegate), 14 y 15 con `Custom(7)`; el tipo 18 (metadata pointer) pasa el filtro de extensiones y
+  sólo falla después en la CPI (cuenta de usuario SPL Token clásico). `checkToken`/`mintExts` sólo
+  admiten los tipos 18–23 (metadatos/grupos); cualquier extensión que altere transferencias o dé
+  poderes de delegado/congelación se rechaza en toda instrucción que recibe el mint;
 * fuzzing estructurado con **CPI y saldos de token** (`MODE=fuzz`, por defecto; `STEPS=3000`, `SEED`):
   6 granjas con perfiles distintos (`normal`, `largo`, `presupuesto~u64::MAX`, `rate_alto_1_slot`,
   `total_minimo_rate_max`, `total~u64::MAX`). El modelo diferencial lleva ahora el saldo de stake y de
@@ -184,10 +194,12 @@ incluida la creación de cuentas vía la transacción del sistema y el ATA de re
   ronda anterior.
 
 **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas fijas
-(`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario.
+(`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario. El fuzz es determinista para un
+`(STEPS, SEED)` dado salvo las direcciones aleatorias de las cuentas (que no afectan a la semántica
+comprobada).
 
 ```
-85 ok, 0 fallos
+94 ok, 0 fallos
 ```
 
 ## Compilar y ejecutar
@@ -204,6 +216,8 @@ make proofs     # lake build (programa + modelo + teoremas) y #print axioms
 make reproduce  # build limpio + hash + proofs + test; logs en logs/ (scripts/reproduce.sh)
 make reproduce-long  # idem + 100 000 pasos (semillas 1 y 2) y 1 000 000 pasos (semilla 7)
 make deploy     # imprime los comandos de despliegue a devnet (no ejecuta nada)
+scripts/finalize.sh --dry-run   # verifica hash local/desplegado/firmante y muestra el comando --final
+scripts/finalize.sh --execute   # ejecuta --final (inmutable para siempre; tras la auditoría)
 
 # entorno fijado en contenedor (Lean 4.36.0, rustc/cargo 1.100.1, deps fijadas por lake-manifest/Cargo.lock)
 docker build -t yield-farm-repro .
@@ -221,9 +235,11 @@ Lenguaje de las pruebas y de la documentación: español. Nombres de código: in
   (o `make reproduce-long`) repite además las carreras de fuzz de 100 000 pasos (semillas 1 y 2) y
   1 000 000 pasos (semilla 7) en `logs/fuzz-*.log`.
 * `Dockerfile` fija Debian bookworm + Lean 4.36.0 (elan) + rustc/cargo 1.100.1 (rustup) y ejecuta
-  `scripts/reproduce.sh` dentro del contenedor. Verificado: el `.so` construido dentro del contenedor
-  tiene el mismo SHA-256 `7d0ea6d6…2eb5f` (`logs/docker-container-sha256.log`,
-  `logs/docker-container-tests.log`).
+  `scripts/reproduce.sh` dentro del contenedor. Verificado con Docker buildx en este equipo:
+  `docker buildx build --load --progress=plain -t yield-farm-repro .` terminó con exit 0 y
+  `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` dio
+  `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`
+  (`logs/docker-buildx.log`; también `logs/docker-container-sha256.log` del contenedor anterior).
 * `logs/` versiona la salida de la última reproducción registrada; el hash reconstruido coincide byte a
   byte con `build/yield_farm.so` y con el binario desplegado en devnet (ver `RESULTADOS.md`).
 
@@ -238,11 +254,13 @@ YieldFarm.lean            importa los módulos
 tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado (CPI)
 scripts/axioms.lean       #print axioms de los teoremas principales
 scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
+scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, demo TS en devnet)
 clients/ts/               cliente TypeScript + guía de usuario (demo probado en devnet)
 AUDIT.md                  paquete de auditoría (teoremas, límites, vectores económicos)
+THREAT_MODEL.md           análisis de cada vector: ¿aplica?, por qué, mitigación y evidencia
 build/yield_farm.so       el binario compilado (20 656 bytes)
 ```
 

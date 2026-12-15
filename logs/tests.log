@@ -1,4 +1,4 @@
-    Finished `release` profile [optimized] target(s) in 4.90s
+    Finished `release` profile [optimized] target(s) in 3.64s
      Running `kache test-runner tests/target/release/yield-farm-tests`
 yield_farm.so 20656 bytes
 
@@ -86,6 +86,15 @@ ok    borde: retirar el stake de 1 tras vaciar el reward
 ok    borde: stake vault a 0
 ok    borde: claim final (ya no queda nada)
 ok    borde: el claim final paga 0
+ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
   normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
   largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
   presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
@@ -94,4 +103,4 @@ ok    borde: el claim final paga 0
   total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
 
-85 ok, 0 fallos
+94 ok, 0 fallos

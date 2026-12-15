@@ -3,6 +3,7 @@
 //   npm install && npm run build
 //   node dist/index.js demo
 //   node dist/index.js show <farm> [--position <position>]
+//   node dist/index.js verify <farm>
 //   node dist/index.js open   --farm-key <path> --stake-mint <pk> --reward-mint <pk> --rate <n> --start <n> --stop <n>
 //   node dist/index.js deposit --farm <pk> --position-key <path> --stake-mint <pk> --amount <n>
 //   node dist/index.js withdraw|exit --farm <pk> --position-key <path> --stake-mint <pk> --amount <n>
@@ -26,6 +27,7 @@ import {
   getOrCreateAssociatedTokenAccount,
   mintTo,
 } from "@solana/spl-token";
+import bs58 from "bs58";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -37,6 +39,7 @@ const PROGRAM_ID = new PublicKey(
 const FARM_SIZE = 152;
 const POS_SIZE = 104;
 const FARM_MAGIC = 0x3130304d52414659n; // "YFARM001" little-endian
+const S = (1n << 64n) - 1n; // 2^64 - 1, la escala del acumulador
 
 // ---------------------------------------------------------------- utilidades
 
@@ -480,6 +483,116 @@ async function showCmd(conn: Connection, farmKey: PublicKey, posKey?: PublicKey)
   }
 }
 
+// ---------------------------------------------------------------- verify (invariantes on-chain)
+
+/// Mismo modelo que YieldFarm/Model.lean (aritmética BigInt, sin desbordamiento):
+/// acumulador en punto fijo 1/S llevado hasta `now` y lo debido a una posición.
+function accrueAt(farm: FarmState, now: bigint): { accW: bigint; accF: bigint } {
+  const t = now < farm.stop ? now : farm.stop;
+  if (t <= farm.last) return { accW: farm.accW, accF: farm.accF };
+  if (farm.total === 0n) return { accW: farm.accW, accF: farm.accF };
+  const r = farm.rate * (t - farm.last);
+  const frac = ((r % farm.total) * S) / farm.total;
+  const w = farm.accW + r / farm.total;
+  if (frac >= S - farm.accF) {
+    return { accW: w + 1n, accF: frac - (S - farm.accF) };
+  }
+  return { accW: w, accF: farm.accF + frac };
+}
+
+function owedAt(p: PosState, accW: bigint, accF: bigint): bigint {
+  let d = accW - p.markW;
+  let df: bigint;
+  if (accF >= p.markF) {
+    df = accF - p.markF;
+  } else {
+    d -= 1n;
+    df = S - (p.markF - accF);
+  }
+  if (d < 0n) return -1n;
+  return p.rewards + p.amount * d + (p.amount * df) / S;
+}
+
+async function fetchPositions(conn: Connection, farmKey: PublicKey) {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return await conn.getProgramAccounts(PROGRAM_ID, {
+        commitment: "confirmed",
+        filters: [
+          { memcmp: { offset: 0, bytes: bs58.encode(Buffer.from("YFPOS001")) } },
+          { memcmp: { offset: 8, bytes: farmKey.toBase58() } },
+        ],
+        dataSlice: { offset: 0, length: POS_SIZE },
+      });
+    } catch (e) {
+      lastErr = e;
+      await sleep(1_000 * (attempt + 1));
+    }
+  }
+  throw lastErr;
+}
+
+async function verifyCmd(conn: Connection, farmKey: PublicKey): Promise<number> {
+  const farm = await readFarm(conn, farmKey);
+  const slot = BigInt(await conn.getSlot("confirmed"));
+  const acc = accrueAt(farm, slot);
+  const raw = await fetchPositions(conn, farmKey);
+  let sumAmount = 0n;
+  let sumOwed = 0n;
+  let marksBad = 0;
+  for (const { account } of raw) {
+    const p = parsePos(Buffer.from(account.data));
+    if (!p.farm.equals(farmKey)) continue;
+    const owed = owedAt(p, acc.accW, acc.accF);
+    if (owed < 0n) {
+      marksBad += 1;
+    } else {
+      sumOwed += owed;
+    }
+    sumAmount += p.amount;
+  }
+  const stakeBal = BigInt((await conn.getTokenAccountBalance(farm.stakeVault, "confirmed")).value.amount);
+  const rewardBal = BigInt((await conn.getTokenAccountBalance(farm.rewardVault, "confirmed")).value.amount);
+  const budget = farm.rate * (farm.stop - farm.start);
+  const checks: [string, boolean, string][] = [
+    [
+      "stake vault == total == Σ amounts",
+      stakeBal === farm.total && farm.total === sumAmount,
+      `vault ${stakeBal}, total ${farm.total}, Σ amounts ${sumAmount}`,
+    ],
+    [
+      "reward vault >= Σ owed",
+      rewardBal >= sumOwed,
+      `vault ${rewardBal}, Σ owed ${sumOwed}`,
+    ],
+    [
+      "paid + Σ owed <= presupuesto",
+      farm.paid + sumOwed <= budget,
+      `paid ${farm.paid} + owed ${sumOwed} <= ${budget}`,
+    ],
+    [
+      "reward vault + paid == presupuesto",
+      rewardBal + farm.paid === budget,
+      `${rewardBal} + ${farm.paid} == ${budget}`,
+    ],
+    [
+      "mark <= acc en todas las posiciones",
+      marksBad === 0,
+      `${marksBad} posiciones con mark > acc`,
+    ],
+  ];
+  console.log("verify granja", farmKey.toBase58(), "— slot", slot.toString(), "— posiciones", raw.length);
+  console.log("acc alcanzado   accW", acc.accW.toString(), "accF", acc.accF.toString());
+  let failed = 0;
+  for (const [name, ok, detail] of checks) {
+    if (!ok) failed += 1;
+    console.log(`${ok ? "ok  " : "FAIL"} ${name} (${detail})`);
+  }
+  console.log(failed === 0 ? "OK: invariantes verificadas on-chain" : `FALLOS: ${failed}`);
+  return failed;
+}
+
 // ---------------------------------------------------------------- demo completa
 
 async function demo() {
@@ -597,6 +710,12 @@ async function main() {
       if (!args[0]) throw new Error("uso: show <farm> [--position <pk>]");
       const pos = flag(args.slice(1), "position", false);
       await showCmd(conn, farm, pos ? pubkey(pos) : undefined);
+      break;
+    }
+    case "verify": {
+      if (!args[0]) throw new Error("uso: verify <farm>");
+      const failed = await verifyCmd(conn, pubkey(args[0]));
+      if (failed > 0) process.exitCode = 1;
       break;
     }
     case "open": {

@@ -418,3 +418,165 @@ o `set-upgrade-authority ... --final`).
   contenedor y su hash sí quedaron verificados.
 * Sigue pendiente la auditoría externa del binario; el despliegue inmutable es el paso siguiente
   una vez cerrada.
+
+
+---
+
+# Ronda: Docker buildx verificado, Token-2022 rechazado y probado, threat model, finalize.sh y `verify` on-chain
+
+Fecha: 2026-12-15. Todo lo que sigue son salidas reales de esta máquina.
+
+## 1. Qué se añadió
+
+* **Docker buildx verificado** (`logs/docker-buildx.log`): se instaló el plugin
+  `docker-buildx v0.39.1` en `~/.docker/cli-plugins/` (el entorno no lo traía) y se ejecutó
+  `docker buildx build --load --progress=plain -t yield-farm-repro .`; la imagen quedó creada y
+  `docker run --rm yield-farm-repro sha256sum build/yield_farm.so` da el hash esperado.
+  El build se lanzó antes de añadir las 9 pruebas de Token-2022, por lo que su
+  `RUN ./scripts/reproduce.sh` muestra `85 ok, 0 fallos` (el binario no cambia; el código actual da
+  `94 ok, 0 fallos` y el hash es el mismo).
+* **Token-2022: decisión = rechazo explícito en el programa (ya existía) + pruebas.** `checkToken`
+  llama a `mintExts`, que sólo admite extensiones de tipo 18–23 (metadatos/grupos); cualquier
+  extensión que altere transferencias o dé poderes de delegado/congelación produce
+  `E.badMint = Custom(7)`. Se añadió `token2022_tests` (9 comprobaciones):
+  * `InitializeFarm` con `reward_mint` que tiene extensión TransferHook (14) → `Custom(7)`;
+  * `ClaimRewards` rechaza tipos 1 (transfer fee), 6 (default account state), 10 (interest
+    bearing), 12 (permanent delegate), 14 (transfer hook) y 15 (transfer hook account) →
+    `Custom(7)`;
+  * el tipo 18 (metadata pointer) pasa el filtro de `badMint` (falla después en la CPI por usar en
+    el test una cuenta SPL Token clásica, error `IncorrectProgramId`).
+  No se añadió un teorema Lean nuevo: `checkToken`/`mintExts` está en la mónada `SolanaM` de
+  `Program.lean`, fuera de `Model.lean`; la propiedad queda cubierta por pruebas deterministas y
+  documentada en `THREAT_MODEL.md` §4.
+* **`THREAT_MODEL.md`**: 18 vectores con (¿aplica?, por qué, mitigación/evidencia, estado):
+  slots, congestión, front-running/sandwich, extensiones Token-2022, mints con freeze authority,
+  transfer fee, reentrancy, spam de cuentas, cuentas de token especiales, confusión de cuentas,
+  redondeo, límite de recompensas, salida, admin, capital no reclamado, depósitos tardíos/flash
+  loans, upgrade authority y refinamiento/compilador.
+* **`scripts/finalize.sh`**: `--final` con red de seguridad; por defecto dry-run (verifica
+  `SHA256SUMS`, consulta el programa, descarga el desplegado con `solana program dump`, exige que
+  su SHA-256 == local y que el firmante == authority, y muestra el comando). Con `--execute`
+  ejecuta `set-upgrade-authority --final` (o `deploy --final` si el programa no existe), verifica
+  después que la authority es nula y el hash en cadena, y registra todo en `logs/finalize.log`.
+  **Solo se ejecutó el dry-run** (`logs/finalize-dryrun.log`), como pide la actualización (no se
+  renuncia a la authority antes de la auditoría).
+* **Cliente TS `verify <farm>`** (`clients/ts/src/index.ts`, guía actualizada): recorre todas las
+  posiciones de la granja vía `getProgramAccounts` (filtros `memcmp` por magic `YFPOS001` y `farm`),
+  reconstruye en BigInt `acc` y lo debido por posición con el mismo modelo que `Model.lean` y
+  verifica: `stake vault == total == Σ amounts`, `reward vault ≥ Σ owed`,
+  `paid + Σ owed ≤ budget`, `reward vault + paid == budget`, `mark ≤ acc`. Salida real en devnet
+  (`logs/ts-verify-devnet.log`): todas `ok`, `OK: invariantes verificadas on-chain`.
+* **Notas en `clients/ts/README.md`**: `accF` grande es la fracción canónica (`< S`, teorema
+  `reach_accF_lt`), no un error; las recompensas liquidadas por `Withdraw` quedan en `rewards`
+  hasta `ClaimRewards` (y `EmergencyExit` no las toca; `claim` posterior las paga).
+* **README**: criterio de aceptación con la nota de determinismo (semillas de direcciones
+  aleatorias no afectan a la semántica comprobada); 94/94; enlace a `THREAT_MODEL.md` y
+  `scripts/finalize.sh`.
+
+## 2. Docker buildx (salidas reales)
+
+```
+$ docker buildx version
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+
+$ docker buildx build --load --progress=plain -t yield-farm-repro .
+...
+#13 3129.3 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+#13 3129.3
+#13 3129.3 85 ok, 0 fallos
+#13 3129.3 OK: binario, teoremas y pruebas reproducidos.
+#13 DONE 3129.7s
+...
+#14 naming to docker.io/library/yield-farm-repro:latest done
+#14 DONE 1604.3s
+exit=0
+
+$ docker run --rm yield-farm-repro sha256sum build/yield_farm.so
+7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so
+```
+
+El build tardó ~52 min de reloj (Lean 4.36.0 + compilación de tests dentro del contenedor) y la
+exportación/unpacking de la imagen ~1.7 GB otros ~27 min; el hash coincide con el binario local y
+el de devnet. El log completo está en `logs/docker-buildx.log` (incluye la ejecución de
+`docker run` al final).
+
+## 3. Pruebas LiteSVM (salida real)
+
+Con `token2022_tests` el recuento pasa de 85 a **94 ok, 0 fallos** (`logs/tests.log`):
+
+```
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+...
+94 ok, 0 fallos
+```
+
+Carreras largas regeneradas con el código actual (mismos números de operaciones; `94 ok`):
+
+| log | pasos | semilla | aceptadas | rechazos esperados | resultado |
+|---|---|---|---|---|---|
+| `logs/fuzz-100000-seed1.log` | 100 000 | 1 | 62 829 | 21 056 | `0 fallos`, 94 ok |
+| `logs/fuzz-100000-seed2.log` | 100 000 | 2 | 62 840 | 21 072 | `0 fallos`, 94 ok |
+| `logs/fuzz-1000000-seed7.log` | 1 000 000 | 7 | 633 726 | 206 053 | `0 fallos`, 94 ok |
+
+## 4. Cliente TS `verify` en devnet (salida real)
+
+```
+$ node dist/index.js verify 8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4
+verify granja 8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4 — slot 533443337 — posiciones 1
+acc alcanzado   accW 2 accF 1844674407370955161
+ok   stake vault == total == Σ amounts (vault 0, total 0, Σ amounts 0)
+ok   reward vault >= Σ owed (vault 1400000, Σ owed 499999)
+ok   paid + Σ owed <= presupuesto (paid 1600000 + owed 499999 <= 3000000)
+ok   reward vault + paid == presupuesto (1400000 + 1600000 == 3000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+```
+
+## 5. finalize.sh en dry-run (salida real)
+
+```
+$ scripts/finalize.sh --dry-run
+== finalize 2026-12-15T19:17:02Z cluster=devnet program=GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi execute=0 ==
+== 1. hash local ==
+build/yield_farm.so: La suma coincide
+local: 7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f
+== 2. estado del programa en devnet ==
+...
+  "authority": "2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq",
+...
+== 3. el binario desplegado coincide con el local ==
+desplegado: 7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f
+OK: hash desplegado == hash local
+== 4. el firmante es la upgrade authority ==
+firmante: 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+OK: firmante == authority
+== DRY-RUN: no se ejecuta nada. Para finalizar de verdad usa --execute ==
+solana program set-upgrade-authority GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --final --keypair /home/aethel117/.config/solana/id.json --url devnet
+```
+
+No se ejecutó `--execute`: el programa desplegado en devnet sigue con authority (decisión
+explícita hasta cerrar la auditoría externa).
+
+## 6. Prueba de refinamiento parcial: considerada, no ejecutada
+
+Se revisó `Spec/AUTO.md` de `lean-solana-kit` v0.2.0: el proyector cubre programas pequeños con
+Kit (contador, vault, templates, `mulDiv128Slow`), pero un programa que aísle `accrue` necesita
+todavía escribir la fuente mínima, sus teoremas y una prueba de refinamiento; no se intentó en
+esta ronda para no dejar un artefacto a medias. Queda como el hueco formal principal y el
+siguiente candidato natural (`accrue` es la función crítica de contabilidad).
+
+## 7. Limitaciones de esta ronda
+
+* El refinamiento bytecode ↔ modelo sigue sin demostrarse.
+* El rechazo de extensiones Token-2022 está probado en LiteSVM, no demostrado en Lean
+  (`checkToken` está fuera de `Model.lean`).
+* El log de buildx se capturó antes de añadir las 9 pruebas de Token-2022; el hash del `.so` no se
+  ve afectado (las pruebas no cambian el programa) y el código actual da 94 ok.
+* Sigue pendiente la auditoría externa; `finalize.sh --execute` es el paso posterior.

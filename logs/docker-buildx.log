@@ -1,0 +1,1597 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.62kB 0.0s done
+#1 DONE 0.1s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 1.6s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0B / 15.19MB 0.2s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 1.05MB / 15.19MB 0.5s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 2.10MB / 15.19MB 0.6s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 3.15MB / 15.19MB 0.8s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 4.19MB / 15.19MB 0.9s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 5.24MB / 15.19MB 1.1s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 6.29MB / 15.19MB 1.2s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 7.34MB / 15.19MB 1.4s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 8.39MB / 15.19MB 1.5s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 9.44MB / 15.19MB 1.7s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 10.49MB / 15.19MB 1.8s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 11.53MB / 15.19MB 2.0s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 13.63MB / 15.19MB 2.3s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 14.68MB / 15.19MB 2.4s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 2.5s done
+#3 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315
+#3 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.5s done
+#3 DONE 3.1s
+
+#4 [internal] load metadata for docker.io/library/debian:bookworm-slim
+#4 DONE 8.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 92B 0.2s done
+#5 DONE 5.6s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [1/7] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#7 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#7 resolve docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e 0.7s done
+#7 DONE 2.9s
+
+#6 [internal] load build context
+#6 transferring context:
+#6 transferring context: 6.55MB 5.0s
+#6 ...
+
+#7 [1/7] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#7 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 4.6s done
+#7 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4
+#7 ...
+
+#6 [internal] load build context
+#6 transferring context: 28.52MB 10.1s
+#6 ...
+
+#7 [1/7] FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+#7 extracting sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 5.1s done
+#7 DONE 13.2s
+
+#6 [internal] load build context
+#6 transferring context: 56.18MB 15.0s done
+#6 DONE 17.8s
+
+#8 [2/7] RUN apt-get update && apt-get install -y --no-install-recommends       ca-certificates curl git make build-essential clang lld pkg-config libssl-dev     && rm -rf /var/lib/apt/lists/*
+#8 1.162 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#8 1.271 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#8 1.271 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#8 1.633 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#8 3.078 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#8 3.098 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [393 kB]
+#8 6.249 Fetched 9432 kB in 5s (1830 kB/s)
+#8 6.249 Reading package lists...
+#8 8.240 Reading package lists...
+#8 10.16 Building dependency tree...
+#8 10.67 Reading state information...
+#8 11.46 The following additional packages will be installed:
+#8 11.47   binutils binutils-common binutils-x86-64-linux-gnu bzip2 clang-14 cpp cpp-12
+#8 11.47   dpkg-dev g++ g++-12 gcc gcc-12 git-man libasan8 libatomic1 libbinutils
+#8 11.47   libbrotli1 libbsd0 libc-bin libc-dev-bin libc6 libc6-dev libcc1-0
+#8 11.47   libclang-common-14-dev libclang-cpp14 libclang1-14 libcrypt-dev
+#8 11.47   libctf-nobfd0 libctf0 libcurl3-gnutls libcurl4 libdpkg-perl libedit2
+#8 11.47   liberror-perl libexpat1 libgc1 libgcc-12-dev libgdbm-compat4 libgdbm6
+#8 11.47   libgomp1 libgprofng0 libgssapi-krb5-2 libicu72 libisl23 libitm1 libjansson4
+#8 11.47   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.5-0 libllvm14
+#8 11.47   liblsan0 libmpc3 libmpfr6 libnghttp2-14 libnsl-dev libnsl2 libobjc-12-dev
+#8 11.47   libobjc4 libperl5.36 libpkgconf3 libpsl5 libquadmath0 librtmp1 libsasl2-2
+#8 11.47   libsasl2-modules-db libssh2-1 libssl3 libstdc++-12-dev libtirpc-common
+#8 11.47   libtirpc-dev libtirpc3 libtsan2 libubsan1 libxml2 libz3-4 linux-libc-dev
+#8 11.47   lld-14 llvm-14-linker-tools openssl patch perl perl-modules-5.36 pkgconf
+#8 11.47   pkgconf-bin rpcsvc-proto xz-utils
+#8 11.48 Suggested packages:
+#8 11.48   binutils-doc bzip2-doc clang-14-doc wasi-libc cpp-doc gcc-12-locales
+#8 11.48   cpp-12-doc debian-keyring g++-multilib g++-12-multilib gcc-12-doc
+#8 11.48   gcc-multilib manpages-dev autoconf automake libtool flex bison gdb gcc-doc
+#8 11.48   gcc-12-multilib gettext-base git-daemon-run | git-daemon-sysvinit git-doc
+#8 11.48   git-email git-gui gitk gitweb git-cvs git-mediawiki git-svn glibc-doc
+#8 11.48   libc-l10n locales libnss-nis libnss-nisplus gnupg | sq | sqop
+#8 11.48   | pgpainless-cli sensible-utils bzr gdbm-l10n krb5-doc krb5-user libssl-doc
+#8 11.48   libstdc++-12-doc make-doc ed diffutils-doc perl-doc
+#8 11.48   libterm-readline-gnu-perl | libterm-readline-perl-perl
+#8 11.48   libtap-harness-archive-perl
+#8 11.48 Recommended packages:
+#8 11.48   llvm-14-dev python3 fakeroot gnupg | sq | sqop | pgpainless-cli
+#8 11.48   libalgorithm-merge-perl less ssh-client manpages manpages-dev libc-devtools
+#8 11.48   libclang-rt-14-dev libfile-fcntllock-perl liblocale-gettext-perl
+#8 11.48   krb5-locales libldap-common publicsuffix libsasl2-modules netbase
+#8 12.79 The following NEW packages will be installed:
+#8 12.79   binutils binutils-common binutils-x86-64-linux-gnu build-essential bzip2
+#8 12.79   ca-certificates clang clang-14 cpp cpp-12 curl dpkg-dev g++ g++-12 gcc
+#8 12.79   gcc-12 git git-man libasan8 libatomic1 libbinutils libbrotli1 libbsd0
+#8 12.79   libc-dev-bin libc6-dev libcc1-0 libclang-common-14-dev libclang-cpp14
+#8 12.79   libclang1-14 libcrypt-dev libctf-nobfd0 libctf0 libcurl3-gnutls libcurl4
+#8 12.79   libdpkg-perl libedit2 liberror-perl libexpat1 libgc1 libgcc-12-dev
+#8 12.79   libgdbm-compat4 libgdbm6 libgomp1 libgprofng0 libgssapi-krb5-2 libicu72
+#8 12.79   libisl23 libitm1 libjansson4 libk5crypto3 libkeyutils1 libkrb5-3
+#8 12.79   libkrb5support0 libldap-2.5-0 libllvm14 liblsan0 libmpc3 libmpfr6
+#8 12.79   libnghttp2-14 libnsl-dev libnsl2 libobjc-12-dev libobjc4 libperl5.36
+#8 12.79   libpkgconf3 libpsl5 libquadmath0 librtmp1 libsasl2-2 libsasl2-modules-db
+#8 12.79   libssh2-1 libssl-dev libssl3 libstdc++-12-dev libtirpc-common libtirpc-dev
+#8 12.79   libtirpc3 libtsan2 libubsan1 libxml2 libz3-4 linux-libc-dev lld lld-14
+#8 12.79   llvm-14-linker-tools make openssl patch perl perl-modules-5.36 pkg-config
+#8 12.79   pkgconf pkgconf-bin rpcsvc-proto xz-utils
+#8 12.79 The following packages will be upgraded:
+#8 12.80   libc-bin libc6
+#8 12.89 2 upgraded, 95 newly installed, 0 to remove and 14 not upgraded.
+#8 12.89 Need to get 156 MB of archives.
+#8 12.89 After this operation, 686 MB of additional disk space will be used.
+#8 12.89 Get:1 http://deb.debian.org/debian-security bookworm-security/main amd64 libc6 amd64 2.36-9+deb12u15 [2757 kB]
+#8 13.33 Get:2 http://deb.debian.org/debian-security bookworm-security/main amd64 libc-bin amd64 2.36-9+deb12u15 [610 kB]
+#8 13.41 Get:3 http://deb.debian.org/debian-security bookworm-security/main amd64 perl-modules-5.36 all 5.36.0-7+deb12u4 [2817 kB]
+#8 13.91 Get:4 http://deb.debian.org/debian bookworm/main amd64 libgdbm6 amd64 1.23-3 [72.2 kB]
+#8 13.91 Get:5 http://deb.debian.org/debian bookworm/main amd64 libgdbm-compat4 amd64 1.23-3 [48.2 kB]
+#8 13.92 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 libperl5.36 amd64 5.36.0-7+deb12u4 [4208 kB]
+#8 14.52 Get:7 http://deb.debian.org/debian-security bookworm-security/main amd64 perl amd64 5.36.0-7+deb12u4 [239 kB]
+#8 14.55 Get:8 http://deb.debian.org/debian bookworm/main amd64 bzip2 amd64 1.0.8-5+b1 [49.8 kB]
+#8 14.56 Get:9 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl3 amd64 3.0.22-1~deb12u2 [2040 kB]
+#8 14.88 Get:10 http://deb.debian.org/debian-security bookworm-security/main amd64 openssl amd64 3.0.22-1~deb12u2 [1442 kB]
+#8 15.12 Get:11 http://deb.debian.org/debian-security bookworm-security/main amd64 ca-certificates all 20250419~deb12u2 [161 kB]
+#8 15.16 Get:12 http://deb.debian.org/debian-security bookworm-security/main amd64 xz-utils amd64 5.4.1-1+deb12u2 [471 kB]
+#8 15.23 Get:13 http://deb.debian.org/debian bookworm/main amd64 binutils-common amd64 2.40-2 [2487 kB]
+#8 15.60 Get:14 http://deb.debian.org/debian bookworm/main amd64 libbinutils amd64 2.40-2 [572 kB]
+#8 15.70 Get:15 http://deb.debian.org/debian bookworm/main amd64 libctf-nobfd0 amd64 2.40-2 [153 kB]
+#8 15.73 Get:16 http://deb.debian.org/debian bookworm/main amd64 libctf0 amd64 2.40-2 [89.8 kB]
+#8 15.74 Get:17 http://deb.debian.org/debian bookworm/main amd64 libgprofng0 amd64 2.40-2 [812 kB]
+#8 15.86 Get:18 http://deb.debian.org/debian bookworm/main amd64 libjansson4 amd64 2.14-2 [40.8 kB]
+#8 15.88 Get:19 http://deb.debian.org/debian bookworm/main amd64 binutils-x86-64-linux-gnu amd64 2.40-2 [2246 kB]
+#8 16.20 Get:20 http://deb.debian.org/debian bookworm/main amd64 binutils amd64 2.40-2 [65.0 kB]
+#8 16.21 Get:21 http://deb.debian.org/debian-security bookworm-security/main amd64 libc-dev-bin amd64 2.36-9+deb12u15 [48.4 kB]
+#8 16.23 Get:22 http://deb.debian.org/debian-security bookworm-security/main amd64 linux-libc-dev amd64 6.1.194-1 [2551 kB]
+#8 16.62 Get:23 http://deb.debian.org/debian bookworm/main amd64 libcrypt-dev amd64 1:4.4.33-2 [118 kB]
+#8 16.64 Get:24 http://deb.debian.org/debian bookworm/main amd64 libkrb5support0 amd64 1.20.1-2+deb12u5 [33.2 kB]
+#8 16.64 Get:25 http://deb.debian.org/debian bookworm/main amd64 libk5crypto3 amd64 1.20.1-2+deb12u5 [79.7 kB]
+#8 16.65 Get:26 http://deb.debian.org/debian bookworm/main amd64 libkeyutils1 amd64 1.6.3-2 [8808 B]
+#8 16.67 Get:27 http://deb.debian.org/debian bookworm/main amd64 libkrb5-3 amd64 1.20.1-2+deb12u5 [332 kB]
+#8 16.73 Get:28 http://deb.debian.org/debian bookworm/main amd64 libgssapi-krb5-2 amd64 1.20.1-2+deb12u5 [135 kB]
+#8 16.74 Get:29 http://deb.debian.org/debian bookworm/main amd64 libtirpc-common all 1.3.3+ds-1 [14.0 kB]
+#8 16.74 Get:30 http://deb.debian.org/debian bookworm/main amd64 libtirpc3 amd64 1.3.3+ds-1 [85.2 kB]
+#8 16.76 Get:31 http://deb.debian.org/debian bookworm/main amd64 libnsl2 amd64 1.3.0-2 [39.5 kB]
+#8 16.78 Get:32 http://deb.debian.org/debian bookworm/main amd64 libtirpc-dev amd64 1.3.3+ds-1 [191 kB]
+#8 16.81 Get:33 http://deb.debian.org/debian bookworm/main amd64 libnsl-dev amd64 1.3.0-2 [66.4 kB]
+#8 16.82 Get:34 http://deb.debian.org/debian bookworm/main amd64 rpcsvc-proto amd64 1.4.3-1 [63.3 kB]
+#8 16.83 Get:35 http://deb.debian.org/debian-security bookworm-security/main amd64 libc6-dev amd64 2.36-9+deb12u15 [1904 kB]
+#8 17.11 Get:36 http://deb.debian.org/debian bookworm/main amd64 libisl23 amd64 0.25-1.1 [683 kB]
+#8 17.21 Get:37 http://deb.debian.org/debian bookworm/main amd64 libmpfr6 amd64 4.2.0-1 [701 kB]
+#8 17.31 Get:38 http://deb.debian.org/debian bookworm/main amd64 libmpc3 amd64 1.3.1-1 [51.5 kB]
+#8 17.32 Get:39 http://deb.debian.org/debian bookworm/main amd64 cpp-12 amd64 12.2.0-14+deb12u1 [9768 kB]
+#8 18.66 Get:40 http://deb.debian.org/debian bookworm/main amd64 cpp amd64 4:12.2.0-3 [6836 B]
+#8 18.66 Get:41 http://deb.debian.org/debian bookworm/main amd64 libcc1-0 amd64 12.2.0-14+deb12u1 [41.7 kB]
+#8 18.66 Get:42 http://deb.debian.org/debian bookworm/main amd64 libgomp1 amd64 12.2.0-14+deb12u1 [116 kB]
+#8 18.68 Get:43 http://deb.debian.org/debian bookworm/main amd64 libitm1 amd64 12.2.0-14+deb12u1 [26.1 kB]
+#8 18.68 Get:44 http://deb.debian.org/debian bookworm/main amd64 libatomic1 amd64 12.2.0-14+deb12u1 [9376 B]
+#8 18.70 Get:45 http://deb.debian.org/debian bookworm/main amd64 libasan8 amd64 12.2.0-14+deb12u1 [2193 kB]
+#8 19.02 Get:46 http://deb.debian.org/debian bookworm/main amd64 liblsan0 amd64 12.2.0-14+deb12u1 [969 kB]
+#8 19.19 Get:47 http://deb.debian.org/debian bookworm/main amd64 libtsan2 amd64 12.2.0-14+deb12u1 [2197 kB]
+#8 19.63 Get:48 http://deb.debian.org/debian bookworm/main amd64 libubsan1 amd64 12.2.0-14+deb12u1 [883 kB]
+#8 19.80 Get:49 http://deb.debian.org/debian bookworm/main amd64 libquadmath0 amd64 12.2.0-14+deb12u1 [145 kB]
+#8 19.84 Get:50 http://deb.debian.org/debian bookworm/main amd64 libgcc-12-dev amd64 12.2.0-14+deb12u1 [2437 kB]
+#8 20.21 Get:51 http://deb.debian.org/debian bookworm/main amd64 gcc-12 amd64 12.2.0-14+deb12u1 [19.3 MB]
+#8 22.90 Get:52 http://deb.debian.org/debian bookworm/main amd64 gcc amd64 4:12.2.0-3 [5216 B]
+#8 22.90 Get:53 http://deb.debian.org/debian bookworm/main amd64 libstdc++-12-dev amd64 12.2.0-14+deb12u1 [2047 kB]
+#8 23.18 Get:54 http://deb.debian.org/debian bookworm/main amd64 g++-12 amd64 12.2.0-14+deb12u1 [10.7 MB]
+#8 24.69 Get:55 http://deb.debian.org/debian bookworm/main amd64 g++ amd64 4:12.2.0-3 [1356 B]
+#8 24.69 Get:56 http://deb.debian.org/debian bookworm/main amd64 make amd64 4.3-4.1 [396 kB]
+#8 24.76 Get:57 http://deb.debian.org/debian bookworm/main amd64 libdpkg-perl all 1.21.23 [604 kB]
+#8 24.84 Get:58 http://deb.debian.org/debian-security bookworm-security/main amd64 patch amd64 2.7.6-7+deb12u1 [123 kB]
+#8 24.86 Get:59 http://deb.debian.org/debian bookworm/main amd64 dpkg-dev all 1.21.23 [1354 kB]
+#8 25.04 Get:60 http://deb.debian.org/debian bookworm/main amd64 build-essential amd64 12.9 [7704 B]
+#8 25.06 Get:61 http://deb.debian.org/debian bookworm/main amd64 libbsd0 amd64 0.11.7-2 [117 kB]
+#8 25.08 Get:62 http://deb.debian.org/debian bookworm/main amd64 libedit2 amd64 3.1-20221030-2 [93.0 kB]
+#8 25.11 Get:63 http://deb.debian.org/debian bookworm/main amd64 libicu72 amd64 72.1-3+deb12u1 [9376 kB]
+#8 26.45 Get:64 http://deb.debian.org/debian bookworm/main amd64 libxml2 amd64 2.9.14+dfsg-1.3~deb12u6 [689 kB]
+#8 26.56 Get:65 http://deb.debian.org/debian bookworm/main amd64 libz3-4 amd64 4.8.12-3.1 [7216 kB]
+#8 27.58 Get:66 http://deb.debian.org/debian bookworm/main amd64 libllvm14 amd64 1:14.0.6-12 [21.8 MB]
+#8 30.65 Get:67 http://deb.debian.org/debian bookworm/main amd64 libclang-cpp14 amd64 1:14.0.6-12 [11.1 MB]
+#8 32.18 Get:68 http://deb.debian.org/debian bookworm/main amd64 libgc1 amd64 1:8.2.2-3 [245 kB]
+#8 32.21 Get:69 http://deb.debian.org/debian bookworm/main amd64 libobjc4 amd64 12.2.0-14+deb12u1 [43.2 kB]
+#8 32.21 Get:70 http://deb.debian.org/debian bookworm/main amd64 libobjc-12-dev amd64 12.2.0-14+deb12u1 [170 kB]
+#8 32.27 Get:71 http://deb.debian.org/debian bookworm/main amd64 libclang-common-14-dev all 1:14.0.6-12 [890 kB]
+#8 32.41 Get:72 http://deb.debian.org/debian bookworm/main amd64 llvm-14-linker-tools amd64 1:14.0.6-12 [1288 kB]
+#8 32.61 Get:73 http://deb.debian.org/debian bookworm/main amd64 libclang1-14 amd64 1:14.0.6-12 [6157 kB]
+#8 33.51 Get:74 http://deb.debian.org/debian bookworm/main amd64 clang-14 amd64 1:14.0.6-12 [102 kB]
+#8 33.52 Get:75 http://deb.debian.org/debian bookworm/main amd64 clang amd64 1:14.0-55.7~deb12u1 [5144 B]
+#8 33.55 Get:76 http://deb.debian.org/debian-security bookworm-security/main amd64 libbrotli1 amd64 1.0.9-2+deb12u1 [275 kB]
+#8 33.58 Get:77 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-modules-db amd64 2.1.28+dfsg-10+deb12u1 [20.5 kB]
+#8 33.58 Get:78 http://deb.debian.org/debian-security bookworm-security/main amd64 libsasl2-2 amd64 2.1.28+dfsg-10+deb12u1 [59.9 kB]
+#8 33.59 Get:79 http://deb.debian.org/debian bookworm/main amd64 libldap-2.5-0 amd64 2.5.13+dfsg-5 [183 kB]
+#8 33.62 Get:80 http://deb.debian.org/debian bookworm/main amd64 libnghttp2-14 amd64 1.52.0-1+deb12u3 [72.4 kB]
+#8 33.63 Get:81 http://deb.debian.org/debian bookworm/main amd64 libpsl5 amd64 0.21.2-1 [58.7 kB]
+#8 33.64 Get:82 http://deb.debian.org/debian bookworm/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2+b2 [60.8 kB]
+#8 33.67 Get:83 http://deb.debian.org/debian-security bookworm-security/main amd64 libssh2-1 amd64 1.10.0-3+deb12u1 [176 kB]
+#8 33.72 Get:84 http://deb.debian.org/debian bookworm/main amd64 libcurl4 amd64 7.88.1-10+deb12u15 [392 kB]
+#8 33.79 Get:85 http://deb.debian.org/debian bookworm/main amd64 curl amd64 7.88.1-10+deb12u15 [316 kB]
+#8 33.85 Get:86 http://deb.debian.org/debian bookworm/main amd64 libcurl3-gnutls amd64 7.88.1-10+deb12u15 [386 kB]
+#8 33.91 Get:87 http://deb.debian.org/debian-security bookworm-security/main amd64 libexpat1 amd64 2.5.0-1+deb12u5 [108 kB]
+#8 33.92 Get:88 http://deb.debian.org/debian bookworm/main amd64 liberror-perl all 0.17029-2 [29.0 kB]
+#8 33.92 Get:89 http://deb.debian.org/debian bookworm/main amd64 git-man all 1:2.39.5-0+deb12u3 [2053 kB]
+#8 34.23 Get:90 http://deb.debian.org/debian bookworm/main amd64 git amd64 1:2.39.5-0+deb12u3 [7264 kB]
+#8 35.24 Get:91 http://deb.debian.org/debian bookworm/main amd64 libpkgconf3 amd64 1.8.1-1 [36.1 kB]
+#8 35.24 Get:92 http://deb.debian.org/debian-security bookworm-security/main amd64 libssl-dev amd64 3.0.22-1~deb12u2 [2450 kB]
+#8 35.60 Get:93 http://deb.debian.org/debian bookworm/main amd64 lld-14 amd64 1:14.0.6-12 [1192 kB]
+#8 35.78 Get:94 http://deb.debian.org/debian bookworm/main amd64 lld amd64 1:14.0-55.7~deb12u1 [4804 B]
+#8 35.78 Get:95 http://deb.debian.org/debian bookworm/main amd64 pkgconf-bin amd64 1.8.1-1 [29.5 kB]
+#8 35.79 Get:96 http://deb.debian.org/debian bookworm/main amd64 pkgconf amd64 1.8.1-1 [25.9 kB]
+#8 35.80 Get:97 http://deb.debian.org/debian bookworm/main amd64 pkg-config amd64 1.8.1-1 [13.7 kB]
+#8 36.35 debconf: delaying package configuration, since apt-utils is not installed
+#8 36.42 Fetched 156 MB in 23s (6803 kB/s)
+#8 36.52 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6096 files and directories currently installed.)
+#8 36.56 Preparing to unpack .../libc6_2.36-9+deb12u15_amd64.deb ...
+#8 36.92 Unpacking libc6:amd64 (2.36-9+deb12u15) over (2.36-9+deb12u14) ...
+#8 38.47 Setting up libc6:amd64 (2.36-9+deb12u15) ...
+#8 39.82 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6096 files and directories currently installed.)
+#8 39.84 Preparing to unpack .../libc-bin_2.36-9+deb12u15_amd64.deb ...
+#8 39.86 Unpacking libc-bin (2.36-9+deb12u15) over (2.36-9+deb12u14) ...
+#8 40.15 Setting up libc-bin (2.36-9+deb12u15) ...
+#8 40.31 Selecting previously unselected package perl-modules-5.36.
+#8 40.31 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6096 files and directories currently installed.)
+#8 40.32 Preparing to unpack .../00-perl-modules-5.36_5.36.0-7+deb12u4_all.deb ...
+#8 40.32 Unpacking perl-modules-5.36 (5.36.0-7+deb12u4) ...
+#8 41.40 Selecting previously unselected package libgdbm6:amd64.
+#8 41.41 Preparing to unpack .../01-libgdbm6_1.23-3_amd64.deb ...
+#8 41.42 Unpacking libgdbm6:amd64 (1.23-3) ...
+#8 41.48 Selecting previously unselected package libgdbm-compat4:amd64.
+#8 41.49 Preparing to unpack .../02-libgdbm-compat4_1.23-3_amd64.deb ...
+#8 41.49 Unpacking libgdbm-compat4:amd64 (1.23-3) ...
+#8 41.60 Selecting previously unselected package libperl5.36:amd64.
+#8 41.60 Preparing to unpack .../03-libperl5.36_5.36.0-7+deb12u4_amd64.deb ...
+#8 41.60 Unpacking libperl5.36:amd64 (5.36.0-7+deb12u4) ...
+#8 42.69 Selecting previously unselected package perl.
+#8 42.70 Preparing to unpack .../04-perl_5.36.0-7+deb12u4_amd64.deb ...
+#8 42.72 Unpacking perl (5.36.0-7+deb12u4) ...
+#8 42.84 Selecting previously unselected package bzip2.
+#8 42.85 Preparing to unpack .../05-bzip2_1.0.8-5+b1_amd64.deb ...
+#8 42.85 Unpacking bzip2 (1.0.8-5+b1) ...
+#8 42.93 Selecting previously unselected package libssl3:amd64.
+#8 42.93 Preparing to unpack .../06-libssl3_3.0.22-1~deb12u2_amd64.deb ...
+#8 42.94 Unpacking libssl3:amd64 (3.0.22-1~deb12u2) ...
+#8 43.34 Selecting previously unselected package openssl.
+#8 43.34 Preparing to unpack .../07-openssl_3.0.22-1~deb12u2_amd64.deb ...
+#8 43.34 Unpacking openssl (3.0.22-1~deb12u2) ...
+#8 43.65 Selecting previously unselected package ca-certificates.
+#8 43.65 Preparing to unpack .../08-ca-certificates_20250419~deb12u2_all.deb ...
+#8 43.66 Unpacking ca-certificates (20250419~deb12u2) ...
+#8 43.83 Selecting previously unselected package xz-utils.
+#8 43.83 Preparing to unpack .../09-xz-utils_5.4.1-1+deb12u2_amd64.deb ...
+#8 43.86 Unpacking xz-utils (5.4.1-1+deb12u2) ...
+#8 44.02 Selecting previously unselected package binutils-common:amd64.
+#8 44.03 Preparing to unpack .../10-binutils-common_2.40-2_amd64.deb ...
+#8 44.03 Unpacking binutils-common:amd64 (2.40-2) ...
+#8 44.58 Selecting previously unselected package libbinutils:amd64.
+#8 44.59 Preparing to unpack .../11-libbinutils_2.40-2_amd64.deb ...
+#8 44.59 Unpacking libbinutils:amd64 (2.40-2) ...
+#8 44.79 Selecting previously unselected package libctf-nobfd0:amd64.
+#8 44.80 Preparing to unpack .../12-libctf-nobfd0_2.40-2_amd64.deb ...
+#8 44.80 Unpacking libctf-nobfd0:amd64 (2.40-2) ...
+#8 44.89 Selecting previously unselected package libctf0:amd64.
+#8 44.89 Preparing to unpack .../13-libctf0_2.40-2_amd64.deb ...
+#8 44.90 Unpacking libctf0:amd64 (2.40-2) ...
+#8 45.00 Selecting previously unselected package libgprofng0:amd64.
+#8 45.00 Preparing to unpack .../14-libgprofng0_2.40-2_amd64.deb ...
+#8 45.01 Unpacking libgprofng0:amd64 (2.40-2) ...
+#8 45.27 Selecting previously unselected package libjansson4:amd64.
+#8 45.28 Preparing to unpack .../15-libjansson4_2.14-2_amd64.deb ...
+#8 45.28 Unpacking libjansson4:amd64 (2.14-2) ...
+#8 45.37 Selecting previously unselected package binutils-x86-64-linux-gnu.
+#8 45.37 Preparing to unpack .../16-binutils-x86-64-linux-gnu_2.40-2_amd64.deb ...
+#8 45.38 Unpacking binutils-x86-64-linux-gnu (2.40-2) ...
+#8 45.91 Selecting previously unselected package binutils.
+#8 45.92 Preparing to unpack .../17-binutils_2.40-2_amd64.deb ...
+#8 45.92 Unpacking binutils (2.40-2) ...
+#8 46.01 Selecting previously unselected package libc-dev-bin.
+#8 46.01 Preparing to unpack .../18-libc-dev-bin_2.36-9+deb12u15_amd64.deb ...
+#8 46.02 Unpacking libc-dev-bin (2.36-9+deb12u15) ...
+#8 46.10 Selecting previously unselected package linux-libc-dev:amd64.
+#8 46.10 Preparing to unpack .../19-linux-libc-dev_6.1.194-1_amd64.deb ...
+#8 46.11 Unpacking linux-libc-dev:amd64 (6.1.194-1) ...
+#8 46.78 Selecting previously unselected package libcrypt-dev:amd64.
+#8 46.78 Preparing to unpack .../20-libcrypt-dev_1%3a4.4.33-2_amd64.deb ...
+#8 46.81 Unpacking libcrypt-dev:amd64 (1:4.4.33-2) ...
+#8 46.91 Selecting previously unselected package libkrb5support0:amd64.
+#8 46.91 Preparing to unpack .../21-libkrb5support0_1.20.1-2+deb12u5_amd64.deb ...
+#8 46.92 Unpacking libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#8 46.99 Selecting previously unselected package libk5crypto3:amd64.
+#8 47.00 Preparing to unpack .../22-libk5crypto3_1.20.1-2+deb12u5_amd64.deb ...
+#8 47.00 Unpacking libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#8 47.10 Selecting previously unselected package libkeyutils1:amd64.
+#8 47.11 Preparing to unpack .../23-libkeyutils1_1.6.3-2_amd64.deb ...
+#8 47.11 Unpacking libkeyutils1:amd64 (1.6.3-2) ...
+#8 47.19 Selecting previously unselected package libkrb5-3:amd64.
+#8 47.19 Preparing to unpack .../24-libkrb5-3_1.20.1-2+deb12u5_amd64.deb ...
+#8 47.20 Unpacking libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#8 47.33 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#8 47.33 Preparing to unpack .../25-libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb ...
+#8 47.33 Unpacking libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#8 47.41 Selecting previously unselected package libtirpc-common.
+#8 47.41 Preparing to unpack .../26-libtirpc-common_1.3.3+ds-1_all.deb ...
+#8 47.42 Unpacking libtirpc-common (1.3.3+ds-1) ...
+#8 47.49 Selecting previously unselected package libtirpc3:amd64.
+#8 47.49 Preparing to unpack .../27-libtirpc3_1.3.3+ds-1_amd64.deb ...
+#8 47.50 Unpacking libtirpc3:amd64 (1.3.3+ds-1) ...
+#8 47.58 Selecting previously unselected package libnsl2:amd64.
+#8 47.58 Preparing to unpack .../28-libnsl2_1.3.0-2_amd64.deb ...
+#8 47.58 Unpacking libnsl2:amd64 (1.3.0-2) ...
+#8 47.65 Selecting previously unselected package libtirpc-dev:amd64.
+#8 47.65 Preparing to unpack .../29-libtirpc-dev_1.3.3+ds-1_amd64.deb ...
+#8 47.65 Unpacking libtirpc-dev:amd64 (1.3.3+ds-1) ...
+#8 47.78 Selecting previously unselected package libnsl-dev:amd64.
+#8 47.78 Preparing to unpack .../30-libnsl-dev_1.3.0-2_amd64.deb ...
+#8 47.79 Unpacking libnsl-dev:amd64 (1.3.0-2) ...
+#8 47.87 Selecting previously unselected package rpcsvc-proto.
+#8 47.88 Preparing to unpack .../31-rpcsvc-proto_1.4.3-1_amd64.deb ...
+#8 47.88 Unpacking rpcsvc-proto (1.4.3-1) ...
+#8 47.97 Selecting previously unselected package libc6-dev:amd64.
+#8 47.97 Preparing to unpack .../32-libc6-dev_2.36-9+deb12u15_amd64.deb ...
+#8 47.98 Unpacking libc6-dev:amd64 (2.36-9+deb12u15) ...
+#8 48.64 Selecting previously unselected package libisl23:amd64.
+#8 48.64 Preparing to unpack .../33-libisl23_0.25-1.1_amd64.deb ...
+#8 48.65 Unpacking libisl23:amd64 (0.25-1.1) ...
+#8 48.85 Selecting previously unselected package libmpfr6:amd64.
+#8 48.86 Preparing to unpack .../34-libmpfr6_4.2.0-1_amd64.deb ...
+#8 48.87 Unpacking libmpfr6:amd64 (4.2.0-1) ...
+#8 49.04 Selecting previously unselected package libmpc3:amd64.
+#8 49.04 Preparing to unpack .../35-libmpc3_1.3.1-1_amd64.deb ...
+#8 49.05 Unpacking libmpc3:amd64 (1.3.1-1) ...
+#8 49.13 Selecting previously unselected package cpp-12.
+#8 49.13 Preparing to unpack .../36-cpp-12_12.2.0-14+deb12u1_amd64.deb ...
+#8 49.14 Unpacking cpp-12 (12.2.0-14+deb12u1) ...
+#8 50.93 Selecting previously unselected package cpp.
+#8 50.93 Preparing to unpack .../37-cpp_4%3a12.2.0-3_amd64.deb ...
+#8 50.94 Unpacking cpp (4:12.2.0-3) ...
+#8 51.00 Selecting previously unselected package libcc1-0:amd64.
+#8 51.00 Preparing to unpack .../38-libcc1-0_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.00 Unpacking libcc1-0:amd64 (12.2.0-14+deb12u1) ...
+#8 51.07 Selecting previously unselected package libgomp1:amd64.
+#8 51.07 Preparing to unpack .../39-libgomp1_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.08 Unpacking libgomp1:amd64 (12.2.0-14+deb12u1) ...
+#8 51.17 Selecting previously unselected package libitm1:amd64.
+#8 51.17 Preparing to unpack .../40-libitm1_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.18 Unpacking libitm1:amd64 (12.2.0-14+deb12u1) ...
+#8 51.26 Selecting previously unselected package libatomic1:amd64.
+#8 51.26 Preparing to unpack .../41-libatomic1_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.27 Unpacking libatomic1:amd64 (12.2.0-14+deb12u1) ...
+#8 51.34 Selecting previously unselected package libasan8:amd64.
+#8 51.34 Preparing to unpack .../42-libasan8_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.34 Unpacking libasan8:amd64 (12.2.0-14+deb12u1) ...
+#8 51.86 Selecting previously unselected package liblsan0:amd64.
+#8 51.86 Preparing to unpack .../43-liblsan0_12.2.0-14+deb12u1_amd64.deb ...
+#8 51.86 Unpacking liblsan0:amd64 (12.2.0-14+deb12u1) ...
+#8 52.14 Selecting previously unselected package libtsan2:amd64.
+#8 52.14 Preparing to unpack .../44-libtsan2_12.2.0-14+deb12u1_amd64.deb ...
+#8 52.14 Unpacking libtsan2:amd64 (12.2.0-14+deb12u1) ...
+#8 52.63 Selecting previously unselected package libubsan1:amd64.
+#8 52.64 Preparing to unpack .../45-libubsan1_12.2.0-14+deb12u1_amd64.deb ...
+#8 52.64 Unpacking libubsan1:amd64 (12.2.0-14+deb12u1) ...
+#8 52.90 Selecting previously unselected package libquadmath0:amd64.
+#8 52.91 Preparing to unpack .../46-libquadmath0_12.2.0-14+deb12u1_amd64.deb ...
+#8 52.91 Unpacking libquadmath0:amd64 (12.2.0-14+deb12u1) ...
+#8 53.00 Selecting previously unselected package libgcc-12-dev:amd64.
+#8 53.00 Preparing to unpack .../47-libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#8 53.01 Unpacking libgcc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 53.54 Selecting previously unselected package gcc-12.
+#8 53.54 Preparing to unpack .../48-gcc-12_12.2.0-14+deb12u1_amd64.deb ...
+#8 53.55 Unpacking gcc-12 (12.2.0-14+deb12u1) ...
+#8 56.85 Selecting previously unselected package gcc.
+#8 56.86 Preparing to unpack .../49-gcc_4%3a12.2.0-3_amd64.deb ...
+#8 56.86 Unpacking gcc (4:12.2.0-3) ...
+#8 56.91 Selecting previously unselected package libstdc++-12-dev:amd64.
+#8 56.92 Preparing to unpack .../50-libstdc++-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#8 56.92 Unpacking libstdc++-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 57.55 Selecting previously unselected package g++-12.
+#8 57.55 Preparing to unpack .../51-g++-12_12.2.0-14+deb12u1_amd64.deb ...
+#8 57.56 Unpacking g++-12 (12.2.0-14+deb12u1) ...
+#8 59.49 Selecting previously unselected package g++.
+#8 59.50 Preparing to unpack .../52-g++_4%3a12.2.0-3_amd64.deb ...
+#8 59.50 Unpacking g++ (4:12.2.0-3) ...
+#8 59.57 Selecting previously unselected package make.
+#8 59.58 Preparing to unpack .../53-make_4.3-4.1_amd64.deb ...
+#8 59.59 Unpacking make (4.3-4.1) ...
+#8 59.75 Selecting previously unselected package libdpkg-perl.
+#8 59.75 Preparing to unpack .../54-libdpkg-perl_1.21.23_all.deb ...
+#8 59.76 Unpacking libdpkg-perl (1.21.23) ...
+#8 59.98 Selecting previously unselected package patch.
+#8 59.98 Preparing to unpack .../55-patch_2.7.6-7+deb12u1_amd64.deb ...
+#8 59.99 Unpacking patch (2.7.6-7+deb12u1) ...
+#8 60.10 Selecting previously unselected package dpkg-dev.
+#8 60.11 Preparing to unpack .../56-dpkg-dev_1.21.23_all.deb ...
+#8 60.12 Unpacking dpkg-dev (1.21.23) ...
+#8 60.37 Selecting previously unselected package build-essential.
+#8 60.37 Preparing to unpack .../57-build-essential_12.9_amd64.deb ...
+#8 60.38 Unpacking build-essential (12.9) ...
+#8 60.42 Selecting previously unselected package libbsd0:amd64.
+#8 60.42 Preparing to unpack .../58-libbsd0_0.11.7-2_amd64.deb ...
+#8 60.43 Unpacking libbsd0:amd64 (0.11.7-2) ...
+#8 60.51 Selecting previously unselected package libedit2:amd64.
+#8 60.51 Preparing to unpack .../59-libedit2_3.1-20221030-2_amd64.deb ...
+#8 60.52 Unpacking libedit2:amd64 (3.1-20221030-2) ...
+#8 60.61 Selecting previously unselected package libicu72:amd64.
+#8 60.61 Preparing to unpack .../60-libicu72_72.1-3+deb12u1_amd64.deb ...
+#8 60.61 Unpacking libicu72:amd64 (72.1-3+deb12u1) ...
+#8 62.09 Selecting previously unselected package libxml2:amd64.
+#8 62.09 Preparing to unpack .../61-libxml2_2.9.14+dfsg-1.3~deb12u6_amd64.deb ...
+#8 62.10 Unpacking libxml2:amd64 (2.9.14+dfsg-1.3~deb12u6) ...
+#8 62.28 Selecting previously unselected package libz3-4:amd64.
+#8 62.29 Preparing to unpack .../62-libz3-4_4.8.12-3.1_amd64.deb ...
+#8 62.30 Unpacking libz3-4:amd64 (4.8.12-3.1) ...
+#8 63.37 Selecting previously unselected package libllvm14:amd64.
+#8 63.37 Preparing to unpack .../63-libllvm14_1%3a14.0.6-12_amd64.deb ...
+#8 63.37 Unpacking libllvm14:amd64 (1:14.0.6-12) ...
+#8 65.74 Selecting previously unselected package libclang-cpp14.
+#8 65.74 Preparing to unpack .../64-libclang-cpp14_1%3a14.0.6-12_amd64.deb ...
+#8 65.74 Unpacking libclang-cpp14 (1:14.0.6-12) ...
+#8 66.83 Selecting previously unselected package libgc1:amd64.
+#8 66.83 Preparing to unpack .../65-libgc1_1%3a8.2.2-3_amd64.deb ...
+#8 66.84 Unpacking libgc1:amd64 (1:8.2.2-3) ...
+#8 66.91 Selecting previously unselected package libobjc4:amd64.
+#8 66.91 Preparing to unpack .../66-libobjc4_12.2.0-14+deb12u1_amd64.deb ...
+#8 66.91 Unpacking libobjc4:amd64 (12.2.0-14+deb12u1) ...
+#8 66.96 Selecting previously unselected package libobjc-12-dev:amd64.
+#8 66.96 Preparing to unpack .../67-libobjc-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#8 66.96 Unpacking libobjc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 67.03 Selecting previously unselected package libclang-common-14-dev.
+#8 67.03 Preparing to unpack .../68-libclang-common-14-dev_1%3a14.0.6-12_all.deb ...
+#8 67.03 Unpacking libclang-common-14-dev (1:14.0.6-12) ...
+#8 67.25 Selecting previously unselected package llvm-14-linker-tools.
+#8 67.26 Preparing to unpack .../69-llvm-14-linker-tools_1%3a14.0.6-12_amd64.deb ...
+#8 67.26 Unpacking llvm-14-linker-tools (1:14.0.6-12) ...
+#8 67.46 Selecting previously unselected package libclang1-14.
+#8 67.47 Preparing to unpack .../70-libclang1-14_1%3a14.0.6-12_amd64.deb ...
+#8 67.47 Unpacking libclang1-14 (1:14.0.6-12) ...
+#8 68.75 Selecting previously unselected package clang-14.
+#8 68.76 Preparing to unpack .../71-clang-14_1%3a14.0.6-12_amd64.deb ...
+#8 68.77 Unpacking clang-14 (1:14.0.6-12) ...
+#8 68.87 Selecting previously unselected package clang.
+#8 68.88 Preparing to unpack .../72-clang_1%3a14.0-55.7~deb12u1_amd64.deb ...
+#8 68.88 Unpacking clang (1:14.0-55.7~deb12u1) ...
+#8 68.94 Selecting previously unselected package libbrotli1:amd64.
+#8 68.95 Preparing to unpack .../73-libbrotli1_1.0.9-2+deb12u1_amd64.deb ...
+#8 68.96 Unpacking libbrotli1:amd64 (1.0.9-2+deb12u1) ...
+#8 69.06 Selecting previously unselected package libsasl2-modules-db:amd64.
+#8 69.07 Preparing to unpack .../74-libsasl2-modules-db_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+#8 69.07 Unpacking libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#8 69.12 Selecting previously unselected package libsasl2-2:amd64.
+#8 69.13 Preparing to unpack .../75-libsasl2-2_2.1.28+dfsg-10+deb12u1_amd64.deb ...
+#8 69.14 Unpacking libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#8 69.21 Selecting previously unselected package libldap-2.5-0:amd64.
+#8 69.22 Preparing to unpack .../76-libldap-2.5-0_2.5.13+dfsg-5_amd64.deb ...
+#8 69.22 Unpacking libldap-2.5-0:amd64 (2.5.13+dfsg-5) ...
+#8 69.31 Selecting previously unselected package libnghttp2-14:amd64.
+#8 69.31 Preparing to unpack .../77-libnghttp2-14_1.52.0-1+deb12u3_amd64.deb ...
+#8 69.32 Unpacking libnghttp2-14:amd64 (1.52.0-1+deb12u3) ...
+#8 69.39 Selecting previously unselected package libpsl5:amd64.
+#8 69.40 Preparing to unpack .../78-libpsl5_0.21.2-1_amd64.deb ...
+#8 69.41 Unpacking libpsl5:amd64 (0.21.2-1) ...
+#8 69.49 Selecting previously unselected package librtmp1:amd64.
+#8 69.49 Preparing to unpack .../79-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_amd64.deb ...
+#8 69.50 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+#8 69.58 Selecting previously unselected package libssh2-1:amd64.
+#8 69.58 Preparing to unpack .../80-libssh2-1_1.10.0-3+deb12u1_amd64.deb ...
+#8 69.59 Unpacking libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+#8 69.67 Selecting previously unselected package libcurl4:amd64.
+#8 69.67 Preparing to unpack .../81-libcurl4_7.88.1-10+deb12u15_amd64.deb ...
+#8 69.68 Unpacking libcurl4:amd64 (7.88.1-10+deb12u15) ...
+#8 69.79 Selecting previously unselected package curl.
+#8 69.79 Preparing to unpack .../82-curl_7.88.1-10+deb12u15_amd64.deb ...
+#8 69.80 Unpacking curl (7.88.1-10+deb12u15) ...
+#8 69.90 Selecting previously unselected package libcurl3-gnutls:amd64.
+#8 69.91 Preparing to unpack .../83-libcurl3-gnutls_7.88.1-10+deb12u15_amd64.deb ...
+#8 69.93 Unpacking libcurl3-gnutls:amd64 (7.88.1-10+deb12u15) ...
+#8 70.06 Selecting previously unselected package libexpat1:amd64.
+#8 70.06 Preparing to unpack .../84-libexpat1_2.5.0-1+deb12u5_amd64.deb ...
+#8 70.07 Unpacking libexpat1:amd64 (2.5.0-1+deb12u5) ...
+#8 70.14 Selecting previously unselected package liberror-perl.
+#8 70.14 Preparing to unpack .../85-liberror-perl_0.17029-2_all.deb ...
+#8 70.15 Unpacking liberror-perl (0.17029-2) ...
+#8 70.20 Selecting previously unselected package git-man.
+#8 70.21 Preparing to unpack .../86-git-man_1%3a2.39.5-0+deb12u3_all.deb ...
+#8 70.21 Unpacking git-man (1:2.39.5-0+deb12u3) ...
+#8 70.43 Selecting previously unselected package git.
+#8 70.43 Preparing to unpack .../87-git_1%3a2.39.5-0+deb12u3_amd64.deb ...
+#8 70.45 Unpacking git (1:2.39.5-0+deb12u3) ...
+#8 71.27 Selecting previously unselected package libpkgconf3:amd64.
+#8 71.28 Preparing to unpack .../88-libpkgconf3_1.8.1-1_amd64.deb ...
+#8 71.28 Unpacking libpkgconf3:amd64 (1.8.1-1) ...
+#8 71.32 Selecting previously unselected package libssl-dev:amd64.
+#8 71.33 Preparing to unpack .../89-libssl-dev_3.0.22-1~deb12u2_amd64.deb ...
+#8 71.33 Unpacking libssl-dev:amd64 (3.0.22-1~deb12u2) ...
+#8 71.69 Selecting previously unselected package lld-14.
+#8 71.69 Preparing to unpack .../90-lld-14_1%3a14.0.6-12_amd64.deb ...
+#8 71.69 Unpacking lld-14 (1:14.0.6-12) ...
+#8 71.88 Selecting previously unselected package lld:amd64.
+#8 71.89 Preparing to unpack .../91-lld_1%3a14.0-55.7~deb12u1_amd64.deb ...
+#8 71.89 Unpacking lld:amd64 (1:14.0-55.7~deb12u1) ...
+#8 71.93 Selecting previously unselected package pkgconf-bin.
+#8 71.93 Preparing to unpack .../92-pkgconf-bin_1.8.1-1_amd64.deb ...
+#8 71.94 Unpacking pkgconf-bin (1.8.1-1) ...
+#8 71.99 Selecting previously unselected package pkgconf:amd64.
+#8 71.99 Preparing to unpack .../93-pkgconf_1.8.1-1_amd64.deb ...
+#8 72.00 Unpacking pkgconf:amd64 (1.8.1-1) ...
+#8 72.04 Selecting previously unselected package pkg-config:amd64.
+#8 72.05 Preparing to unpack .../94-pkg-config_1.8.1-1_amd64.deb ...
+#8 72.05 Unpacking pkg-config:amd64 (1.8.1-1) ...
+#8 72.10 Setting up libexpat1:amd64 (2.5.0-1+deb12u5) ...
+#8 72.11 Setting up libkeyutils1:amd64 (1.6.3-2) ...
+#8 72.12 Setting up libpsl5:amd64 (0.21.2-1) ...
+#8 72.14 Setting up libicu72:amd64 (72.1-3+deb12u1) ...
+#8 72.15 Setting up libtirpc-common (1.3.3+ds-1) ...
+#8 72.17 Setting up libbrotli1:amd64 (1.0.9-2+deb12u1) ...
+#8 72.18 Setting up binutils-common:amd64 (2.40-2) ...
+#8 72.20 Setting up libssl3:amd64 (3.0.22-1~deb12u2) ...
+#8 72.21 Setting up libnghttp2-14:amd64 (1.52.0-1+deb12u3) ...
+#8 72.22 Setting up linux-libc-dev:amd64 (6.1.194-1) ...
+#8 72.23 Setting up libctf-nobfd0:amd64 (2.40-2) ...
+#8 72.24 Setting up libgomp1:amd64 (12.2.0-14+deb12u1) ...
+#8 72.25 Setting up bzip2 (1.0.8-5+b1) ...
+#8 72.27 Setting up libjansson4:amd64 (2.14-2) ...
+#8 72.28 Setting up libkrb5support0:amd64 (1.20.1-2+deb12u5) ...
+#8 72.29 Setting up libsasl2-modules-db:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#8 72.30 Setting up perl-modules-5.36 (5.36.0-7+deb12u4) ...
+#8 72.33 Setting up libz3-4:amd64 (4.8.12-3.1) ...
+#8 72.34 Setting up libpkgconf3:amd64 (1.8.1-1) ...
+#8 72.35 Setting up rpcsvc-proto (1.4.3-1) ...
+#8 72.37 Setting up make (4.3-4.1) ...
+#8 72.38 Setting up libmpfr6:amd64 (4.2.0-1) ...
+#8 72.39 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+#8 72.40 Setting up xz-utils (5.4.1-1+deb12u2) ...
+#8 72.41 update-alternatives: using /usr/bin/xz to provide /usr/bin/lzma (lzma) in auto mode
+#8 72.41 update-alternatives: warning: skip creation of /usr/share/man/man1/lzma.1.gz because associated file /usr/share/man/man1/xz.1.gz (of link group lzma) doesn't exist
+#8 72.41 update-alternatives: warning: skip creation of /usr/share/man/man1/unlzma.1.gz because associated file /usr/share/man/man1/unxz.1.gz (of link group lzma) doesn't exist
+#8 72.41 update-alternatives: warning: skip creation of /usr/share/man/man1/lzcat.1.gz because associated file /usr/share/man/man1/xzcat.1.gz (of link group lzma) doesn't exist
+#8 72.41 update-alternatives: warning: skip creation of /usr/share/man/man1/lzmore.1.gz because associated file /usr/share/man/man1/xzmore.1.gz (of link group lzma) doesn't exist
+#8 72.41 update-alternatives: warning: skip creation of /usr/share/man/man1/lzless.1.gz because associated file /usr/share/man/man1/xzless.1.gz (of link group lzma) doesn't exist
+#8 72.42 update-alternatives: warning: skip creation of /usr/share/man/man1/lzdiff.1.gz because associated file /usr/share/man/man1/xzdiff.1.gz (of link group lzma) doesn't exist
+#8 72.42 update-alternatives: warning: skip creation of /usr/share/man/man1/lzcmp.1.gz because associated file /usr/share/man/man1/xzcmp.1.gz (of link group lzma) doesn't exist
+#8 72.42 update-alternatives: warning: skip creation of /usr/share/man/man1/lzgrep.1.gz because associated file /usr/share/man/man1/xzgrep.1.gz (of link group lzma) doesn't exist
+#8 72.42 update-alternatives: warning: skip creation of /usr/share/man/man1/lzegrep.1.gz because associated file /usr/share/man/man1/xzegrep.1.gz (of link group lzma) doesn't exist
+#8 72.42 update-alternatives: warning: skip creation of /usr/share/man/man1/lzfgrep.1.gz because associated file /usr/share/man/man1/xzfgrep.1.gz (of link group lzma) doesn't exist
+#8 72.42 Setting up libquadmath0:amd64 (12.2.0-14+deb12u1) ...
+#8 72.44 Setting up libssl-dev:amd64 (3.0.22-1~deb12u2) ...
+#8 72.45 Setting up libmpc3:amd64 (1.3.1-1) ...
+#8 72.46 Setting up libatomic1:amd64 (12.2.0-14+deb12u1) ...
+#8 72.47 Setting up patch (2.7.6-7+deb12u1) ...
+#8 72.48 Setting up pkgconf-bin (1.8.1-1) ...
+#8 72.50 Setting up libk5crypto3:amd64 (1.20.1-2+deb12u5) ...
+#8 72.51 Setting up libgc1:amd64 (1:8.2.2-3) ...
+#8 72.52 Setting up libsasl2-2:amd64 (2.1.28+dfsg-10+deb12u1) ...
+#8 72.53 Setting up libubsan1:amd64 (12.2.0-14+deb12u1) ...
+#8 72.55 Setting up libcrypt-dev:amd64 (1:4.4.33-2) ...
+#8 72.57 Setting up libasan8:amd64 (12.2.0-14+deb12u1) ...
+#8 72.59 Setting up git-man (1:2.39.5-0+deb12u3) ...
+#8 72.60 Setting up libssh2-1:amd64 (1.10.0-3+deb12u1) ...
+#8 72.61 Setting up libkrb5-3:amd64 (1.20.1-2+deb12u5) ...
+#8 72.62 Setting up libtsan2:amd64 (12.2.0-14+deb12u1) ...
+#8 72.63 Setting up libbinutils:amd64 (2.40-2) ...
+#8 72.65 Setting up libisl23:amd64 (0.25-1.1) ...
+#8 72.66 Setting up libc-dev-bin (2.36-9+deb12u15) ...
+#8 72.67 Setting up openssl (3.0.22-1~deb12u2) ...
+#8 72.69 Setting up libbsd0:amd64 (0.11.7-2) ...
+#8 72.70 Setting up libxml2:amd64 (2.9.14+dfsg-1.3~deb12u6) ...
+#8 72.72 Setting up libcc1-0:amd64 (12.2.0-14+deb12u1) ...
+#8 72.73 Setting up liblsan0:amd64 (12.2.0-14+deb12u1) ...
+#8 72.74 Setting up libitm1:amd64 (12.2.0-14+deb12u1) ...
+#8 72.75 Setting up libgdbm6:amd64 (1.23-3) ...
+#8 72.77 Setting up libctf0:amd64 (2.40-2) ...
+#8 72.78 Setting up cpp-12 (12.2.0-14+deb12u1) ...
+#8 72.79 Setting up libedit2:amd64 (3.1-20221030-2) ...
+#8 72.81 Setting up libobjc4:amd64 (12.2.0-14+deb12u1) ...
+#8 72.82 Setting up libldap-2.5-0:amd64 (2.5.13+dfsg-5) ...
+#8 72.83 Setting up pkgconf:amd64 (1.8.1-1) ...
+#8 72.84 Setting up ca-certificates (20250419~deb12u2) ...
+#8 77.02 Updating certificates in /etc/ssl/certs...
+#8 86.51 148 added, 0 removed; done.
+#8 88.46 Setting up libgprofng0:amd64 (2.40-2) ...
+#8 89.55 Setting up libgcc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 90.56 Setting up libgssapi-krb5-2:amd64 (1.20.1-2+deb12u5) ...
+#8 91.88 Setting up pkg-config:amd64 (1.8.1-1) ...
+#8 93.10 Setting up libgdbm-compat4:amd64 (1.23-3) ...
+#8 94.66 Setting up libllvm14:amd64 (1:14.0.6-12) ...
+#8 96.17 Setting up libobjc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 97.61 Setting up cpp (4:12.2.0-3) ...
+#8 99.68 Setting up libcurl4:amd64 (7.88.1-10+deb12u15) ...
+#8 101.6 Setting up curl (7.88.1-10+deb12u15) ...
+#8 101.7 Setting up llvm-14-linker-tools (1:14.0.6-12) ...
+#8 101.7 Setting up libperl5.36:amd64 (5.36.0-7+deb12u4) ...
+#8 101.7 Setting up binutils-x86-64-linux-gnu (2.40-2) ...
+#8 101.8 Setting up libtirpc3:amd64 (1.3.3+ds-1) ...
+#8 101.8 Setting up libclang1-14 (1:14.0.6-12) ...
+#8 101.8 Setting up libcurl3-gnutls:amd64 (7.88.1-10+deb12u15) ...
+#8 101.8 Setting up binutils (2.40-2) ...
+#8 101.8 Setting up perl (5.36.0-7+deb12u4) ...
+#8 101.9 Setting up libtirpc-dev:amd64 (1.3.3+ds-1) ...
+#8 101.9 Setting up gcc-12 (12.2.0-14+deb12u1) ...
+#8 101.9 Setting up libclang-common-14-dev (1:14.0.6-12) ...
+#8 101.9 Setting up libclang-cpp14 (1:14.0.6-12) ...
+#8 101.9 Setting up libdpkg-perl (1.21.23) ...
+#8 102.0 Setting up lld-14 (1:14.0.6-12) ...
+#8 102.0 Setting up libnsl2:amd64 (1.3.0-2) ...
+#8 102.0 Setting up lld:amd64 (1:14.0-55.7~deb12u1) ...
+#8 102.0 Setting up gcc (4:12.2.0-3) ...
+#8 102.1 Setting up dpkg-dev (1.21.23) ...
+#8 102.1 Setting up liberror-perl (0.17029-2) ...
+#8 102.1 Setting up git (1:2.39.5-0+deb12u3) ...
+#8 102.2 Setting up libnsl-dev:amd64 (1.3.0-2) ...
+#8 102.2 Setting up libc6-dev:amd64 (2.36-9+deb12u15) ...
+#8 102.2 Setting up libstdc++-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#8 102.2 Setting up g++-12 (12.2.0-14+deb12u1) ...
+#8 102.2 Setting up clang-14 (1:14.0.6-12) ...
+#8 102.3 Setting up clang (1:14.0-55.7~deb12u1) ...
+#8 102.3 Setting up g++ (4:12.2.0-3) ...
+#8 102.3 update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+#8 102.3 Setting up build-essential (12.9) ...
+#8 102.4 Processing triggers for libc-bin (2.36-9+deb12u15) ...
+#8 102.4 Processing triggers for ca-certificates (20250419~deb12u2) ...
+#8 102.4 Updating certificates in /etc/ssl/certs...
+#8 104.1 0 added, 0 removed; done.
+#8 104.1 Running hooks in /etc/ca-certificates/update.d...
+#8 104.1 done.
+#8 DONE 104.9s
+
+#9 [3/7] RUN curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh       | sh -s -- -y --default-toolchain none
+#9 0.938 info: downloading installer
+#9 DONE 3.5s
+
+#10 [4/7] RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs       | sh -s -- -y --default-toolchain 1.100.1 --profile minimal --no-modify-path
+#10 1.401 info: downloading installer
+#10 5.299 info: profile set to minimal
+#10 5.299 info: default host tuple is x86_64-unknown-linux-gnu
+#10 5.300 info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+#10 5.767 info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+#10 5.767 info: downloading 3 components
+#10 43.59 
+#10 43.59 info: default toolchain set to 1.100.1-x86_64-unknown-linux-gnu
+#10 43.75   1.100.1-x86_64-unknown-linux-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+#10 43.75 
+#10 43.77 
+#10 43.77 Rust is installed now. Great!
+#10 43.77 
+#10 43.77 To get started you need Cargo's bin directory (/opt/cargo/bin) in your PATH
+#10 43.77 environment variable. This has not been done automatically.
+#10 43.77 
+#10 43.77 To configure your current shell, you need to source
+#10 43.77 the corresponding env file under /opt/cargo.
+#10 43.77 
+#10 43.77 Consider running the right command for your shell (note the leading DOT):
+#10 43.77 . "/opt/cargo/env" # For sh/ash/dash/pdksh/bash
+#10 43.83 cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+#10 43.83 CC_x86_64-unknown-linux-gnu = None
+#10 43.83 cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+#10 43.83 CC_x86_64_unknown_linux_gnu = None
+#10 43.83 cargo:rerun-if-env-changed=HOST_CC
+#10 43.83 HOST_CC = None
+#10 43.83 cargo:rerun-if-env-changed=CC
+#10 43.83 CC = None
+#10 43.91 cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+#10 44.57 cargo:rerun-if-env-changed=CPATH
+#10 44.57 cargo:rerun-if-env-changed=C_INCLUDE_PATH
+#10 44.57 cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+#10 44.57 cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+#10 44.57 cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+#10 44.57 cargo:rerun-if-env-changed=COMPILER_PATH
+#10 44.57 cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+#10 44.57 cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+#10 44.57 cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+#10 44.57 CRATE_CC_NO_DEFAULTS = None
+#10 44.57 cargo:rerun-if-env-changed=CFLAGS
+#10 44.57 CFLAGS = None
+#10 44.57 cargo:rerun-if-env-changed=HOST_CFLAGS
+#10 44.57 HOST_CFLAGS = None
+#10 44.57 cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+#10 44.57 CFLAGS_x86_64_unknown_linux_gnu = None
+#10 44.57 cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+#10 44.57 CFLAGS_x86_64-unknown-linux-gnu = None
+#10 DONE 44.6s
+
+#11 [5/7] WORKDIR /work
+#11 DONE 0.2s
+
+#12 [6/7] COPY . .
+#12 DONE 4.0s
+
+#13 [7/7] RUN ./scripts/reproduce.sh
+#13 0.644 == herramientas ==
+#13 2.211 info: downloading https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst
+#13 88.60 info: installing /opt/elan/toolchains/leanprover--lean4---v4.36.0
+#13 162.4 Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+#13 164.6 cargo 1.100.1 (3acc79c0c 2026-11-05)
+#13 164.8 rustc 1.100.1 (20ddd0171 2026-11-25)
+#13 164.8 sha256sum (GNU coreutils) 9.1
+#13 164.8 == sin 'sorry' en la verificación formal ==
+#13 164.8 == build limpio (sólo build/: los artefactos de cargo se reutilizan) ==
+#13 164.8 lake build YieldFarm.Program
+#13 165.0 info: lean-solana-kit: materializing new dependency
+#13 165.1 info: lean-solana-kit: fetching revision '490190a5da8e195a93a172203863c15a6e5abf7f' from https://github.com/Lean-Client/lean-solana-kit
+#13 166.1 info: lean-solana-kit: checking out revision '490190a5da8e195a93a172203863c15a6e5abf7f'
+#13 168.9 info: lean-svm: materializing new dependency
+#13 168.9 info: lean-svm: fetching revision '0b534f9df7dbb53c39579a1c89f827b26ae20e42' from https://github.com/aeyakovenko/lean-svm
+#13 170.5 info: lean-svm: checking out revision '0b534f9df7dbb53c39579a1c89f827b26ae20e42'
+#13 182.4 ✔ [3/19] Built LeanSVM.Types (8.9s)
+#13 196.9 ✔ [5/21] Built LeanSVM.Sha256 (23s)
+#13 204.9 ✔ [7/23] Built LeanSVM.SBPF.ISA (22s)
+#13 217.0 ✔ [9/27] Built LeanSVM.Compiler.IR (11s)
+#13 220.9 ✔ [10/27] Built LeanSVM.SBPF.ELF (3.9s)
+#13 231.5 ✔ [11/31] Built LeanSVM.SBPF.Peephole (10s)
+#13 266.1 ✔ [15/31] Built LeanSVM.Compiler.RegAlloc (34s)
+#13 346.5 ✔ [16/33] Built LeanSVM.Compiler.Optimize (80s)
+#13 357.0 ✔ [19/43] Built LeanSVM.Compiler.CodeGen (10s)
+#13 368.2 ✔ [21/45] Built LeanSVM.Compiler.Validate (11s)
+#13 377.9 ✔ [24/67] Built LeanSVM.Runtime (181s)
+#13 403.2 ✔ [26/67] Built LeanSVM.Input (25s)
+#13 466.6 ✔ [28/67] Built LeanSVM.Compiler.Lower (88s)
+#13 490.4 ✔ [29/67] Built LeanSVM.Math (87s)
+#13 497.9 ✔ [32/67] Built LeanSVM.CPI (31s)
+#13 498.8 ✔ [34/67] Built LeanSVM.Compiler.Driver (8.4s)
+#13 766.0 ✔ [36/67] Built LeanSVM.Compiler.Proofs (267s)
+#13 770.1 ✔ [38/67] Built LeanSVM (4.1s)
+#13 775.7 ✔ [40/67] Built Kit.Step (5.6s)
+#13 787.5 ✔ [42/67] Built Kit.Checks (11s)
+#13 788.1 ✔ [44/67] Built Kit.Pda (12s)
+#13 806.5 ✔ [46/67] Built Kit.Mem (18s)
+#13 846.5 ✔ [48/67] Built Kit.Keys (40s)
+#13 872.4 ✔ [50/67] Built Kit.MulDiv (66s)
+#13 880.2 ✔ [52/67] Built Kit.Math (7.8s)
+#13 886.5 ✔ [54/67] Built Kit.Lamports (6.3s)
+#13 893.9 ✔ [56/67] Built Kit.Token (7.4s)
+#13 1122.2 ✔ [58/67] Built Kit.TokenCall (228s)
+#13 1279.3 ✔ [60/67] Built Kit.TokenMint (157s)
+#13 1401.5 ✔ [62/67] Built Kit.System (122s)
+#13 1405.6 ✔ [64/67] Built Kit (4.1s)
+#13 1414.8 ✔ [66/67] Built YieldFarm.Program (9.2s)
+#13 1414.8 Build completed successfully (67 jobs).
+#13 1414.8 mkdir -p build
+#13 1414.8 lake exe lean-svm build YieldFarm.Program YieldFarm.entrypoint -o build/yield_farm.so
+#13 1418.0 ✔ [33/59] Built LeanSVM.Types:c.o (2.4s)
+#13 1421.1 ✔ [34/59] Built LeanSVM.Sha256:c.o (5.4s)
+#13 1437.1 ✔ [35/59] Built LeanSVM.Runtime:c.o (19s)
+#13 1439.9 ✔ [36/59] Built LeanSVM.Math:c.o (2.9s)
+#13 1440.9 ✔ [37/59] Built LeanSVM.Input:c.o (19s)
+#13 1447.1 ✔ [38/59] Built LeanSVM.CPI:c.o (7.1s)
+#13 1457.2 ✔ [39/59] Built LeanSVM.SBPF.ISA:c.o (16s)
+#13 1460.2 ✔ [40/59] Built LeanSVM.SBPF.ELF:c.o (2.0s)
+#13 1460.4 ✔ [41/59] Built LeanSVM.SBPF.Peephole:c.o (13s)
+#13 1477.5 ✔ [42/59] Built LeanSVM.Compiler.IR:c.o (17s)
+#13 1566.0 ✔ [43/59] Built LeanSVM.Compiler.Lower:c.o (105s)
+#13 1569.1 ✔ [44/59] Built LeanSVM.Compiler.Optimize:c.o (91s)
+#13 1582.5 ✔ [45/59] Built LeanSVM.Compiler.CodeGen:c.o (13s)
+#13 1595.6 ✔ [47/59] Built LeanSVM.Compiler.RegAlloc:c.o (29s)
+#13 1598.4 ✔ [50/59] Built LeanSVM.Compiler.Driver:c.o (2.8s)
+#13 1599.5 ✔ [53/59] Built LeanSVM.Compiler.Validate:c.o (16s)
+#13 1600.4 ✔ [54/59] Built LeanSVM:c.o (900ms)
+#13 1610.4 ✔ [55/59] Built Main (9.0s)
+#13 1615.0 ✔ [57/59] Built Main:c.o (4.6s)
+#13 1625.2 ✔ [58/59] Built LeanSVM.Compiler.Proofs:c.o (26s)
+#13 1634.6 ✔ [59/59] Built «lean-svm»:exe (9.4s)
+#13 1637.1 [lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+#13 1637.1   instructions : 2540 (helpers: 22)
+#13 1637.1   .text size   : 20320 bytes
+#13 1637.1   .rodata size : 0 bytes
+#13 1637.1   stack frame  : 400 bytes (spills: 114)
+#13 1637.1   heap alloc   : 0 bytes (zero-allocation)
+#13 1637.1   ELF .so size : 20656 bytes
+#13 1637.1   output       : build/yield_farm.so
+#13 1637.3 == hash del binario ==
+#13 1637.3 7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so
+#13 1637.3 build/yield_farm.so: OK
+#13 1637.3 == proofs (lake build + #print axioms) ==
+#13 1637.4 lake build
+#13 1641.2 ✔ [68/76] Built YieldFarm.Model (3.1s)
+#13 1666.9 ✔ [70/76] Built YieldFarm.Theorems (25s)
+#13 1668.9 ✔ [72/76] Built YieldFarm.Overflow (1.9s)
+#13 1672.9 ✔ [74/76] Built YieldFarm (4.0s)
+#13 1672.9 Build completed successfully (76 jobs).
+#13 1673.0 lake env lean scripts/axioms.lean
+#13 1677.1 'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.reach_solvent_rewards' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.reach_solvent_stake' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.withdraw_succeeds' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.withdraw_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.claim_twice_second_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.exit_always_succeeds' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.exit_pays_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
+#13 1677.1 'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]
+#13 1677.4 == pruebas LiteSVM (fuzz estructurado, 3000 pasos) ==
+#13 1678.3     Updating crates.io index
+#13 1684.8  Downloading crates ...
+#13 1685.2   Downloaded aead v0.5.2
+#13 1685.2   Downloaded solana-address v1.1.0
+#13 1685.2   Downloaded solana-address v2.7.0
+#13 1685.3   Downloaded solana-address-lookup-table-interface v3.2.0
+#13 1685.3   Downloaded solana-account-info v3.1.1
+#13 1685.3   Downloaded solana-derivation-path v3.0.0
+#13 1685.3   Downloaded solana-get-sysvar v1.0.0
+#13 1685.3   Downloaded solana-builtins-default-costs v4.3.2
+#13 1685.3   Downloaded solana-clock v3.2.1
+#13 1685.3   Downloaded solana-hash-512 v1.2.0
+#13 1685.3   Downloaded solana-instructions-sysvar v4.0.0
+#13 1685.3   Downloaded solana-borsh v3.0.2
+#13 1685.3   Downloaded solana-clock v4.0.0
+#13 1685.4   Downloaded solana-define-syscall v4.0.1
+#13 1685.4   Downloaded solana-epoch-schedule v3.3.0
+#13 1685.4   Downloaded solana-fee v4.3.2
+#13 1685.4   Downloaded solana-fee-calculator v3.3.0
+#13 1685.4   Downloaded solana-fee-structure v4.1.0
+#13 1685.4   Downloaded solana-keccak-hasher v3.1.0
+#13 1685.4   Downloaded solana-keypair v3.1.2
+#13 1685.4   Downloaded solana-last-restart-slot v3.2.0
+#13 1685.4   Downloaded solana-native-token v3.0.0
+#13 1685.5   Downloaded solana-packet v4.3.0
+#13 1685.5   Downloaded solana-zk-elgamal-proof-interface v0.1.3
+#13 1685.5   Downloaded enum-ordinalize-derive v4.4.2
+#13 1685.5   Downloaded equivalent v1.0.3
+#13 1685.5   Downloaded feature-probe v0.1.1
+#13 1685.5   Downloaded solana-bincode v3.1.0
+#13 1685.5   Downloaded solana-blake3-hasher v3.1.0
+#13 1685.6   Downloaded solana-compute-budget v4.3.2
+#13 1685.6   Downloaded solana-cpi v3.1.0
+#13 1685.6   Downloaded solana-sha512-hasher v1.0.1
+#13 1685.6   Downloaded solana-define-syscall v5.4.0
+#13 1685.6   Downloaded solana-msg v3.1.0
+#13 1685.6   Downloaded solana-nonce v3.3.0
+#13 1685.6   Downloaded solana-sha256-hasher v3.1.0
+#13 1685.6   Downloaded solana-signer v3.0.1
+#13 1685.6   Downloaded ff v0.13.1
+#13 1685.7   Downloaded solana-loader-v3-interface v7.0.0
+#13 1685.7   Downloaded solana-loader-v3-interface v8.1.1
+#13 1685.7   Downloaded solana-nullable v1.3.0
+#13 1685.7   Downloaded solana-pubkey v3.0.0
+#13 1685.7   Downloaded solana-serialize-utils v3.1.2
+#13 1685.7   Downloaded solana-svm-type-overrides v4.3.2
+#13 1685.8   Downloaded ident_case v1.0.1
+#13 1685.8   Downloaded inout v0.1.4
+#13 1685.8   Downloaded solana-sdk-ids v3.1.0
+#13 1685.8   Downloaded solana-slot-history v3.2.0
+#13 1685.8   Downloaded solana-loader-v4-interface v3.1.0
+#13 1685.8   Downloaded solana-rent v4.4.0
+#13 1685.8   Downloaded solana-seed-phrase v3.0.1
+#13 1685.8   Downloaded solana-serde-varint v3.0.1
+#13 1685.9   Downloaded solana-svm-feature-set v4.3.2
+#13 1685.9   Downloaded solana-sysvar-id v3.1.0
+#13 1685.9   Downloaded solana-wincode-varint v1.1.0
+#13 1685.9   Downloaded solana-program-error v3.0.1
+#13 1685.9   Downloaded solana-svm-transaction v5.0.0
+#13 1685.9   Downloaded solana-precompile-error v3.0.0
+#13 1685.9   Downloaded solana-pubkey v4.3.0
+#13 1685.9   Downloaded solana-program-entrypoint v3.1.1
+#13 1686.0   Downloaded solana-sanitize v3.0.1
+#13 1686.0   Downloaded solana-sdk-macro v3.0.1
+#13 1686.0   Downloaded solana-seed-derivable v3.0.1
+#13 1686.0   Downloaded solana-stake-history v1.1.0
+#13 1686.0   Downloaded solana-svm-measure v4.3.2
+#13 1686.0   Downloaded solana-bn254 v3.2.1
+#13 1686.0   Downloaded solana-compute-budget-interface v3.1.0
+#13 1686.0   Downloaded solana-curve25519 v4.0.1
+#13 1686.0   Downloaded generic-array v0.14.7
+#13 1686.1   Downloaded hashbrown v0.17.2
+#13 1686.3   Downloaded solana-epoch-rewards v3.2.0
+#13 1686.3   Downloaded solana-feature-gate-interface v4.0.0
+#13 1686.4   Downloaded solana-nonce-account v4.3.0
+#13 1686.4   Downloaded solana-poseidon v4.0.0
+#13 1686.4   Downloaded itoa v1.0.19
+#13 1686.4   Downloaded merlin v3.0.0
+#13 1686.5   Downloaded opaque-debug v0.3.1
+#13 1686.5   Downloaded pairing v0.23.0
+#13 1686.5   Downloaded pbkdf2 v0.11.0
+#13 1686.5   Downloaded solana-atomic-u64 v3.0.1
+#13 1686.5   Downloaded solana-instruction v3.5.1
+#13 1686.5   Downloaded solana-slot-hashes v3.2.0
+#13 1686.5   Downloaded qualifier_attr v0.2.2
+#13 1686.6   Downloaded solana-instruction v4.0.0
+#13 1686.6   Downloaded solana-program-memory v3.1.0
+#13 1686.6   Downloaded solana-svm-callback v4.3.2
+#13 1686.6   Downloaded libsecp256k1-gen-ecmult v0.3.0
+#13 1686.6   Downloaded solana-stable-layout v3.0.1
+#13 1686.6   Downloaded solana-svm-log-collector v4.3.2
+#13 1686.6   Downloaded solana-transaction-error v3.4.0
+#13 1686.7   Downloaded five8_core v1.0.0
+#13 1686.7   Downloaded hash32 v0.3.1
+#13 1686.7   Downloaded signature v2.2.0
+#13 1686.7   Downloaded rfc6979 v0.6.0
+#13 1686.7   Downloaded solana-svm-timings v4.3.2
+#13 1686.7   Downloaded radium v0.7.0
+#13 1686.8   Downloaded eager v0.1.0
+#13 1686.8   Downloaded enum-ordinalize v4.4.2
+#13 1686.8   Downloaded serde_bytes v0.11.19
+#13 1686.8   Downloaded solana-compute-budget-instruction v4.3.2
+#13 1686.8   Downloaded solana-short-vec v3.3.0
+#13 1686.9   Downloaded solana-signature v3.5.2
+#13 1686.9   Downloaded proc-macro-crate v3.5.0
+#13 1686.9   Downloaded enum-iterator-derive v1.5.0
+#13 1686.9   Downloaded libsecp256k1-gen-genmult v0.3.0
+#13 1686.9   Downloaded tap v1.0.1
+#13 1686.9   Downloaded enum-iterator v2.3.0
+#13 1686.9   Downloaded fnv v1.0.7
+#13 1686.9   Downloaded foldhash v0.1.5
+#13 1687.0   Downloaded qstring v0.7.2
+#13 1687.0   Downloaded rand_xorshift v0.3.0
+#13 1687.0   Downloaded five8_const v1.0.0
+#13 1687.0   Downloaded solana-zk-sdk-pod v0.1.2
+#13 1687.0   Downloaded solana-zk-token-proof-program v4.3.2
+#13 1687.0   Downloaded funty v2.0.0
+#13 1687.0   Downloaded strsim v0.11.1
+#13 1687.1   Downloaded lazy_static v1.5.1
+#13 1687.1   Downloaded percent-encoding v2.3.2
+#13 1687.1   Downloaded num-derive v0.4.2
+#13 1687.1   Downloaded num_cpus v1.17.0
+#13 1687.1   Downloaded arrayref v0.3.9
+#13 1687.2   Downloaded block-buffer v0.9.0
+#13 1687.2   Downloaded paste v1.0.15
+#13 1687.2   Downloaded rand_core v0.9.5
+#13 1687.2   Downloaded shlex v2.0.1
+#13 1687.2   Downloaded solana-compute-budget-program v4.3.2
+#13 1687.2   Downloaded crypto-common v0.2.2
+#13 1687.3   Downloaded quote v1.0.47
+#13 1687.3   Downloaded rand_core v0.6.4
+#13 1687.3   Downloaded rand_core v0.10.1
+#13 1687.3   Downloaded rustc_version v0.4.1
+#13 1687.3   Downloaded solana-runtime-transaction v4.3.2
+#13 1687.4   Downloaded solana-secp256k1-recover v3.3.1
+#13 1687.4   Downloaded solana-system-program v4.3.2
+#13 1687.4   Downloaded solana-transaction-context v4.3.2
+#13 1687.4   Downloaded pkcs8 v0.10.2
+#13 1687.4   Downloaded serdect v0.4.3
+#13 1687.4   Downloaded pastey v0.2.3
+#13 1687.5   Downloaded rustversion v1.0.23
+#13 1687.5   Downloaded sha2 v0.9.9
+#13 1687.5   Downloaded sha2 v0.10.9
+#13 1687.5   Downloaded solana-hash v4.6.0
+#13 1687.5   Downloaded ff v0.14.0
+#13 1687.6   Downloaded solana-builtins v4.3.2
+#13 1687.6   Downloaded thiserror v1.0.69
+#13 1687.6   Downloaded five8 v1.0.0
+#13 1687.6   Downloaded polyval v0.6.2
+#13 1687.7   Downloaded ppv-lite86 v0.2.21
+#13 1687.7   Downloaded rand_chacha v0.9.0
+#13 1687.7   Downloaded derivation-path v0.2.0
+#13 1687.7   Downloaded rustc-demangle v0.1.28
+#13 1687.7   Downloaded signature v3.0.0
+#13 1687.7   Downloaded threadpool v1.8.1
+#13 1687.7   Downloaded agave-reserved-account-keys v4.3.2
+#13 1687.7   Downloaded block-buffer v0.12.1
+#13 1687.7   Downloaded ark-ff-macros v0.4.2
+#13 1687.7   Downloaded block-buffer v0.10.4
+#13 1687.8   Downloaded libsecp256k1-core v0.3.0
+#13 1687.8   Downloaded sec1 v0.8.1
+#13 1687.8   Downloaded curve25519-dalek-derive v0.1.1
+#13 1687.8   Downloaded keccak v0.1.6
+#13 1687.8   Downloaded unreachable v1.0.0
+#13 1687.8   Downloaded ark-bn254 v0.5.0
+#13 1687.8   Downloaded rand_chacha v0.3.1
+#13 1687.8   Downloaded solana-instruction-error v2.5.0
+#13 1687.9   Downloaded solana-transaction v4.3.0
+#13 1687.9   Downloaded ark-ff-asm v0.5.0
+#13 1687.9   Downloaded ctr v0.9.2
+#13 1687.9   Downloaded solana-vote-interface v6.1.0
+#13 1687.9   Downloaded universal-hash v0.5.1
+#13 1687.9   Downloaded ark-serialize v0.4.2
+#13 1687.9   Downloaded ark-bn254 v0.4.0
+#13 1688.0   Downloaded getrandom v0.2.17
+#13 1688.0   Downloaded hmac v0.12.1
+#13 1688.0   Downloaded primefield v0.14.0
+#13 1688.0   Downloaded base16ct v1.0.0
+#13 1688.0   Downloaded find-msvc-tools v0.1.16
+#13 1688.0   Downloaded once_cell v1.21.4
+#13 1688.1   Downloaded serde_with_macros v3.25.0
+#13 1688.1   Downloaded primeorder v0.14.0
+#13 1688.1   Downloaded cfg-if v1.0.5
+#13 1688.1   Downloaded darling_macro v0.23.0
+#13 1688.1   Downloaded cpufeatures v0.2.17
+#13 1688.1   Downloaded cpufeatures v0.3.1
+#13 1688.5   Downloaded crunchy v0.2.4
+#13 1688.5   Downloaded sha2 v0.11.2
+#13 1688.5   Downloaded wnaf v0.14.1
+#13 1688.6   Downloaded group v0.13.0
+#13 1688.6   Downloaded pkcs8 v0.11.0
+#13 1688.6   Downloaded darling_macro v0.24.1
+#13 1688.6   Downloaded version_check v0.9.5
+#13 1688.6   Downloaded void v1.0.2
+#13 1688.6   Downloaded solana-account v4.7.0
+#13 1688.6   Downloaded wyz v0.5.1
+#13 1688.7   Downloaded zeroize_derive v1.5.0
+#13 1688.7   Downloaded ark-serialize-derive v0.5.0
+#13 1688.7   Downloaded cfg_aliases v0.2.2
+#13 1688.7   Downloaded ark-ff-macros v0.5.0
+#13 1688.7   Downloaded subtle v2.6.1
+#13 1688.7   Downloaded hmac v0.13.0
+#13 1688.7   Downloaded hybrid-array v0.4.15
+#13 1688.7   Downloaded solana-system-interface v3.3.0
+#13 1688.7   Downloaded solana-sysvar v4.2.0
+#13 1688.8   Downloaded solana-zk-elgamal-proof-program v4.3.2
+#13 1688.8   Downloaded spki v0.8.1
+#13 1688.8   Downloaded spki v0.7.3
+#13 1688.8   Downloaded thiserror v2.0.21
+#13 1688.8   Downloaded thiserror-impl v1.0.69
+#13 1688.8   Downloaded ark-std v0.4.0
+#13 1688.8   Downloaded ark-std v0.5.0
+#13 1688.9   Downloaded byte-slice-cast v1.2.3
+#13 1688.9   Downloaded darling v0.23.0
+#13 1688.9   Downloaded cpubits v0.1.1
+#13 1688.9   Downloaded byteorder v1.5.0
+#13 1688.9   Downloaded crypto-common v0.1.7
+#13 1688.9   Downloaded digest v0.11.3
+#13 1688.9   Downloaded digest v0.9.0
+#13 1688.9   Downloaded log v0.4.35
+#13 1689.0   Downloaded num-integer v0.1.47
+#13 1689.0   Downloaded serde_derive v1.0.229
+#13 1689.0   Downloaded solana-bpf-loader-program v4.3.2
+#13 1689.0   Downloaded proc-macro2 v1.0.107
+#13 1689.0   Downloaded solana-bls12-381-syscall v0.1.1
+#13 1689.0   Downloaded num-traits v0.2.19
+#13 1689.1   Downloaded solana-big-mod-exp v4.0.0
+#13 1689.1   Downloaded aes-gcm-siv v0.11.1
+#13 1689.1   Downloaded group v0.14.0
+#13 1689.1   Downloaded agave-feature-set v4.3.2
+#13 1689.1   Downloaded bs58 v0.5.1
+#13 1689.1   Downloaded ctutils v0.4.8
+#13 1689.2   Downloaded getrandom v0.4.3
+#13 1689.2   Downloaded getrandom v0.3.4
+#13 1689.2   Downloaded thiserror-impl v2.0.21
+#13 1689.2   Downloaded toml_datetime v1.1.3+spec-1.1.0
+#13 1689.3   Downloaded cfg_eval v0.1.2
+#13 1689.3   Downloaded cmov v0.5.4
+#13 1689.3   Downloaded libsecp256k1 v0.7.2
+#13 1689.3   Downloaded ark-ff-asm v0.4.2
+#13 1689.3   Downloaded ark-serialize v0.5.0
+#13 1689.3   Downloaded borsh-derive v1.8.1
+#13 1689.3   Downloaded ark-serialize-derive v0.4.2
+#13 1689.4   Downloaded ed25519 v2.2.3
+#13 1689.4   Downloaded base64ct v1.8.3
+#13 1689.4   Downloaded derivative v2.2.0
+#13 1689.4   Downloaded ark-ec v0.4.2
+#13 1689.5   Downloaded ark-ec v0.5.0
+#13 1689.5   Downloaded ark-poly v0.4.2
+#13 1689.5   Downloaded bv v0.11.1
+#13 1689.5   Downloaded autocfg v1.5.1
+#13 1689.5   Downloaded bincode v1.3.3
+#13 1689.6   Downloaded wincode-derive v0.5.1
+#13 1689.6   Downloaded ecdsa v0.17.0
+#13 1689.6   Downloaded serde_core v1.0.229
+#13 1689.6   Downloaded arrayvec v0.7.9
+#13 1689.6   Downloaded constant_time_eq v0.6.2
+#13 1689.6   Downloaded cipher v0.4.4
+#13 1689.6   Downloaded darling v0.24.1
+#13 1689.7   Downloaded serde v1.0.229
+#13 1689.7   Downloaded ascii v0.9.3
+#13 1689.7   Downloaded semver v1.0.28
+#13 1689.7   Downloaded bytemuck_derive v1.12.1
+#13 1689.8   Downloaded rand v0.8.8
+#13 1689.8   Downloaded allocator-api2 v0.2.22
+#13 1689.8   Downloaded bytes v1.12.2
+#13 1689.8   Downloaded zeroize v1.9.2
+#13 1689.8   Downloaded either v1.19.0
+#13 1689.8   Downloaded solana-message v4.6.0
+#13 1689.8   Downloaded solana-bls-signatures v3.4.0
+#13 1689.9   Downloaded ark-ff v0.4.2
+#13 1689.9   Downloaded ark-poly v0.5.0
+#13 1689.9   Downloaded bytemuck v1.25.2
+#13 1689.9   Downloaded blstrs v0.7.1
+#13 1689.9   Downloaded toml_parser v1.1.7+spec-1.1.0
+#13 1689.9   Downloaded memchr v2.8.3
+#13 1690.0   Downloaded num-bigint v0.4.8
+#13 1690.0   Downloaded rand v0.10.4
+#13 1690.0   Downloaded const-oid v0.10.3
+#13 1690.0   Downloaded darling_core v0.23.0
+#13 1690.1   Downloaded ansi_term v0.12.1
+#13 1690.1   Downloaded rand v0.9.5
+#13 1690.1   Downloaded ark-ff v0.5.0
+#13 1690.1   Downloaded darling_core v0.24.1
+#13 1690.3   Downloaded hashbrown v0.13.2
+#13 1690.3   Downloaded indexmap v2.14.2
+#13 1690.4   Downloaded itertools v0.10.5
+#13 1690.4   Downloaded k256 v0.14.0
+#13 1690.4   Downloaded borsh v1.8.1
+#13 1690.5   Downloaded zmij v1.0.23
+#13 1690.5   Downloaded elliptic-curve v0.14.3
+#13 1690.5   Downloaded digest v0.10.7
+#13 1690.5   Downloaded agave-transaction-view v6.1.0
+#13 1690.5   Downloaded const-oid v0.9.6
+#13 1690.5   Downloaded hashbrown v0.15.5
+#13 1690.6   Downloaded combine v3.8.1
+#13 1690.6   Downloaded tinyvec v1.13.3
+#13 1690.6   Downloaded itertools v0.15.0
+#13 1690.7   Downloaded itertools v0.13.0
+#13 1690.7   Downloaded unicode-ident v1.0.27
+#13 1690.7   Downloaded itertools v0.14.0
+#13 1690.8   Downloaded educe v0.6.0
+#13 1690.8   Downloaded bitflags v2.13.2
+#13 1690.8   Downloaded uriparse v0.6.4
+#13 1690.8   Downloaded serde_json v1.0.154
+#13 1690.9   Downloaded hkdf v0.12.4
+#13 1690.9   Downloaded solana-vote-program v4.3.2
+#13 1690.9   Downloaded solana-syscalls v4.3.2
+#13 1690.9   Downloaded serde_with v3.25.0
+#13 1691.0   Downloaded der v0.7.10
+#13 1691.0   Downloaded base64 v0.22.1
+#13 1691.1   Downloaded ahash v0.8.15
+#13 1691.1   Downloaded toml_edit v0.25.21+spec-1.1.0
+#13 1691.1   Downloaded solana-program-runtime v4.3.2
+#13 1691.1   Downloaded light-poseidon v0.2.0
+#13 1691.1   Downloaded blst v0.3.17
+#13 1691.2   Downloaded ed25519-dalek v2.2.0
+#13 1691.2   Downloaded light-poseidon v0.4.1
+#13 1691.3   Downloaded typenum v1.20.1
+#13 1691.3   Downloaded der v0.8.3
+#13 1691.3   Downloaded wincode v0.6.3
+#13 1691.4   Downloaded litesvm v0.18.2
+#13 1691.4   Downloaded aes v0.8.4
+#13 1691.4   Downloaded cc v1.12.0
+#13 1691.5   Downloaded solana-sbpf v0.23.0
+#13 1691.5   Downloaded winnow v1.0.5
+#13 1691.6   Downloaded sha3 v0.10.9
+#13 1691.6   Downloaded libc v0.2.191
+#13 1691.9   Downloaded blake3 v1.8.8
+#13 1692.0   Downloaded bitvec v1.1.1
+#13 1692.1   Downloaded solana-ed25519 v0.2.4
+#13 1692.1   Downloaded syn v1.0.109
+#13 1692.3   Downloaded crypto-bigint v0.7.11
+#13 1692.5   Downloaded curve25519-dalek v4.1.3
+#13 1692.5   Downloaded syn v2.0.119
+#13 1692.6   Downloaded syn v3.0.10
+#13 1692.7   Downloaded zerocopy v0.8.66
+#13 1692.8   Downloaded solana-zk-sdk v7.0.1
+#13 1692.9   Downloaded sha2-const-stable v0.1.0
+#13 1694.9    Compiling proc-macro2 v1.0.107
+#13 1694.9    Compiling unicode-ident v1.0.27
+#13 1696.6    Compiling quote v1.0.47
+#13 1697.9    Compiling libc v0.2.191
+#13 1710.5    Compiling cfg-if v1.0.5
+#13 1710.8    Compiling syn v2.0.119
+#13 1716.2    Compiling typenum v1.20.1
+#13 1723.6    Compiling subtle v2.6.1
+#13 1724.5    Compiling version_check v0.9.5
+#13 1726.3    Compiling getrandom v0.2.17
+#13 1727.9    Compiling rand_core v0.6.4
+#13 1729.6    Compiling syn v3.0.10
+#13 1755.6    Compiling zeroize_derive v1.5.0
+#13 1758.7    Compiling zeroize v1.9.2
+#13 1759.9    Compiling generic-array v0.14.7
+#13 1766.2    Compiling crypto-common v0.1.7
+#13 1766.7    Compiling zerocopy v0.8.66
+#13 1772.5    Compiling block-buffer v0.10.4
+#13 1773.3    Compiling digest v0.10.7
+#13 1775.0    Compiling serde_core v1.0.229
+#13 1800.2    Compiling serde v1.0.229
+#13 1801.4    Compiling serde_derive v1.0.229
+#13 1808.4    Compiling ppv-lite86 v0.2.21
+#13 1811.6    Compiling autocfg v1.5.1
+#13 1814.2    Compiling strsim v0.11.1
+#13 1816.3    Compiling ident_case v1.0.1
+#13 1816.7    Compiling thiserror v2.0.21
+#13 1818.3    Compiling thiserror-impl v2.0.21
+#13 1827.8    Compiling darling_core v0.23.0
+#13 1833.2    Compiling num-traits v0.2.19
+#13 1833.7    Compiling feature-probe v0.1.1
+#13 1834.5    Compiling cpufeatures v0.2.17
+#13 1834.7    Compiling bv v0.11.1
+#13 1844.4    Compiling wincode v0.6.3
+#13 1846.6    Compiling semver v1.0.28
+#13 1848.6    Compiling rustc_version v0.4.1
+#13 1851.8    Compiling darling_macro v0.23.0
+#13 1853.4    Compiling darling v0.23.0
+#13 1853.7    Compiling wincode-derive v0.5.1
+#13 1857.8    Compiling bytemuck_derive v1.12.1
+#13 1866.5    Compiling pastey v0.2.3
+#13 1868.5    Compiling bytemuck v1.25.2
+#13 1869.8    Compiling five8_core v1.0.0
+#13 1870.3    Compiling getrandom v0.3.4
+#13 1871.6    Compiling solana-sanitize v3.0.1
+#13 1871.9    Compiling five8 v1.0.0
+#13 1872.7    Compiling curve25519-dalek-derive v0.1.1
+#13 1877.4    Compiling curve25519-dalek v4.1.3
+#13 1878.0    Compiling sha2 v0.10.9
+#13 1887.8    Compiling solana-hash v4.6.0
+#13 1890.2    Compiling rand_core v0.9.5
+#13 1891.6    Compiling solana-program-error v3.0.1
+#13 1892.1    Compiling rand_chacha v0.9.0
+#13 1895.9    Compiling rand v0.9.5
+#13 1902.3    Compiling solana-sha256-hasher v3.1.0
+#13 1903.2    Compiling five8_const v1.0.0
+#13 1905.0    Compiling sha2-const-stable v0.1.0
+#13 1906.9    Compiling solana-atomic-u64 v3.0.1
+#13 1907.1    Compiling solana-address v2.7.0
+#13 1911.2    Compiling rand_core v0.10.1
+#13 1912.1    Compiling getrandom v0.4.3
+#13 1914.1    Compiling solana-pubkey v4.3.0
+#13 1914.6    Compiling solana-sdk-ids v3.1.0
+#13 1915.5    Compiling solana-instruction-error v2.5.0
+#13 1916.1    Compiling hybrid-array v0.4.15
+#13 1922.5    Compiling cmov v0.5.4
+#13 1924.3    Compiling ctutils v0.4.8
+#13 1924.6    Compiling const-oid v0.10.3
+#13 1926.4    Compiling crypto-common v0.2.2
+#13 1926.6    Compiling bincode v1.3.3
+#13 1930.7    Compiling rand_chacha v0.3.1
+#13 1935.1    Compiling rand v0.8.8
+#13 1939.8    Compiling block-buffer v0.12.1
+#13 1940.8    Compiling digest v0.11.3
+#13 1941.9    Compiling solana-instruction v4.0.0
+#13 1942.5    Compiling solana-sysvar-id v3.1.0
+#13 1942.8    Compiling solana-get-sysvar v1.0.0
+#13 1943.1    Compiling solana-instruction v3.5.1
+#13 1943.2    Compiling equivalent v1.0.3
+#13 1943.3    Compiling either v1.19.0
+#13 1943.5    Compiling foldhash v0.1.5
+#13 1944.8    Compiling allocator-api2 v0.2.22
+#13 1945.0    Compiling bs58 v0.5.1
+#13 1946.1    Compiling solana-sdk-macro v3.0.1
+#13 1948.2    Compiling hashbrown v0.15.5
+#13 1948.4    Compiling cpufeatures v0.3.1
+#13 1948.7    Compiling find-msvc-tools v0.1.16
+#13 1949.9    Compiling shlex v2.0.1
+#13 1950.9    Compiling cc v1.12.0
+#13 1954.6    Compiling arrayvec v0.7.9
+#13 1956.3    Compiling sha2 v0.11.2
+#13 1965.4    Compiling signature v2.2.0
+#13 1966.0    Compiling ed25519 v2.2.3
+#13 1967.1    Compiling solana-ed25519 v0.2.4
+#13 1968.1    Compiling rand v0.10.4
+#13 1970.5    Compiling rustversion v1.0.23
+#13 1971.9    Compiling solana-transaction-error v3.4.0
+#13 1972.8    Compiling base64 v0.22.1
+#13 1979.6    Compiling solana-clock v4.0.0
+#13 1980.7    Compiling solana-signature v3.5.2
+#13 1983.4    Compiling ahash v0.8.15
+#13 1984.2    Compiling log v0.4.35
+#13 1985.7    Compiling lazy_static v1.5.1
+#13 1986.1    Compiling solana-program-memory v3.1.0
+#13 1986.4    Compiling solana-account-info v3.1.1
+#13 1988.2    Compiling solana-signer v3.0.1
+#13 1990.7    Compiling solana-clock v3.2.1
+#13 1991.1    Compiling constant_time_eq v0.6.2
+#13 1991.8    Compiling solana-epoch-schedule v3.3.0
+#13 1993.9    Compiling once_cell v1.21.4
+#13 1997.3    Compiling blake3 v1.8.8
+#13 2007.0    Compiling solana-fee-calculator v3.3.0
+#13 2008.2    Compiling solana-rent v4.4.0
+#13 2008.5    Compiling solana-slot-hashes v3.2.0
+#13 2009.3    Compiling num-integer v0.1.47
+#13 2011.0    Compiling solana-define-syscall v4.0.1
+#13 2011.2    Compiling solana-program-entrypoint v3.1.1
+#13 2012.2    Compiling num-bigint v0.4.8
+#13 2022.9    Compiling solana-stake-history v1.1.0
+#13 2024.7    Compiling solana-last-restart-slot v3.2.0
+#13 2025.6    Compiling solana-epoch-rewards v3.2.0
+#13 2026.9    Compiling solana-slot-history v3.2.0
+#13 2028.4    Compiling solana-short-vec v3.3.0
+#13 2029.2    Compiling serde_bytes v0.11.19
+#13 2030.8    Compiling byteorder v1.5.0
+#13 2032.8    Compiling memchr v2.8.3
+#13 2043.7    Compiling solana-sysvar v4.2.0
+#13 2054.4    Compiling paste v1.0.15
+#13 2055.5    Compiling solana-account v4.7.0
+#13 2059.1    Compiling solana-message v4.6.0
+#13 2061.0    Compiling syn v1.0.109
+#13 2062.1    Compiling bitflags v2.13.2
+#13 2064.5    Compiling solana-msg v3.1.0
+#13 2064.7    Compiling void v1.0.2
+#13 2065.1    Compiling unreachable v1.0.0
+#13 2065.4    Compiling solana-system-interface v3.3.0
+#13 2072.0    Compiling solana-transaction v4.3.0
+#13 2081.2    Compiling solana-serialize-utils v3.1.2
+#13 2082.4    Compiling ascii v0.9.3
+#13 2085.8    Compiling solana-svm-feature-set v4.3.2
+#13 2086.1    Compiling combine v3.8.1
+#13 2121.6    Compiling solana-svm-transaction v5.0.0
+#13 2123.1    Compiling hash32 v0.3.1
+#13 2123.8    Compiling enum-iterator-derive v1.5.0
+#13 2129.5    Compiling rustc-demangle v0.1.28
+#13 2138.1    Compiling crunchy v0.2.4
+#13 2138.8    Compiling solana-sbpf v0.23.0
+#13 2138.9    Compiling enum-iterator v2.3.0
+#13 2152.8    Compiling solana-instructions-sysvar v4.0.0
+#13 2155.4    Compiling itertools v0.14.0
+#13 2171.7    Compiling solana-precompile-error v3.0.0
+#13 2172.1    Compiling solana-fee-structure v4.1.0
+#13 2172.7    Compiling eager v0.1.0
+#13 2173.0    Compiling radium v0.7.0
+#13 2173.8    Compiling solana-svm-timings v4.3.2
+#13 2176.5    Compiling solana-svm-callback v4.3.2
+#13 2176.9    Compiling solana-transaction-context v4.3.2
+#13 2189.1    Compiling solana-loader-v3-interface v7.0.0
+#13 2191.5    Compiling solana-svm-log-collector v4.3.2
+#13 2192.2    Compiling solana-stable-layout v3.0.1
+#13 2192.8    Compiling solana-svm-type-overrides v4.3.2
+#13 2193.1    Compiling hmac v0.12.1
+#13 2193.7    Compiling enum-ordinalize-derive v4.4.2
+#13 2197.6    Compiling tap v1.0.1
+#13 2198.1    Compiling solana-svm-measure v4.3.2
+#13 2198.7    Compiling cpubits v0.1.1
+#13 2198.9    Compiling crypto-bigint v0.7.11
+#13 2235.5    Compiling solana-program-runtime v4.3.2
+#13 2244.6    Compiling wyz v0.5.1
+#13 2246.2    Compiling enum-ordinalize v4.4.2
+#13 2248.3    Compiling ark-std v0.5.0
+#13 2249.8    Compiling der v0.8.3
+#13 2276.1    Compiling ff v0.14.0
+#13 2276.9    Compiling pbkdf2 v0.11.0
+#13 2277.4    Compiling ark-serialize-derive v0.5.0
+#13 2284.9    Compiling funty v2.0.0
+#13 2294.4    Compiling bitvec v1.1.1
+#13 2309.5    Compiling ark-serialize v0.5.0
+#13 2311.9    Compiling solana-seed-phrase v3.0.1
+#13 2313.6    Compiling educe v0.6.0
+#13 2315.4    Compiling ark-serialize-derive v0.4.2
+#13 2317.6    Compiling ark-ff-macros v0.5.0
+#13 2323.1    Compiling itertools v0.13.0
+#13 2333.0    Compiling ark-std v0.4.0
+#13 2334.0    Compiling ark-ff-asm v0.5.0
+#13 2334.6    Compiling ark-serialize v0.4.2
+#13 2336.6    Compiling ff v0.13.1
+#13 2336.6    Compiling ark-ff v0.5.0
+#13 2337.2    Compiling digest v0.9.0
+#13 2337.6    Compiling group v0.14.0
+#13 2338.7    Compiling spki v0.8.1
+#13 2340.5    Compiling derivative v2.2.0
+#13 2353.9    Compiling ark-ff-macros v0.4.2
+#13 2360.1    Compiling ark-ff-asm v0.4.2
+#13 2363.6    Compiling blst v0.3.17
+#13 2365.0    Compiling itertools v0.10.5
+#13 2374.3    Compiling rand_xorshift v0.3.0
+#13 2375.1    Compiling num_cpus v1.17.0
+#13 2382.2    Compiling base16ct v1.0.0
+#13 2383.5    Compiling hashbrown v0.17.2
+#13 2384.0    Compiling opaque-debug v0.3.1
+#13 2385.2    Compiling winnow v1.0.5
+#13 2388.4    Compiling indexmap v2.14.2
+#13 2394.5    Compiling libsecp256k1-core v0.3.0
+#13 2395.6    Compiling toml_parser v1.1.7+spec-1.1.0
+#13 2399.9    Compiling sec1 v0.8.1
+#13 2400.3    Compiling ark-poly v0.5.0
+#13 2405.7    Compiling threadpool v1.8.1
+#13 2412.0    Compiling group v0.13.0
+#13 2413.5    Compiling ark-ff v0.4.2
+#13 2443.2    Compiling pkcs8 v0.11.0
+#13 2450.6    Compiling hashbrown v0.13.2
+#13 2456.1    Compiling ed25519-dalek v2.2.0
+#13 2456.1    Compiling darling_core v0.24.1
+#13 2458.9    Compiling zmij v1.0.23
+#13 2459.7    Compiling toml_datetime v1.1.3+spec-1.1.0
+#13 2461.2    Compiling keccak v0.1.6
+#13 2471.2    Compiling thiserror v1.0.69
+#13 2472.4    Compiling toml_edit v0.25.21+spec-1.1.0
+#13 2481.0    Compiling solana-keypair v3.1.2
+#13 2482.8    Compiling darling_macro v0.24.1
+#13 2483.8    Compiling ark-poly v0.4.2
+#13 2484.2    Compiling elliptic-curve v0.14.3
+#13 2495.0    Compiling pairing v0.23.0
+#13 2495.3    Compiling ark-ec v0.5.0
+#13 2512.7    Compiling primefield v0.14.0
+#13 2514.1    Compiling hmac v0.13.0
+#13 2515.2    Compiling inout v0.1.4
+#13 2515.8    Compiling thiserror-impl v1.0.69
+#13 2524.1    Compiling serde_json v1.0.154
+#13 2524.8    Compiling byte-slice-cast v1.2.3
+#13 2525.6    Compiling cfg_aliases v0.2.2
+#13 2525.9    Compiling borsh v1.8.1
+#13 2526.2    Compiling blstrs v0.7.1
+#13 2527.5    Compiling cipher v0.4.4
+#13 2529.3    Compiling rfc6979 v0.6.0
+#13 2530.2    Compiling wnaf v0.14.1
+#13 2531.3    Compiling ark-bn254 v0.5.0
+#13 2538.3    Compiling ark-ec v0.4.2
+#13 2539.5    Compiling darling v0.24.1
+#13 2539.8    Compiling agave-feature-set v4.3.2
+#13 2556.3    Compiling proc-macro-crate v3.5.0
+#13 2559.3    Compiling sha3 v0.10.9
+#13 2559.5    Compiling libsecp256k1-gen-ecmult v0.3.0
+#13 2560.0    Compiling libsecp256k1-gen-genmult v0.3.0
+#13 2560.6    Compiling solana-packet v4.3.0
+#13 2562.3    Compiling signature v3.0.0
+#13 2563.2    Compiling num-derive v0.4.2
+#13 2563.3    Compiling percent-encoding v2.3.2
+#13 2564.7    Compiling fnv v1.0.7
+#13 2566.3    Compiling itoa v1.0.19
+#13 2569.1    Compiling borsh-derive v1.8.1
+#13 2584.8    Compiling uriparse v0.6.4
+#13 2592.3    Compiling qstring v0.7.2
+#13 2594.8    Compiling ecdsa v0.17.0
+#13 2600.7    Compiling libsecp256k1 v0.7.2
+#13 2601.5    Compiling ark-bn254 v0.4.0
+#13 2603.9    Compiling serde_with_macros v3.25.0
+#13 2608.5    Compiling primeorder v0.14.0
+#13 2610.4    Compiling universal-hash v0.5.1
+#13 2610.8    Compiling block-buffer v0.9.0
+#13 2611.4    Compiling solana-nullable v1.3.0
+#13 2611.9    Compiling derivation-path v0.2.0
+#13 2612.8    Compiling k256 v0.14.0
+#13 2613.9    Compiling solana-derivation-path v3.0.0
+#13 2615.9    Compiling solana-zk-sdk-pod v0.1.2
+#13 2619.4    Compiling sha2 v0.9.9
+#13 2635.2    Compiling polyval v0.6.2
+#13 2652.2    Compiling serde_with v3.25.0
+#13 2654.7    Compiling light-poseidon v0.2.0
+#13 2665.6    Compiling light-poseidon v0.4.1
+#13 2676.0    Compiling ctr v0.9.2
+#13 2677.1    Compiling aes v0.8.4
+#13 2683.6    Compiling solana-bincode v3.1.0
+#13 2684.0    Compiling aead v0.5.2
+#13 2684.8    Compiling cfg_eval v0.1.2
+#13 2686.1    Compiling solana-hash-512 v1.2.0
+#13 2686.3    Compiling arrayref v0.3.9
+#13 2686.6    Compiling solana-sha512-hasher v1.0.1
+#13 2688.0    Compiling aes-gcm-siv v0.11.1
+#13 2689.0    Compiling solana-poseidon v4.0.0
+#13 2712.5    Compiling solana-secp256k1-recover v3.3.1
+#13 2714.3    Compiling solana-zk-elgamal-proof-interface v0.1.3
+#13 2717.0    Compiling solana-seed-derivable v3.0.1
+#13 2717.4    Compiling solana-keccak-hasher v3.1.0
+#13 2718.5    Compiling solana-bn254 v3.2.1
+#13 2773.6    Compiling solana-bls12-381-syscall v0.1.1
+#13 2780.0    Compiling merlin v3.0.0
+#13 2781.8    Compiling hkdf v0.12.4
+#13 2782.6    Compiling solana-big-mod-exp v4.0.0
+#13 2783.9    Compiling solana-blake3-hasher v3.1.0
+#13 2784.6    Compiling solana-nonce v3.3.0
+#13 2787.3    Compiling solana-cpi v3.1.0
+#13 2787.9    Compiling solana-curve25519 v4.0.1
+#13 2798.6    Compiling solana-wincode-varint v1.1.0
+#13 2799.1    Compiling solana-serde-varint v3.0.1
+#13 2799.9    Compiling solana-define-syscall v5.4.0
+#13 2800.3    Compiling solana-syscalls v4.3.2
+#13 2834.8    Compiling solana-vote-interface v6.1.0
+#13 2876.4    Compiling solana-nonce-account v4.3.0
+#13 2878.4    Compiling solana-zk-sdk v7.0.1
+#13 2959.2    Compiling solana-bls-signatures v3.4.0
+#13 2967.7    Compiling solana-borsh v3.0.2
+#13 2968.6    Compiling solana-compute-budget-interface v3.1.0
+#13 2969.5    Compiling solana-builtins-default-costs v4.3.2
+#13 2972.4    Compiling solana-compute-budget v4.3.2
+#13 2973.1    Compiling solana-address v1.1.0
+#13 2973.3    Compiling qualifier_attr v0.2.2
+#13 2976.7    Compiling bytes v1.12.2
+#13 2985.1    Compiling agave-transaction-view v6.1.0
+#13 2988.7    Compiling solana-bpf-loader-program v4.3.2
+#13 3002.5    Compiling solana-pubkey v3.0.0
+#13 3002.8    Compiling solana-compute-budget-instruction v4.3.2
+#13 3004.3    Compiling solana-vote-program v4.3.2
+#13 3022.7    Compiling solana-zk-elgamal-proof-program v4.3.2
+#13 3030.4    Compiling solana-system-program v4.3.2
+#13 3035.8    Compiling solana-zk-token-proof-program v4.3.2
+#13 3036.1    Compiling solana-compute-budget-program v4.3.2
+#13 3041.2    Compiling solana-builtins v4.3.2
+#13 3044.8    Compiling solana-runtime-transaction v4.3.2
+#13 3048.3    Compiling solana-loader-v4-interface v3.1.0
+#13 3048.9    Compiling agave-reserved-account-keys v4.3.2
+#13 3051.5    Compiling solana-fee v4.3.2
+#13 3052.0    Compiling solana-loader-v3-interface v8.1.1
+#13 3052.9    Compiling solana-feature-gate-interface v4.0.0
+#13 3054.6    Compiling solana-address-lookup-table-interface v3.2.0
+#13 3055.9    Compiling itertools v0.15.0
+#13 3061.1    Compiling solana-native-token v3.0.0
+#13 3062.0    Compiling ansi_term v0.12.1
+#13 3067.8    Compiling litesvm v0.18.2
+#13 3110.9    Compiling yield-farm-tests v0.1.0 (/work/tests)
+#13 3123.4     Finished `release` profile [optimized] target(s) in 24m 05s
+#13 3123.7      Running `tests/target/release/yield-farm-tests`
+#13 3123.8 yield_farm.so 20656 bytes
+#13 3123.8 
+#13 3123.9 ok    abrir: una granja se abre
+#13 3123.9 ok    abrir: el registro guarda vaults, calendario y estado vacío
+#13 3123.9 ok    abrir: todo el presupuesto pasa del fundador al reward vault
+#13 3123.9 ok    abrir: el stake vault queda intacto
+#13 3123.9 ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+#13 3123.9 ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+#13 3123.9 ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+#13 3123.9 ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+#13 3123.9 ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#13 3123.9 ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+#13 3123.9 ok    depositar: 1000 en la posición nueva
+#13 3123.9 ok    depositar: el farm de la cadena es el del modelo
+#13 3123.9 ok    depositar: la posición de la cadena es la del modelo
+#13 3123.9 ok    depositar: el stake vault tiene el total
+#13 3123.9 ok    depositar: el usuario tiene 9000
+#13 3123.9 ok    depositar: 500 más en la misma posición
+#13 3123.9 ok    depositar: el farm coincide
+#13 3123.9 ok    depositar: la posición coincide
+#13 3123.9 ok    reclamar: paga lo debido
+#13 3123.9 ok    reclamar: lo pagado es lo que dice el modelo
+#13 3123.9 ok    reclamar: due del modelo == owed previo
+#13 3123.9 ok    reclamar: el farm coincide
+#13 3123.9 ok    reclamar: la posición coincide
+#13 3124.0 ok    reclamar: un segundo claim en el mismo slot va bien
+#13 3124.0 ok    reclamar: el segundo claim en el mismo slot paga 0
+#13 3124.0 ok    retirar: 600 (parcial)
+#13 3124.0 ok    retirar: el farm coincide
+#13 3124.0 ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+#13 3124.0 ok    retirar: stake de vuelta al usuario
+#13 3124.0 ok    retirar: el stake vault baja 600
+#13 3124.0 ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+#13 3124.0 ok    retirar: lo cobrado tras retirar es lo del modelo
+#13 3124.0 ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+#13 3124.0 ok    harvest: con una sola cuenta (farm)
+#13 3124.0 ok    harvest: last := slot
+#13 3124.0 ok    harvest: acc subió
+#13 3124.0 ok    harvest: no mueve stake ni pagos
+#13 3124.0 ok    harvest: el farm coincide con el modelo
+#13 3124.0 ok    harvest: un segundo harvest en el mismo slot no cambia nada
+#13 3124.0 ok    harvest: idempotente
+#13 3124.0 ok    salida: emergencia devuelve el stake
+#13 3124.0 ok    salida: devuelve exactamente el stake
+#13 3124.0 ok    salida: el usuario recupera su stake
+#13 3124.0 ok    salida: el stake vault queda a 0
+#13 3124.0 ok    salida: el farm coincide
+#13 3124.0 ok    salida: la posición queda a 0
+#13 3124.0 ok    rechazos: depósito inicial
+#13 3124.0 ok    rechazos: otro usuario con su posición
+#13 3124.0 ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+#13 3124.0 ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+#13 3124.0 ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+#13 3124.0 ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+#13 3124.0 ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+#13 3124.0 ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+#13 3124.0 ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+#13 3124.0 ok    rechazos: depósito en la segunda granja
+#13 3124.0 ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+#13 3124.0 ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+#13 3124.0 ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+#13 3124.0 ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+#13 3124.0 ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+#13 3124.1 ok    vacío: harvest sin nadie en stake
+#13 3124.1 ok    vacío: last := 4000, acc := 0
+#13 3124.1 ok    vacío: el primero entra
+#13 3124.1 ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+#13 3124.1 ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+#13 3124.1 ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+#13 3124.1 ok    vacío: due == 1.000.000
+#13 3124.1 ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+#13 3124.1 ok    borde: depósito de 1 con presupuesto ~u64::MAX
+#13 3124.1 ok    borde: el farm coincide tras el depósito
+#13 3124.1 ok    borde: harvest a mitad del calendario
+#13 3124.1 ok    borde: el farm coincide a mitad (accW = rate·dt)
+#13 3124.1 ok    borde: claim al final del calendario
+#13 3124.1 ok    borde: due = presupuesto exacto
+#13 3124.1 ok    borde: el usuario cobra el presupuesto entero
+#13 3124.1 ok    borde: el reward vault queda a 0
+#13 3124.1 ok    borde: acc = (0, presupuesto) en el tope de u64
+#13 3124.1 ok    borde: accW ≤ u64::MAX sin desbordar
+#13 3124.1 ok    borde: el farm coincide tras el claim
+#13 3124.1 ok    borde: retirar el stake de 1 tras vaciar el reward
+#13 3124.1 ok    borde: stake vault a 0
+#13 3124.1 ok    borde: claim final (ya no queda nada)
+#13 3124.1 ok    borde: el claim final paga 0
+#13 3129.3   normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+#13 3129.3   largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+#13 3129.3   presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+#13 3129.3   rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+#13 3129.3   total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+#13 3129.3   total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
+#13 3129.3 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+#13 3129.3 
+#13 3129.3 85 ok, 0 fallos
+#13 3129.3 OK: binario, teoremas y pruebas reproducidos.
+#13 DONE 3129.7s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1203.8s done
+#14 exporting manifest sha256:904e153d39e8ad8a500acf665fbd675506549b877514ffa52563f548bc5ec59e 0.0s done
+#14 exporting config sha256:88c35f9d6e846a3473cf4c6357db2d147f6336e5fbb1dca4f4659da886c2d812 0.0s done
+#14 exporting attestation manifest sha256:b611bc5efea30033523ba96a008c263733d117b888e0f50852909355308cf13a 0.0s done
+#14 exporting manifest list sha256:3e23f23791fac584f8216c2fab541ee4293ce7ffe4a121b31db870b90c46edc1 0.0s done
+#14 naming to docker.io/library/yield-farm-repro:latest
+#14 naming to docker.io/library/yield-farm-repro:latest done
+#14 unpacking to docker.io/library/yield-farm-repro:latest
+#14 unpacking to docker.io/library/yield-farm-repro:latest 400.3s done
+#14 DONE 1604.3s
+exit=0
+
+== docker run --rm yield-farm-repro sha256sum build/yield_farm.so ==
+7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so
+== docker run --rm yield-farm-repro sh -c 'tail -n 2 logs/tests.log' ==
+
+85 ok, 0 fallos
