@@ -1,4 +1,4 @@
-    Finished `release` profile [optimized] target(s) in 0.41s
+    Finished `release` profile [optimized] target(s) in 1.07s
      Running `kache test-runner tests/target/release/yield-farm-tests`
 yield_farm.so 20656 bytes
 
@@ -86,11 +86,13 @@ ok    borde: retirar el stake de 1 tras vaciar el reward
 ok    borde: stake vault a 0
 ok    borde: claim final (ya no queda nada)
 ok    borde: el claim final paga 0
-  normal                 depósito 5739/5739  retiro 2167/3927  claim 3028/3028  salida 1193/1193  harvest 1823/1823  | pico accW 0 total 30000000 paid 0
-  largo                  depósito 5820/5820  retiro 2129/3873  claim 3037/3037  salida 1185/1185  harvest 1829/1829  | pico accW 0 total 6597069766656 paid 0
-  presupuesto~u64::MAX   depósito 5815/5815  retiro 2311/4059  claim 2933/2933  salida 1239/1239  harvest 1895/1895  | pico accW 4 total 6917529027641081856 paid 16652319214364200789
-  rate_alto_1_slot       depósito 5809/5809  retiro 2205/3983  claim 2934/2934  salida 1222/1222  harvest 1789/1789  | pico accW 0 total 6755399441055744 paid 0
-  total_minimo_rate_max  depósito 5818/5818  retiro 2240/4034  claim 3024/3024  salida 1193/1193  harvest 1777/1777  | pico accW 70919341082014474 total 384 paid 16972920825390002423
+  normal                 depósito 2603/4836  retiro 1950/3387  claim 2504/2504  salida 951/951  harvest 2372/2372  | pico accW 0 total 27499997 paid 0
+  largo                  depósito 2721/4759  retiro 1882/3339  claim 2485/2485  salida 1010/1010  harvest 2277/2277  | pico accW 0 total 4398046511103 paid 0
+  presupuesto~u64::MAX   depósito 2879/4822  retiro 2015/3392  claim 2499/2499  salida 923/923  harvest 2295/2295  | pico accW 68026049253325505 total 5764607523034234878 paid 16394180568379680069
+  rate_alto_1_slot       depósito 2957/4944  retiro 1907/3332  claim 2458/2458  salida 1007/1007  harvest 2384/2384  | pico accW 0 total 5519012597463018 paid 0
+  total_minimo_rate_max  depósito 2332/4906  retiro 1912/3359  claim 2352/2352  salida 1017/1017  harvest 2405/2405  | pico accW 702031857763269600 total 255 paid 16298534545780134606
+  total~u64::MAX         depósito 3035/4788  retiro 1887/3288  claim 2527/2527  salida 1002/1002  harvest 2292/2292  | pico accW 25457487662363144 total 15484928815522091680 paid 16285374078706784295
 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 100000 pasos)
 
 85 ok, 0 fallos
+exit=0

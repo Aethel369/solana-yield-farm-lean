@@ -251,3 +251,170 @@ Logs versionados en `logs/`:
 * El fuzz es determinista para un `(STEPS, SEED)` dado salvo direcciones aleatorias de cuentas
   (que no afectan a la semántica comprobada).
 * Sigue pendiente la auditoría externa del binario y el despliegue inmutable.
+
+
+---
+
+# Ronda: toolchain fijada (Docker), fuzz con CPI/saldos de token, perfil total~u64::MAX, AUDIT.md y cliente TypeScript
+
+Fecha: 2026-12-15. Todo lo que sigue son salidas reales de esta máquina, no descripciones.
+
+## 1. Qué se añadió
+
+* **Dockerfile + .dockerignore** (`Dockerfile`): Debian bookworm, Lean 4.36.0 vía elan,
+  rustc/cargo 1.100.1 vía rustup, dependencias fijadas por `lake-manifest.json` y
+  `tests/Cargo.lock`; ejecuta `scripts/reproduce.sh` dentro del contenedor.
+* **Fuzz diferencial extendido a la CPI de SPL Token** (`tests/src/main.rs`):
+  * el modelo lleva ahora el saldo de stake y de recompensas de cada actor;
+  * las cantidades de depósito ya **no se acotan por el saldo**: si `amount > saldo` se exige el
+    error concreto de la CPI (`Custom(1)` = `InsufficientFunds`) y que el estado no cambie;
+  * se exige `ArithmeticOverflow` cuando falla un `checkedAdd` (`amount + stake` o `total + amount`)
+    y `Custom(9)` en el sobre-retiro;
+  * tras cada paso se comparan los saldos de token del actor tocado y los vaults; al final se
+    comprueban todos los saldos de token de todos los actores.
+  * sólo se registran posiciones que se inicializaron con éxito (una posición creada con un
+    depósito rechazado queda como cuenta sin inicializar, fuera del modelo; no se usa después).
+* **Nuevo perfil `total~u64::MAX`**: presupuesto `(2^32−1)²` y 6 actores con
+  `u64::MAX/6` tokens de stake cada uno (suma de suministro `u64::MAX−3`).
+* **`AUDIT.md`**: paquete de auditoría (teoremas y qué garantiza cada uno, qué no se demuestra,
+  vectores económicos no cubiertos, hash/entorno, evidencia del fuzz de 1M, despliegue inmutable).
+* **Cliente TypeScript** en `clients/ts/` (`@solana/web3.js` 1.98.4, `@solana/spl-token` 0.4.13):
+  CLI con `demo`, `show`, `open`, `deposit`, `withdraw`, `claim`, `exit`, `harvest`, y guía
+  `clients/ts/README.md`. `demo` ejecutado en devnet contra el programa desplegado.
+* `README.md` actualizado (6 perfiles, CPI, criterio de aceptación, Docker, cliente, AUDIT.md).
+
+## 2. Fuzz estructurado con CPI (salidas reales)
+
+`./scripts/reproduce.sh` (3000 pasos, semilla 1) — 85 ok / 0 fallos, con 6 perfiles:
+
+```
+  normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+  largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+  presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+  rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+  total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+  total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+
+85 ok, 0 fallos
+```
+
+Carreras largas regeneradas con el código nuevo:
+
+| log | pasos | semilla | aceptadas | rechazos esperados | resultado |
+|---|---|---|---|---|---|
+| `logs/fuzz-100000-seed1.log` | 100 000 | 1 | 62 829 | 21 056 | `0 fallos`, 85 ok |
+| `logs/fuzz-100000-seed2.log` | 100 000 | 2 | 62 840 | 21 072 | `0 fallos`, 85 ok |
+| `logs/fuzz-1000000-seed7.log` | 1 000 000 | 7 | 633 726 | 206 053 | `0 fallos`, 85 ok |
+
+Resumen de la carrera de 1 000 000 (líneas reales del log):
+
+```
+  normal                 depósito 26558/48816  retiro 19166/33358  claim 24873/24873  salida 9945/9945  harvest 23199/23199  | pico accW 0 total 24999999 paid 0
+  largo                  depósito 27426/48305  retiro 19191/33481  claim 25051/25051  salida 10012/10012  harvest 23237/23237  | pico accW 0 total 4398046511104 paid 0
+  presupuesto~u64::MAX   depósito 30278/48020  retiro 19241/32985  claim 25051/25051  salida 9841/9841  harvest 23199/23199  | pico accW 526358156083401779 total 3458764513820540928 paid 16069762940165074460
+  rate_alto_1_slot       depósito 29630/48356  retiro 19114/33682  claim 25043/25043  salida 9972/9972  harvest 23179/23179  | pico accW 0 total 4503599627370496 paid 999999999999
+  total_minimo_rate_max  depósito 23261/48295  retiro 18781/33358  claim 24968/24968  salida 10012/10012  harvest 23342/23342  | pico accW 962478140980121508 total 256 paid 16385704090187700798
+  total~u64::MAX         depósito 32103/48511  retiro 19529/33164  claim 25156/25156  salida 10019/10019  harvest 23349/23349  | pico accW 336286857521793474 total 9223372036854775806 paid 16314042777671161770
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 1000000 pasos)
+
+85 ok, 0 fallos
+```
+
+Picos de 64 bits en las carreras nuevas:
+- `presupuesto~u64::MAX` pagó `16 069 762 940 165 074 460` de `18 446 744 065 119 617 025`.
+- `total~u64::MAX`: `total` llegó a `9 223 372 036 854 775 806` (1M, semilla 7) y
+  `15 484 928 815 522 091 680` (100k, semilla 2).
+- `total_minimo_rate_max`: `accW` llegó a `962 478 140 980 121 508` (1M) y
+  `680 572 042 364 574 315` (100k, semilla 1).
+
+**Criterio de aceptación de release** (añadido al README): 0 discrepancias en ≥1 000 000 de pasos
+con los 6 perfiles y semillas fijas; cualquier discrepancia invalida el binario.
+
+## 3. Docker / toolchain fijada (salida real)
+
+`docker build -t yield-farm-repro .` construyó la imagen paso a paso (descarga de Lean 4.36.0 y
+rust 1.100.1 dentro del contenedor) y el paso `RUN ./scripts/reproduce.sh` terminó con salida 0:
+
+```
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+
+85 ok, 0 fallos
+OK: binario, teoremas y pruebas reproducidos.
+```
+
+Del contenedor `79e4f54e90de` (exited 0) se extrajeron el binario y los logs
+(`logs/docker-container-sha256.log`, `logs/docker-container-tests.log`):
+
+```
+7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so
+build/yield_farm.so: OK
+```
+
+Es decir, el `.so` construido dentro del contenedor con la toolchain fijada es **idéntico** al de
+esta máquina y al de devnet. Nota de entorno: el builder legacy de Docker de este equipo (sin
+buildx) terminó el `RUN` del contenedor pero se quedó al empaquetar la imagen (`docker build`
+quedó colgado tras `Exited (0)`); por eso el binario y los logs se copiaron con `docker cp` desde
+el contenedor. En un Docker con buildx `docker build -t yield-farm-repro .` completa la imagen.
+
+## 4. Cliente TypeScript en devnet (salida real)
+
+`npm install && npm run build` compila sin errores (TypeScript strict). `node dist/index.js demo`
+contra el programa devnet `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (log completo en
+`logs/ts-demo-devnet.log`; hay 429 de RPC intercalados, el cliente reintenta):
+
+```
+[0] InitializeFarm Rp1YzVqs... farm 8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4 presupuesto 3000000
+[1] Deposit 21mtqjdy... total 1000000 stake vault 1000000
+    slot de cosecha 533417233 (stop 533417257)
+[3] Harvest 5TKNqFRq... last 533417237 accW 1 accF 0
+[4] ClaimRewards 3961ycad... cobrado 1600000 paid 1600000
+[2] Withdraw 4otxSk38... parcial 400000 total 600000
+[5] EmergencyExit 5BBc1ase... total 0 stake del usuario 1000000
+OK: demo completa
+  farm      8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4
+  position  3RH3y9fiUJRT1WxFrg9EmB2pSbMD56dVaxvU5uMPAEAD
+  cobrado   1600000 de presupuesto 3000000
+```
+
+`node dist/index.js show` sobre esa granja (`logs/ts-show-devnet.log`):
+
+```
+stake vault        8NpGJsDWXUzR74fD57AEp78pnvzUeRTJV7NTzR6aR4tD saldo 0
+reward vault       EYeJHVEeriTcMX8zFnAWQbQehGSQZFfH5ZBNbX1jRfJV saldo 1400000
+rate / start / stop 100000 533417227 533417257
+last / total / paid 533417248 0 1600000
+accW / accF        2 1844674407370955161
+presupuesto        3000000
+invariante stake   OK
+invariante reward  OK
+amount / rewards   0 499999
+```
+
+Las 6 instrucciones funcionaron en devnet; las firmas reales (con enlaces al explorer) están en
+`logs/ts-demo-devnet.log`. Las recompensas de 499 999 asentadas por el `Withdraw` quedan en la
+posición porque `EmergencyExit` no toca recompensas (un `claim` posterior las paga).
+
+## 5. AUDIT.md y despliegue inmutable
+
+`AUDIT.md` cubre: (a) tabla de teoremas y garantías; (b) lo que no se demuestra (refinamiento,
+compilador, semántica SPL/Token-2022, mints, reloj, upgrade authority, cobertura del fuzz);
+(c) 9 vectores económicos no cubiertos; (d) hash y entorno; (e) evidencia del fuzz de 1M y del
+cliente en devnet; (f) comandos `--final` para inmutabilidad.
+
+**No se ejecutó el despliegue inmutable**: el documento de actualizaciones lo condiciona al cierre
+de la auditoría externa. El comando queda documentado en `AUDIT.md` §8
+(`solana program deploy build/yield_farm.so --program-id keys/yield_farm-keypair.json --final --url mainnet-beta`
+o `set-upgrade-authority ... --final`).
+
+## 6. Limitaciones de esta ronda
+
+* El refinamiento bytecode ↔ modelo sigue sin demostrarse (hueco formal principal).
+* El fuzz ya cubre saldos y errores de la CPI a SPL Token, pero no extensiones Token-2022
+  (transfer hooks, transfer fee, permanent delegate, etc.) ni la semántica completa de SPL Token.
+* Las carreras nuevas comparten CPU con el build de Docker en esta máquina; la de 1M tardó ~20 min
+  de reloj (~15 min de CPU) por eso.
+* La imagen Docker no quedó etiquetada en este equipo por el builder legacy; el contenido del
+  contenedor y su hash sí quedaron verificados.
+* Sigue pendiente la auditoría externa del binario; el despliegue inmutable es el paso siguiente
+  una vez cerrada.

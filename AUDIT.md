@@ -1,0 +1,264 @@
+# Paquete de auditoría — YieldFarm (plataforma de yield farming en Lean 4 para Solana)
+
+Fecha: 2026-12-15. Repo: https://github.com/Aethel369/solana-yield-farm-lean.
+Este documento es el punto de partida para una auditoría externa del binario y del protocolo.
+No sustituye a la auditoría: enumera qué se demuestra, qué no, y qué evidencia empírica existe.
+
+## 1. Artefacto a auditar
+
+| Dato | Valor |
+|---|---|
+| Programa (devnet) | `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` |
+| Binario | `build/yield_farm.so`, 20 656 bytes, sBPF v3 (ELF64) |
+| SHA-256 | `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f` |
+| Loader | `BPFLoaderUpgradeab1e11111111111111111111111` |
+| ProgramData (devnet) | `6pb4KqPeQHjVpRd5JV87D4pXkX13awZ3KYgQDGr5A1NX` |
+| Upgrade authority (devnet) | `2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq` |
+| Licencia | Apache-2.0 (atribución de diseño en `NOTICE`) |
+
+El binario desplegado en devnet coincide byte a byte con `build/yield_farm.so`
+(`logs/sha256.log`, sección 6 de `RESULTADOS.md`).
+
+### Fuente
+
+| Archivo | Contenido |
+|---|---|
+| `YieldFarm/Program.lean` | programa on-chain (instrucciones 0–5), ~470 líneas |
+| `YieldFarm/Model.lean` | modelo matemático en `Nat` (sin desbordamientos) |
+| `YieldFarm/Theorems.lean` | invariantes y teoremas de corrección |
+| `YieldFarm/Overflow.lean` | cotas de 64 bits (otosificación) del acumulador y contabilidad |
+| `tests/src/main.rs` | arnés LiteSVM (Agave + SPL Token real), modelo diferencial y fuzzing |
+| `build/yield_farm.so` | binario compilado |
+| `Dockerfile` | entorno fijado para reconstruir el binario |
+| `scripts/reproduce.sh`, `SHA256SUMS`, `logs/` | reproducción y evidencia |
+
+### Entorno de build
+
+`logs/toolchain.log`:
+
+```
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+sha256sum (GNU coreutils) 9.12
+```
+
+Dependencias Lean fijadas: `lake-manifest.json` (`lean-solana-kit` rev
+`490190a5da8e195a93a172203863c15a6e5abf7f` = v0.2.0; `lean-svm` rev
+`0b534f9df7dbb53c39579a1c89f827b26ae20e42`). Dependencias Rust fijadas: `tests/Cargo.lock`.
+El `Dockerfile` fija Lean 4.36.0 (elan), rustc/cargo 1.100.1 (rustup), Debian bookworm y
+reproduce con `scripts/reproduce.sh`.
+
+## 2. Diseño en una página
+
+* **Instrucciones:** `InitializeFarm(0)`, `Deposit(1)`, `Withdraw(2)`, `Harvest(3)`,
+  `ClaimRewards(4)`, `EmergencyExit(5)`.
+* **Sin admin:** no hay owner, pausa, comisión ni instrucción que cambie parámetros. Los
+  parámetros (`rate`, `start`, `stop`) y el presupuesto `rate·(stop−start)` quedan fijados al abrir.
+* **Custodia:** dos vaults SPL Token (stake y reward), ambos con autoridad PDA `["farm", farm]`;
+  sólo el programa firma por ella. Los fondos no salen a ninguna otra cuenta.
+* **Recompensas:** acumulador en punto fijo `1/(2^64−1)` en dos palabras (`acc = accW·S + accF`,
+  `S = 2^64−1`). Llevar el calendario al slot `t = min(now, stop)` añade
+  `⌊rate·(t−last)·S/total⌋ / S` si `total > 0`. Cada posición gana `⌊amount·(acc−mark)/S⌋`. Todos
+  los redondeos son a favor del vault. Lo liberado sin nadie en stake no es de nadie.
+* **Salida:** `EmergencyExit` devuelve el stake exacto sin tocar el calendario, pagos ni
+  recompensas liquidadas; `Withdraw` liquida recompensas antes de devolver `amount ≤ stake`.
+
+## 3. Qué se demuestra (kernel de Lean, sin `sorry`)
+
+Los teoremas viven en `YieldFarm/Theorems.lean` y `YieldFarm/Overflow.lean`. Dependencias de
+axiomas (`#print axioms`, `scripts/axioms.lean`, `logs/proofs.log`): sólo los estándar
+(`propext`, `Quot.sound`, `Classical.choice` según el teorema). Modelo en `Nat`, sin `u64` ni
+overflow.
+
+### Invariante y flujo
+
+| Teorema | Qué garantiza |
+|---|---|
+| `inv_accrue`, `harvest_fields`, `accrue_acc_ge`, `accrue_idem` | `Harvest`/avance de calendario conserva el invariante; `acc` no baja, es idempotente en el mismo slot, y no mueve stake, pagos ni vaults |
+| `inv_deposit`, `inv_openPosition` | `Deposit` y la apertura de posición conservan el invariante |
+| `inv_withdraw` | `Withdraw` conserva el invariante |
+| `inv_claim` | `ClaimRewards` conserva el invariante |
+| `inv_emergencyExit` | `EmergencyExit` conserva el invariante |
+| `reach_inv` | **Todo estado alcanzable** desde una apertura válida, con cualquier secuencia de instrucciones y cualquier slot (el reloj puede retroceder), cumple el invariante completo: `total = Σ amounts = stakeVault`; `rewardVault + paid = budget`; `mark ≤ acc`; `start ≤ last ≤ stop`; cota de reclamaciones `S·(paid + Σrewards) + Σ amount·(acc−mark) ≤ S·released`; y `acc/S ≤ released` |
+
+### Presupuesto, solvencia y salida
+
+| Teorema | Qué garantiza |
+|---|---|
+| `reach_rewards_bounded` | En todo estado alcanzable, `paid + Σ owed ≤ budget = rate·(stop−start)`. Nunca se puede cobrar más que el presupuesto |
+| `reach_solvent_rewards` | `Σ owed ≤ rewardVault` (el vault de recompensas cubre todo lo debido) |
+| `reach_solvent_stake` | `Σ amount ≤ stakeVault` (de hecho, igualdad) |
+| `withdraw_succeeds` | En estado alcanzable, `Withdraw amt` con `amt ≤ stake` siempre tiene éxito |
+| `withdraw_settles` | `Withdraw` baja `stake` y `total` exactamente en `amt`, pone `mark := acc`, y conserva las recompensas liquidadas |
+| `exit_always_succeeds`, `exit_pays_stake` | `EmergencyExit` siempre tiene éxito para un índice válido, devuelve exactamente el stake, deja `amount = 0` y no toca `acc`, `last`, `paid` ni `rewards` |
+| `claim_twice_second_zero` | Reclamar dos veces en el mismo slot paga `due` y luego `0` |
+| `params_immutable` | Ninguna instrucción cambia `rate`, `start`, `stop` ni el presupuesto |
+
+### Contabilidad y aritmética de 64 bits
+
+| Teorema | Qué garantiza |
+|---|---|
+| `fixed_point_step`, `fixed_point_frac_lt` | La suma en dos palabras del acumulador es exactamente `⌊r·S/total⌋` y la fracción queda canónica (`< S`) |
+| `earned_split`, `earned_mono_amount`, `earned_mono_acc` | Lo ganado en un tramo está acotado por `amount·Δ/S + 1` (proporcional al stake, redondeo a favor del vault) y es monótono en `amount` y `acc` |
+| `S_eq`, `S_lt_2pow64` | `S = 2^64−1`, representable en `u64` |
+| `reach_accW_le`, `reach_accW_lt`, `reach_accF_lt`, `reach_acc_two_words` | `acc/S ≤ released`, `acc/S ≤ u64::MAX` si `budget ≤ u64::MAX`, fracción `< S`, y `acc < 2^64·S` (rango de las dos palabras del programa) |
+| `accrue_step_div`, `accrue_frac_lt`, `accrue_accW_le` | Lo que un `accrue` suma a `accW` es exactamente `r/total`; la fracción añadida es `< S`; `harvest` conserva `accW ≤ released` |
+| `reach_owed_le_rewardVault`, `reach_paid_le_budget`, `reach_owed_le_budget`, `reach_total_le_stakeVault`, `mark_le_acc` | `owed ≤ rewardVault`, `paid ≤ u64::MAX` si el presupuesto cabe, `owed ≤ u64::MAX`, `total ≤ stakeVault`, `mark ≤ acc` (los `checkedSub`/`checkedAdd` del programa no desbordan en estados alcanzables) |
+
+## 4. Qué NO se demuestra (importante para el auditor)
+
+1. **Refinamiento bytecode ↔ modelo.** `Model.lean` reproduce `Program.lean` a mano. El
+   proyector de `lean-solana-kit` (v0.2.0) no cubre un programa de este tamaño: `lsk prove`
+   daría `NOT PROVEN`; el intento con `Spec.Auto` agotó la memoria disponible (7,2 GB) en este
+   equipo (`Proof/`). Por tanto, lo que hay sobre el binario es **evidencia empírica** en LiteSVM
+   (fuzzing diferencial de 1 000 000 de pasos), no una demostración de que el `.so` refine al
+   modelo. **Esto es el hueco formal principal.**
+2. **Corrección del compilador `lean-svm` y del emisor sBPF.** Los teoremas no cubren el
+   compilador ni Lean→sBPF; sólo el modelo matemático.
+3. **Semántica de SPL Token / Token-2022 y de la CPI.** El modelo matemático no modela los
+   programas de token. El fuzzing LiteSVM ahora sí comprueba saldos de token de cada usuario y
+   de los vaults, y clasifica errores esperados (`Custom(1)` = SPL Token `InsufficientFunds`,
+   `ArithmeticOverflow`, `Custom(9)` = `overWithdraw`), pero no demuestra nada sobre tokens con
+   extensiones (transfer hooks, permanent delegate, freeze authority, etc.).
+4. **Mints y riesgos externos.** El reward mint puede tener freeze authority, transfer hooks
+   (Token-2022), o el stake mint puede ser de un token arbitrario; el programa no lo impide más
+   allá de permitir sólo extensiones Token-2022 de tipos no prohibidos (error 7 `badMint`).
+   Congelar cuentas, pausar transferencias o un mint malicioso son riesgos no cubiertos.
+5. **Reloj y slots.** Se asume la semántica de `Clock.slot` de la SVM; no se modela
+   manipulación de slots, saltos ni congestión. El modelo admite que el reloj retroceda.
+6. **Cierre de cuentas / rent / lamports.** No hay instrucción de cierre; los tests cubren el
+   flujo normal. No hay teorema sobre lamports ni sobre cuentas creadas por terceros con datos
+   mal formados más allá de las comprobaciones de tamaño/owner/magic del programa.
+7. **Autoridad de upgrade y despliegue.** El programa desplegado en devnet es actualizable por
+   `2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq`. La inmutabilidad total requiere desplegar
+   con `--final` o `set-upgrade-authority --final` (no ejecutado: ver sección 8).
+8. **Cobertura del fuzz.** El fuzz es muestreo determinista de un espacio enorme; 1 000 000 de
+   pasos no es una prueba exhaustiva. Las direcciones de cuentas son aleatorias (no afectan a la
+   semántica comprobada). El modelo diferencial no ve cuentas de token ajenas al flujo.
+
+## 5. Evidencia empírica (salidas reales en `logs/` y `RESULTADOS.md`)
+
+* **85 comprobaciones** deterministas en LiteSVM (Agave, SPL Token real):
+  abrir/cerrar granja, depósito, retiro total/parcial, sobre-retiro (`Custom(9)`), dueño
+  equivocado (`Custom(3)`), vault equivocado (`Custom(1)`), posición de otra granja (`Custom(2)`),
+  firmas ausentes, instrucciones/datos inválidos, harvest idempotente, granja vacía, y
+  **prueba de borde** con presupuesto `(2^32−1)²` y `total = 1` (acumulador en el tope de `u64`,
+  `acc = (0, presupuesto)`, cobro exacto del presupuesto, vault a 0).
+* **Fuzzing estructurado** (6 perfiles: `normal`, `largo`, `presupuesto~u64::MAX`,
+  `rate_alto_1_slot`, `total_minimo_rate_max`, `total~u64::MAX`), con slots en fronteras
+  (`start±1`, `stop±1`, `last`, saltos), cantidades en fronteras de `u64`, varias posiciones
+  por dueño, y comparación tras **cada paso** de: registro de granja/posiciones == modelo,
+  saldos de token del usuario y de los vaults, las cuatro invariantes de solvencia/presupuesto,
+  y el resultado/errores esperados de la CPI (`Custom(1)`, `ArithmeticOverflow`, `Custom(9)`).
+* **Carreras:** 100 000 pasos (semillas 1 y 2) y **1 000 000 pasos (semilla 7)**, todas con
+  `0 fallos`. En la de 1M: 633 726 operaciones aceptadas, 206 053 rechazos esperados,
+  1 000 000 de verificaciones de estado. Perfil `presupuesto~u64::MAX` pagó
+  16 069 762 940 165 074 460 de 18 446 744 065 119 617 025; `total~u64::MAX` alcanzó
+  `total = 9 223 372 036 854 775 806` (y 15 484 928 815 522 091 680 en la carrera de 100k,
+  semilla 2); `accW` alcanzó `962 478 140 980 121 508` en `total_minimo_rate_max` (semilla 7) y
+  `680 572 042 364 574 315` en semilla 1. En la de 100k (semilla 1): 62 829 aceptadas y
+  21 056 rechazos; (semilla 2): 62 840 aceptadas y 21 072 rechazos.
+* **Criterio de aceptación de release:** 0 discrepancias en ≥1 000 000 de pasos con los 6
+  perfiles y semillas fijas (`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el
+  binario. Se ejecuta con `scripts/reproduce.sh --long` / `make reproduce-long`.
+* **Integración real devnet:** cliente TypeScript (`clients/ts/`) ejecutó el flujo completo
+  (InitializeFarm, Deposit, Harvest, ClaimRewards, Withdraw, EmergencyExit) contra el programa
+  desplegado (`logs/ts-demo-devnet.log`): cobró 1 600 000 de un presupuesto de 3 000 000, el
+  stake volvió íntegro y los vaults cumplieron sus invariantes (`logs/ts-show-devnet.log`).
+
+## 6. Vectores de ataque económicos que la verificación formal NO cubre
+
+1. **Manipulación/anticipación de slots y front-running al `Harvest`.** `Harvest` es
+   permissionless y de una cuenta. Un atacante puede adelantar el `Harvest` de otro pagando el
+   cómputo; no hay pérdida de fondos, pero puede cambiar el reparto por redondeo entre
+   posiciones (siempre a favor del vault). No hay commit-reveal ni incentive que lo impida.
+2. **Congestión / spam de `Harvest` y de aperturas.** Cualquiera puede abrir granjas y
+   llamar `Harvest`; el coste es rent + fees. No hay tasa ni límite por firmante; en congestión
+   un usuario puede no conseguir liquidar a tiempo, pero su stake y su salida de emergencia
+   siguen disponibles (sujeto a que la transacción se incluya).
+3. **Orden de transacciones dentro de un slot (sandwich).** `Deposit`/`Withdraw` liquidan al
+   `acc` del slot; los redondeos son a favor del vault. Un atacante que fuerce el orden puede
+   sesgar fracciones mínimas, no el principal ni más de lo que el presupuesto ya liberó.
+4. **Tokens con extensiones o autoridades.** Un mint de recompensa con freeze authority o
+   transfer hook puede bloquear `ClaimRewards`/`InitializeFarm`; un stake token con
+   extensiones raras puede fallar en la CPI. El programa sólo filtra ciertas extensiones
+   Token-2022 (`badMint`).
+5. **Token-2022 con transfer fee / interés** u otras extensiones permitidas pueden alterar las
+   cantidades efectivamente transferidas y romper las invariantes contables; el diseño asume
+   transferencias exactas (TransferChecked sin fee).
+6. **Manipulación del reloj de la SVM.** No controlable por el usuario en Solana, pero la
+   evidencia formal/modelo asume slots monótonos y sin saltos imposibles; el modelo admite
+   retrocesos (se ignoran).
+7. **Ataques de resource exhaustion en CPI / cuenta de posición.** `Deposit` con una posición
+   nueva exige firmar la cuenta; una cuenta de posición de otra granja se rechaza
+   (`Custom(2)`). No hay límite de posiciones por usuario (cada una cuesta su rent).
+8. **Ataques económicos al presupuesto.** El presupuesto se deposita íntegro al abrir; no hay
+   retirada de fondos no reclamados por el fundador ni admin. Lo no reclamado queda en el
+   reward vault para siempre (no es de nadie). No hay riesgo de insolvencia por diseño, pero
+   el capital bloqueado no se recupera.
+9. **Upgrade authority.** Mientras exista, el operador puede cambiar el binario. Riesgo de
+   "rug" por upgrade, no cubierto por los teoremas (ver sección 8).
+
+## 7. Reproducibilidad (independiente del equipo)
+
+* `SHA256SUMS`: `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f  build/yield_farm.so`.
+* `scripts/reproduce.sh`: `rm -rf build && make`, comprueba `sha256sum -c SHA256SUMS`, verifica
+  que no hay `sorry`, ejecuta `make proofs` y las pruebas LiteSVM y guarda logs en `logs/`.
+  Con `--long` repite las carreras de 100k (semillas 1 y 2) y 1M (semilla 7).
+* `Dockerfile`: Debian bookworm + Lean 4.36.0 (elan) + rustc/cargo 1.100.1 (rustup) +
+  dependencias fijadas por `lake-manifest.json` y `tests/Cargo.lock`; ejecuta
+  `scripts/reproduce.sh` dentro del contenedor. Uso:
+  `docker build -t yield-farm-repro .` y `docker run --rm yield-farm-repro sha256sum build/yield_farm.so`.
+  Verificado en esta máquina: `scripts/reproduce.sh` corrió dentro del contenedor con salida 0
+  (`logs/docker-container-tests.log`, 85 ok / 0 fallos) y su `build/yield_farm.so` tiene el mismo
+  SHA-256 `7d0ea6d6…2eb5f` (`logs/docker-container-sha256.log`).
+* Logs versionados: `logs/toolchain.log`, `logs/build.log`, `logs/sha256.log`,
+  `logs/proofs.log`, `logs/tests.log`, `logs/fuzz-100000-seed1.log`,
+  `logs/fuzz-100000-seed2.log`, `logs/fuzz-1000000-seed7.log`,
+  `logs/ts-demo-devnet.log`, `logs/ts-show-devnet.log`.
+
+## 8. Despliegue e inmutabilidad
+
+Programa devnet actual: actualizable por `2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq`
+(keypair en `keys/yield_farm-keypair.json`, ignorado por git; **es la autoridad de upgrade**).
+Tras la auditoría externa, para alinearse con la "reference farm" (sin posibilidad de cambiar
+el binario), el comando es:
+
+```sh
+solana program deploy build/yield_farm.so \
+  --program-id keys/yield_farm-keypair.json --final --url mainnet-beta
+# o, sobre un programa existente:
+solana program set-upgrade-authority GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi --final --url <cluster>
+```
+
+**No se ha ejecutado** en esta ronda: se recomienda esperar a cerrar la auditoría. Una vez sin
+authority, el programa no puede actualizarse ni siquiera por su creador.
+
+## 9. Paquete de evidencia entregado
+
+```
+YieldFarm/Program.lean      programa on-chain
+YieldFarm/Model.lean        modelo en Nat
+YieldFarm/Theorems.lean     teoremas de corrección
+YieldFarm/Overflow.lean     cotas de 64 bits
+tests/src/main.rs           LiteSVM: 85 checks + fuzzing estructurado (6 perfiles, CPI/saldos)
+scripts/reproduce.sh        reconstrucción + hash + proofs + tests
+scripts/axioms.lean         #print axioms
+Dockerfile, .dockerignore   entorno fijado
+SHA256SUMS                  hash esperado
+logs/                       salidas reales (build, proofs, tests, fuzz 100k/1M, demo TS devnet)
+clients/ts/                 cliente TypeScript + guía de usuario
+AUDIT.md                    este documento
+```
+
+## 10. Trabajo propuesto para el auditor
+
+1. Revisión independiente de `Program.lean` frente a `Model.lean`/`Theorems.lean` (o prueba de
+   refinamiento con más memoria/tiempo).
+2. Auditoría del binario `.so` y del compilador `lean-svm` (o de su cadena de confianza).
+3. Revisión de la CPI a SPL Token/Token-2022 y de extensiones permitidas (error 7).
+4. Revisión de los vectores económicos de la sección 6 (slots, congestión, front-running).
+5. Verificación del hash y reproducción con `Dockerfile`/`scripts/reproduce.sh` y rerun del
+   fuzz de 1M.
+6. Recomendación sobre el momento de ejecutar `--final` y sobre el despliegue en mainnet.

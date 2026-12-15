@@ -1,0 +1,16 @@
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+granja             8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4
+autoridad (PDA)    AwFUW4J4QtvHLoGkjHhtfT6nB7zhaB1aQALzxPg2xBUe
+stake vault        8NpGJsDWXUzR74fD57AEp78pnvzUeRTJV7NTzR6aR4tD saldo 0
+reward vault       EYeJHVEeriTcMX8zFnAWQbQehGSQZFfH5ZBNbX1jRfJV saldo 1400000
+rate / start / stop 100000 533417227 533417257
+slot actual        533417308
+last / total / paid 533417248 0 1600000
+accW / accF        2 1844674407370955161
+presupuesto        3000000
+invariante stake   OK
+invariante reward  OK
+posición           3RH3y9fiUJRT1WxFrg9EmB2pSbMD56dVaxvU5uMPAEAD
+farm / owner       8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+amount / rewards   0 499999
+markW / markF      2 1844674407370955161

@@ -14,8 +14,14 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   y las dos palabras del acumulador caben en el rango de 64 (y 128 para `acc`) cuando el
   presupuesto y el total caben en `u64`; el invariante incluye `hAcc : acc / S ≤ released`
 * **Pruebas:** 85/85 en LiteSVM: casos deterministas (incluido el borde de desbordamiento a `u64::MAX`)
-  y fuzzing estructurado sobre 5 perfiles de granja, verificado paso a paso contra el modelo; carreras
-  registradas de 100 000 y 1 000 000 de pasos sin discrepancias (ver `logs/` y `RESULTADOS.md`)
+  y fuzzing estructurado sobre 6 perfiles de granja con saldos de token y errores de CPI verificados,
+  carreras registradas de 100 000 (semillas 1 y 2) y 1 000 000 de pasos (semilla 7) sin discrepancias
+  (ver `logs/` y `RESULTADOS.md`). **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos
+  con los 6 perfiles y semillas fijas; cualquier discrepancia invalida el binario
+* **Reproducibilidad:** `SHA256SUMS`, `scripts/reproduce.sh`, `Dockerfile` con toolchain fijada y
+  `logs/` versionados; el hash reconstruido coincide con el `.so` de devnet
+* **Cliente y auditoría:** `clients/ts/` (cliente TypeScript + guía, probado en devnet) y `AUDIT.md`
+  (paquete de auditoría: teoremas, límites y vectores económicos)
 * Licencia: Apache-2.0 (ver `NOTICE` para atribución del diseño)
 
 ## Qué es una granja
@@ -158,18 +164,27 @@ incluida la creación de cuentas vía la transacción del sistema y el ATA de re
   máximo que cabe en `u64`), `total = 1`, `harvest` a mitad del calendario y `claim` al final: el acumulador
   llega a `acc = (0, presupuesto)`, el usuario cobra exactamente `(2^32−1)² = 18 446 744 065 119 617 025` y
   el reward vault queda a 0;
-* fuzzing estructurado (`MODE=fuzz`, por defecto; `STEPS=3000`, `SEED`): 5 granjas con perfiles distintos
-  (`normal`, `largo`, `presupuesto~u64::MAX`, `rate_alto_1_slot`, `total_minimo_rate_max`). En cada paso el
-  slot se elige entre aristas (`start−1`, `start`, `start+1`, `end−1`, `end`, `end+1`, `last`, saltos
-  pequeños y grandes, sin retroceder) y la operación entre depósito (posición nueva, posición existente,
-  segundo dueño con posición propia), retiro, claim, salida de emergencia y harvest. Las cantidades de
-  retiro toman aristas (`0`, `1`, `2`, `stake/2`, `stake±1`, `total`, `total+1`, `u64::MAX`, aleatorio) y
-  las de depósito aristas (`0`, `1`, `2`, `3`, `2^20`, `2^40`, `2^60`, `total±1`, `saldo/2`, `saldo`, aleatorio)
-  acotadas por el saldo. Tras cada paso: registro de la cadena == modelo, `stake vault == total == Σ amounts`,
-  `reward vault ≥ Σ owed`, `paid + Σ owed ≤ budget`, `reward vault + paid == budget`, y las negativas
-  coinciden (la cadena rechaza ⇔ el modelo falla). El resumen imprime por perfil las operaciones
-  aceptadas/total y los picos de `accW`, `total` y `paid`. `MODE=uniform` conserva la ejecución aleatoria
-  uniforme de la ronda anterior.
+* fuzzing estructurado con **CPI y saldos de token** (`MODE=fuzz`, por defecto; `STEPS=3000`, `SEED`):
+  6 granjas con perfiles distintos (`normal`, `largo`, `presupuesto~u64::MAX`, `rate_alto_1_slot`,
+  `total_minimo_rate_max`, `total~u64::MAX`). El modelo diferencial lleva ahora el saldo de stake y de
+  recompensas de cada usuario además del estado de la granja. En cada paso el slot se elige entre aristas
+  (`start−1`, `start`, `start+1`, `end−1`, `end`, `end+1`, `last`, saltos pequeños y grandes, sin
+  retroceder) y la operación entre depósito (posición nueva, posición existente, segundo dueño con
+  posición propia), retiro, claim, salida de emergencia y harvest. Las cantidades de retiro toman aristas
+  (`0`, `1`, `2`, `stake/2`, `stake±1`, `total`, `total+1`, `u64::MAX`, aleatorio) y las de depósito
+  aristas (`0`, `1`, `2`, `3`, `2^20`, `2^40`, `2^60`, `total±1`, `saldo/2`, `saldo`, `saldo±1`,
+  `u64::MAX`, aleatorio) **sin acotar por el saldo**: si `amount > saldo`, la CPI a SPL Token falla y se
+  exige el error concreto (`Custom(1)` = `InsufficientFunds`) sin cambio de estado; los desbordamientos de
+  `checkedAdd` exigen `ArithmeticOverflow`; el sobre-retiro exige `Custom(9)`. Tras cada paso: registro de
+  la cadena == modelo, `stake vault == total == Σ amounts`, `reward vault ≥ Σ owed`,
+  `paid + Σ owed ≤ budget`, `reward vault + paid == budget`, saldos de stake y recompensas del actor
+  tocado == modelo, y la cadena acepta exactamente cuando el modelo acepta; al final se comprueban los
+  saldos de token de todos los actores. El resumen imprime por perfil las operaciones aceptadas/total y
+  los picos de `accW`, `total` y `paid`. `MODE=uniform` conserva la ejecución aleatoria uniforme de la
+  ronda anterior.
+
+**Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas fijas
+(`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario.
 
 ```
 85 ok, 0 fallos
@@ -189,6 +204,10 @@ make proofs     # lake build (programa + modelo + teoremas) y #print axioms
 make reproduce  # build limpio + hash + proofs + test; logs en logs/ (scripts/reproduce.sh)
 make reproduce-long  # idem + 100 000 pasos (semillas 1 y 2) y 1 000 000 pasos (semilla 7)
 make deploy     # imprime los comandos de despliegue a devnet (no ejecuta nada)
+
+# entorno fijado en contenedor (Lean 4.36.0, rustc/cargo 1.100.1, deps fijadas por lake-manifest/Cargo.lock)
+docker build -t yield-farm-repro .
+docker run --rm yield-farm-repro sha256sum build/yield_farm.so
 ```
 
 Lenguaje de las pruebas y de la documentación: español. Nombres de código: inglés.
@@ -196,11 +215,15 @@ Lenguaje de las pruebas y de la documentación: español. Nombres de código: in
 ## Reproducibilidad
 
 * `SHA256SUMS` fija el hash del binario: `7d0ea6d6c15e9e8b77d4f6710386617680b384a634e25d566b5866255842eb5f`.
-* `scripts/reproduce.sh` (o `make reproduce`) hace `make clean && make`, comprueba
+* `scripts/reproduce.sh` (o `make reproduce`) borra `build/`, reconstruye con `make`, comprueba
   `sha256sum -c SHA256SUMS`, reejecuta `make proofs` y las pruebas LiteSVM, y guarda todas las salidas
   reales en `logs/` (`toolchain.log`, `build.log`, `sha256.log`, `proofs.log`, `tests.log`). Con `--long`
   (o `make reproduce-long`) repite además las carreras de fuzz de 100 000 pasos (semillas 1 y 2) y
   1 000 000 pasos (semilla 7) en `logs/fuzz-*.log`.
+* `Dockerfile` fija Debian bookworm + Lean 4.36.0 (elan) + rustc/cargo 1.100.1 (rustup) y ejecuta
+  `scripts/reproduce.sh` dentro del contenedor. Verificado: el `.so` construido dentro del contenedor
+  tiene el mismo SHA-256 `7d0ea6d6…2eb5f` (`logs/docker-container-sha256.log`,
+  `logs/docker-container-tests.log`).
 * `logs/` versiona la salida de la última reproducción registrada; el hash reconstruido coincide byte a
   byte con `build/yield_farm.so` y con el binario desplegado en devnet (ver `RESULTADOS.md`).
 
@@ -210,12 +233,16 @@ Lenguaje de las pruebas y de la documentación: español. Nombres de código: in
 YieldFarm/Program.lean    el programa on-chain (sBPF v3)
 YieldFarm/Model.lean      el modelo matemático en Nat
 YieldFarm/Theorems.lean   los teoremas y sus pruebas
-YieldFarm.lean            importa los tres
-tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado
+YieldFarm/Overflow.lean   cotas de 64 bits del acumulador y la contabilidad
+YieldFarm.lean            importa los módulos
+tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado (CPI)
 scripts/axioms.lean       #print axioms de los teoremas principales
 scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
+Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
-logs/                     salidas reales de la reproducción (build, proofs, tests, fuzz)
+logs/                     salidas reales (build, proofs, tests, fuzz, demo TS en devnet)
+clients/ts/               cliente TypeScript + guía de usuario (demo probado en devnet)
+AUDIT.md                  paquete de auditoría (teoremas, límites, vectores económicos)
 build/yield_farm.so       el binario compilado (20 656 bytes)
 ```
 
@@ -229,7 +256,8 @@ Los clientes generan las cuentas así:
 * vaults: cuentas de token del mint correspondiente con dueño `autoridad` (SPL Token o Token-2022)
 * datos de cada instrucción: los de la tabla de arriba, enteros `u64` little-endian
 
-Ver `tests/src/main.rs` para un cliente completo y mínimo de cada instrucción.
+Ver `clients/ts/` (cliente TypeScript con `demo` probado en devnet y guía paso a paso) y
+`tests/src/main.rs` (cliente Rust mínimo de cada instrucción).
 
 ## Licencia
 

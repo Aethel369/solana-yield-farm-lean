@@ -1,4 +1,4 @@
-    Finished `release` profile [optimized] target(s) in 0.59s
+    Finished `release` profile [optimized] target(s) in 4.90s
      Running `kache test-runner tests/target/release/yield-farm-tests`
 yield_farm.so 20656 bytes
 
@@ -86,11 +86,12 @@ ok    borde: retirar el stake de 1 tras vaciar el reward
 ok    borde: stake vault a 0
 ok    borde: claim final (ya no queda nada)
 ok    borde: el claim final paga 0
-  normal                 depósito 196/196  retiro 93/143  claim 85/85  salida 32/32  harvest 39/39  | pico accW 0 total 30000000 paid 0
-  largo                  depósito 165/165  retiro 64/111  claim 104/104  salida 38/38  harvest 54/54  | pico accW 0 total 6597069766655 paid 0
-  presupuesto~u64::MAX   depósito 196/196  retiro 62/107  claim 96/96  salida 39/39  harvest 39/39  | pico accW 0 total 5764607523034236496 paid 714685051354192036
-  rate_alto_1_slot       depósito 199/199  retiro 70/121  claim 80/80  salida 33/33  harvest 52/52  | pico accW 0 total 6755399441055744 paid 0
-  total_minimo_rate_max  depósito 201/201  retiro 70/131  claim 79/79  salida 50/50  harvest 52/52  | pico accW 5644361792343805 total 384 paid 755400829863611197
+  normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+  largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+  presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+  rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+  total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+  total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
 
 85 ok, 0 fallos

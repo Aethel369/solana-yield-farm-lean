@@ -7,3 +7,7 @@ build/prove/
 .lake/axioms.lean
 .lake/chk.lean
 .lake/b1.lean
+clients/ts/node_modules/
+clients/ts/dist/
+clients/ts/farms/
+clients/ts/positions/

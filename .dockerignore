@@ -1,0 +1,8 @@
+.git
+.lake
+tests/target
+build
+keys
+logs
+Proof
+*.log

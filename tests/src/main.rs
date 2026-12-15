@@ -665,18 +665,19 @@ fn random_run(c: &mut Chain, steps: u32, seed: u64) -> u32 {
 #[derive(Clone, Copy)]
 struct FuzzProfile { label: &'static str, p: Params, user_tokens: u64 }
 
-const FUZZ_PROFILES: [FuzzProfile; 5] = [
+const FUZZ_PROFILES: [FuzzProfile; 6] = [
     FuzzProfile { label: "normal", p: Params { rate: 1_000, start: 2_000, end: 12_000 }, user_tokens: 5_000_000 },
     FuzzProfile { label: "largo", p: Params { rate: 1, start: 2_000, end: 2_000_000 }, user_tokens: 1 << 40 },
     FuzzProfile { label: "presupuesto~u64::MAX", p: Params { rate: u32::MAX as u64, start: 2_000, end: 2_000 + u32::MAX as u64 }, user_tokens: 1 << 60 },
     FuzzProfile { label: "rate_alto_1_slot", p: Params { rate: 1_000_000_000_000, start: 2_000, end: 2_001 }, user_tokens: 1 << 50 },
     FuzzProfile { label: "total_minimo_rate_max", p: Params { rate: u32::MAX as u64, start: 2_000, end: 2_000 + u32::MAX as u64 }, user_tokens: 64 },
+    FuzzProfile { label: "total~u64::MAX", p: Params { rate: u32::MAX as u64, start: 2_000, end: 2_000 + u32::MAX as u64 }, user_tokens: u64::MAX / MAX_ACTORS as u64 },
 ];
 
 const MAX_ACTORS: usize = 6;
 const MAX_POSITIONS: usize = 16;
 
-struct FuzzActor { kp: Keypair, stake_tok: Address, reward_tok: Address }
+struct FuzzActor { kp: Keypair, stake_tok: Address, reward_tok: Address, stake_bal: u64, reward_bal: u64 }
 struct FuzzPos { actor: usize, key: Keypair, mp: MPos }
 struct FuzzFarm {
     label: &'static str,
@@ -696,7 +697,7 @@ fn new_actor(c: &mut Chain, f: &Farm, tokens: u64) -> FuzzActor {
     let stake_tok = c.token_account(&f.stake_mint, &kp.pubkey());
     let reward_tok = c.token_account(&f.reward_mint, &kp.pubkey());
     c.mint_to(&f.stake_mint, &stake_tok, tokens);
-    FuzzActor { kp, stake_tok, reward_tok }
+    FuzzActor { kp, stake_tok, reward_tok, stake_bal: tokens, reward_bal: 0 }
 }
 fn new_pos(c: &mut Chain) -> Keypair {
     let prog = c.prog;
@@ -720,20 +721,34 @@ fn exit_pos(c: &mut Chain, f: &Farm, a: &FuzzActor, pos: &Keypair) -> Result<(),
     let k = &a.kp; c.send(&[ix], &[k])
 }
 
+/// Error que debe devolver un depósito rechazado, según el orden del programa:
+/// primero los `checkedAdd` (a+amount, total+amount) y después la CPI al SPL Token.
+fn deposit_err(amount: u64, prior: u64, total: u64, token_ok: bool, farm_ok: bool) -> Option<&'static str> {
+    if prior.checked_add(amount).is_none() || total.checked_add(amount).is_none() {
+        Some("ArithmeticOverflow")
+    } else if !token_ok {
+        Some("Custom(1)") // SPL Token: InsufficientFunds
+    } else if !farm_ok {
+        Some("ArithmeticOverflow")
+    } else {
+        None
+    }
+}
+
 fn choose_u64(rng: &mut u64, xs: &[u64]) -> u64 {
     xs[(rnd(rng) as usize) % xs.len()]
 }
-/// Cantidades de depósito: aristas y valores aleatorios, siempre acotadas por el saldo
-/// (el modelo no ve saldos de token; un depósito por encima del saldo es un rechazo del SPL Token,
-/// no del programa, así que no entra en la comparación diferencial).
+/// Cantidades de depósito: aristas y valores aleatorios, SIN acotar por el saldo.
+/// El modelo ahora lleva los saldos de token: si `amount > saldo`, la CPI a SPL Token falla
+/// (InsufficientFunds) y tanto la cadena como el modelo deben rechazar sin cambiar estado.
 fn deposit_amount(rng: &mut u64, bal: u64, total: u64) -> u64 {
     let mut xs = vec![0, 1, 2, 3, 1 << 20, 1 << 40, 1 << 60, total, total.saturating_add(1), total.saturating_sub(1),
-        bal / 2, bal, rnd(rng) % 10_000 + 1];
+        bal / 2, bal, bal.saturating_add(1), bal.saturating_sub(1), u64::MAX, u64::MAX - 1, rnd(rng) % 10_000 + 1];
     if bal > 0 {
         xs.push(rnd(rng) % (bal + 1));
         xs.push(rnd(rng) % (bal.min(1 << 40) + 1));
     }
-    choose_u64(rng, &xs).min(bal)
+    choose_u64(rng, &xs)
 }
 /// Cantidades de retiro: exactas, ±1 sobre el stake, sobre el total, y aristas de 64 bits
 /// (las que superan el stake deben ser rechazadas por el programa y por el modelo).
@@ -759,7 +774,23 @@ fn next_slot(rng: &mut u64, now: u64, farms: &[FuzzFarm]) -> u64 {
     choose_u64(rng, &ok)
 }
 
-fn verify_fuzz(c: &Chain, ff: &mut FuzzFarm, now: u64, step: u32) -> u32 {
+fn check_actor_tokens(c: &Chain, ff: &FuzzFarm, ai: usize, step: u32) -> u32 {
+    let a = &ff.actors[ai];
+    let mut failures = 0;
+    let sb = c.balance(&a.stake_tok);
+    if sb != a.stake_bal {
+        failures += 1;
+        println!("FAIL  fuzz[{step}] {}: saldo de stake del actor {ai}: cadena {sb} != modelo {}", ff.label, a.stake_bal);
+    }
+    let rb = c.balance(&a.reward_tok);
+    if rb != a.reward_bal {
+        failures += 1;
+        println!("FAIL  fuzz[{step}] {}: saldo de recompensas del actor {ai}: cadena {rb} != modelo {}", ff.label, a.reward_bal);
+    }
+    failures
+}
+
+fn verify_fuzz(c: &Chain, ff: &mut FuzzFarm, now: u64, step: u32, touched: Option<usize>) -> u32 {
     let mut failures = 0;
     let cf = chain_farm(c, &ff.f.key);
     ff.peak_acc_w = ff.peak_acc_w.max(cf.acc.1);
@@ -799,6 +830,9 @@ fn verify_fuzz(c: &Chain, ff: &mut FuzzFarm, now: u64, step: u32) -> u32 {
         failures += 1;
         println!("FAIL  fuzz[{step}] {}: reward vault + paid != presupuesto: {reward_bal} + {} != {budget}", ff.label, cf.paid);
     }
+    if let Some(ai) = touched {
+        failures += check_actor_tokens(c, ff, ai, step);
+    }
     failures
 }
 
@@ -830,50 +864,78 @@ fn fuzz_run(c: &mut Chain, steps: u32, seed: u64, r: &mut Report) {
         let prof = FUZZ_PROFILES[fi];
         let op = rnd(&mut rng) % 100;
         let ff = &mut farms[fi];
-        let mut compare = |res: Result<(), String>, mres: bool, kind: &str| {
+        let mut touched: Option<usize> = None;
+        let force_new_pos = ff.positions.is_empty() && ff.actors.len() >= MAX_ACTORS;
+        let op2 = if force_new_pos { 45 } else { op };
+        let mut compare = |res: Result<(), String>, mres: bool, kind: &str, want_err: Option<&str>| {
             if res.is_ok() != mres {
                 failures += 1;
                 println!("FAIL  fuzz[{step}] {} op={op} ({kind}): cadena {:?}, modelo ok={mres}", ff.label, res);
+            } else if let Some(w) = want_err {
+                if let Err(ref e) = res {
+                    if !e.contains(w) {
+                        failures += 1;
+                        println!("FAIL  fuzz[{step}] {} op={op} ({kind}): error esperado {w}, cadena {:?}", ff.label, res);
+                    }
+                }
             }
         };
-        if ff.positions.is_empty() || op < 16 {
+        if !force_new_pos && (ff.positions.is_empty() || op < 16) {
             if ff.actors.len() < MAX_ACTORS && ff.positions.len() < MAX_POSITIONS {
                 let amount = deposit_amount(&mut rng, prof.user_tokens, ff.m.total);
-                let a = new_actor(c, &ff.f, prof.user_tokens);
+                let mut a = new_actor(c, &ff.f, prof.user_tokens);
                 let pos = new_pos(c);
+                let token_ok = amount <= a.stake_bal;
+                let total_before = ff.m.total;
                 let res = deposit_pos(c, &ff.f, &a, &pos, amount);
                 let mut mp = MPos::default();
-                let mres = ff.m.deposit(&mut mp, amount, now).is_some();
-                compare(res, mres, "depósito nuevo");
-                if mres { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
+                let farm_ok = token_ok && ff.m.deposit(&mut mp, amount, now).is_some();
+                if farm_ok { a.stake_bal -= amount; }
+                let want = deposit_err(amount, 0, total_before, token_ok, farm_ok);
+                compare(res, farm_ok, "depósito nuevo", want);
+                if farm_ok { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
                 let ai = ff.actors.len();
                 ff.actors.push(a);
-                ff.positions.push(FuzzPos { actor: ai, key: pos, mp });
+                if farm_ok {
+                    ff.positions.push(FuzzPos { actor: ai, key: pos, mp });
+                    touched = Some(ai);
+                }
             }
         } else {
-            match op {
+            match op2 {
                 16..=44 => {
                     let pi = (rnd(&mut rng) as usize) % ff.positions.len();
                     let ai = ff.positions[pi].actor;
-                    let bal = c.balance(&ff.actors[ai].stake_tok);
-                    let amount = deposit_amount(&mut rng, bal, ff.m.total);
+                    let amount = deposit_amount(&mut rng, ff.actors[ai].stake_bal, ff.m.total);
+                    let token_ok = amount <= ff.actors[ai].stake_bal;
+                    let prior = ff.positions[pi].mp.amount;
+                    let total_before = ff.m.total;
                     let res = deposit_pos(c, &ff.f, &ff.actors[ai], &ff.positions[pi].key, amount);
-                    let mres = ff.m.deposit(&mut ff.positions[pi].mp, amount, now).is_some();
-                    compare(res, mres, "depósito");
-                    if mres { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
+                    let farm_ok = token_ok && ff.m.deposit(&mut ff.positions[pi].mp, amount, now).is_some();
+                    if farm_ok { ff.actors[ai].stake_bal -= amount; }
+                    let want = deposit_err(amount, prior, total_before, token_ok, farm_ok);
+                    compare(res, farm_ok, "depósito", want);
+                    if farm_ok { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
+                    touched = Some(ai);
                 }
-                45..=49 => {
+                45..=49 | 0..=15 | 91..=99 if force_new_pos => {
                     if ff.positions.len() < MAX_POSITIONS {
                         let ai = (rnd(&mut rng) as usize) % ff.actors.len();
-                        let bal = c.balance(&ff.actors[ai].stake_tok);
-                        let amount = deposit_amount(&mut rng, bal, ff.m.total);
+                        let amount = deposit_amount(&mut rng, ff.actors[ai].stake_bal, ff.m.total);
+                        let token_ok = amount <= ff.actors[ai].stake_bal;
+                        let total_before = ff.m.total;
                         let pos = new_pos(c);
                         let res = deposit_pos(c, &ff.f, &ff.actors[ai], &pos, amount);
                         let mut mp = MPos::default();
-                        let mres = ff.m.deposit(&mut mp, amount, now).is_some();
-                        compare(res, mres, "posición nueva");
-                        if mres { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
-                        ff.positions.push(FuzzPos { actor: ai, key: pos, mp });
+                        let farm_ok = token_ok && ff.m.deposit(&mut mp, amount, now).is_some();
+                        if farm_ok { ff.actors[ai].stake_bal -= amount; }
+                        let want = deposit_err(amount, 0, total_before, token_ok, farm_ok);
+                        compare(res, farm_ok, "posición nueva", want);
+                        if farm_ok { ff.ops_ok[0] += 1 } else { ff.ops_refused[0] += 1 }
+                        if farm_ok {
+                            ff.positions.push(FuzzPos { actor: ai, key: pos, mp });
+                            touched = Some(ai);
+                        }
                     }
                 }
                 50..=69 => {
@@ -881,36 +943,58 @@ fn fuzz_run(c: &mut Chain, steps: u32, seed: u64, r: &mut Report) {
                     let ai = ff.positions[pi].actor;
                     let amount = withdraw_amount(&mut rng, ff.positions[pi].mp.amount, ff.m.total);
                     let res = withdraw_pos(c, &ff.f, &ff.actors[ai], &ff.positions[pi].key, amount);
-                    let mres = ff.m.withdraw(&mut ff.positions[pi].mp, amount, now).is_some();
-                    compare(res, mres, "retiro");
-                    if mres { ff.ops_ok[1] += 1 } else { ff.ops_refused[1] += 1 }
+                    let farm_ok = ff.m.withdraw(&mut ff.positions[pi].mp, amount, now).is_some();
+                    if farm_ok {
+                        ff.actors[ai].stake_bal = ff.actors[ai].stake_bal.checked_add(amount).expect("saldo stake modelo desborda");
+                    }
+                    compare(res, farm_ok, "retiro", if !farm_ok { Some("Custom(9)") } else { None });
+                    if farm_ok { ff.ops_ok[1] += 1 } else { ff.ops_refused[1] += 1 }
+                    touched = Some(ai);
                 }
                 70..=84 => {
                     let pi = (rnd(&mut rng) as usize) % ff.positions.len();
                     let ai = ff.positions[pi].actor;
                     let res = claim_pos(c, &ff.f, &ff.actors[ai], &ff.positions[pi].key);
-                    let mres = ff.m.claim(&mut ff.positions[pi].mp, now).is_some();
-                    compare(res, mres, "claim");
-                    if mres { ff.ops_ok[2] += 1 } else { ff.ops_refused[2] += 1 }
+                    let due = ff.m.claim(&mut ff.positions[pi].mp, now);
+                    let farm_ok = due.is_some();
+                    if let Some(d) = due {
+                        ff.actors[ai].reward_bal = ff.actors[ai].reward_bal.checked_add(d).expect("saldo reward modelo desborda");
+                    }
+                    compare(res, farm_ok, "claim", None);
+                    if farm_ok { ff.ops_ok[2] += 1 } else { ff.ops_refused[2] += 1 }
+                    touched = Some(ai);
                 }
                 85..=90 => {
                     let pi = (rnd(&mut rng) as usize) % ff.positions.len();
                     let ai = ff.positions[pi].actor;
                     let res = exit_pos(c, &ff.f, &ff.actors[ai], &ff.positions[pi].key);
-                    let mres = ff.m.exit(&mut ff.positions[pi].mp).is_some();
-                    compare(res, mres, "salida");
-                    if mres { ff.ops_ok[3] += 1 } else { ff.ops_refused[3] += 1 }
+                    let out = ff.m.exit(&mut ff.positions[pi].mp);
+                    let farm_ok = out.is_some();
+                    if let Some(a) = out {
+                        ff.actors[ai].stake_bal = ff.actors[ai].stake_bal.checked_add(a).expect("saldo stake modelo desborda");
+                    }
+                    compare(res, farm_ok, "salida", None);
+                    if farm_ok { ff.ops_ok[3] += 1 } else { ff.ops_refused[3] += 1 }
+                    touched = Some(ai);
                 }
                 _ => {
                     let res = harvest(c, &ff.f);
                     let mres = match ff.m.accrue(now) { Some((l, a)) => { ff.m.last = l; ff.m.acc = a; true }, None => false };
-                    compare(res, mres, "harvest");
+                    compare(res, mres, "harvest", None);
                     if mres { ff.ops_ok[4] += 1 } else { ff.ops_refused[4] += 1 }
                 }
             }
         }
-        failures += verify_fuzz(c, &mut farms[fi], now, step);
+        failures += verify_fuzz(c, &mut farms[fi], now, step, touched);
         if failures > 20 { println!("demasiados fallos, paro en el paso {step}"); break; }
+    }
+    // Comprobación final de todos los saldos de token de todos los actores.
+    for fi in 0..farms.len() {
+        for ai in 0..farms[fi].actors.len() {
+            failures += check_actor_tokens(c, &farms[fi], ai, steps);
+        }
+        let now = c.slot();
+        failures += verify_fuzz(c, &mut farms[fi], now, steps, None);
     }
     fuzz_stats(r, &farms, steps, failures);
 }

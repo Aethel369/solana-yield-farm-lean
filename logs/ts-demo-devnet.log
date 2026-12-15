@@ -1,0 +1,33 @@
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+RPC https://api.devnet.solana.com
+programa GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi
+payer 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+stake mint Byty3KSTrPokXSHZeCNG43pzJiPGnDDrcW79XnDpgEvV
+reward mint 4CPzEaAdkj93uxicCeC3XLUkuhC65Sy1yhB916uYL2EM
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+Server responded with 429 Too Many Requests.  Retrying after 1000ms delay...
+[0] InitializeFarm Rp1YzVqs7paV46mp9uwNDzPaEjeBF5JzTLRJrVX9GeArkDy4jEMbzPNGnM5X58Rc57EBstKDzdL9EHJFb3UK6AF https://explorer.solana.com/tx/Rp1YzVqs7paV46mp9uwNDzPaEjeBF5JzTLRJrVX9GeArkDy4jEMbzPNGnM5X58Rc57EBstKDzdL9EHJFb3UK6AF?cluster=devnet
+    farm 8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4 presupuesto 3000000
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+ws error: Unexpected server response: 429
+[1] Deposit 21mtqjdy5mBDLtu8sE4JmUSwzR3yMmeSGZE8Ju24Q1i8kpRPXcKEuEiGtn8o12sVDNQWJR5spXhHTT7KVh37Len8 https://explorer.solana.com/tx/21mtqjdy5mBDLtu8sE4JmUSwzR3yMmeSGZE8Ju24Q1i8kpRPXcKEuEiGtn8o12sVDNQWJR5spXhHTT7KVh37Len8?cluster=devnet
+    total 1000000 stake vault 1000000
+    slot de cosecha 533417233 (stop 533417257)
+[3] Harvest 5TKNqFRqZpozaWc8U2URo9hUys8eiVJWiREsh55dK9BSDg9osXUN4t5wzJj1sDjFFs3pxWaF3kFTrJrKaurzD4Tf https://explorer.solana.com/tx/5TKNqFRqZpozaWc8U2URo9hUys8eiVJWiREsh55dK9BSDg9osXUN4t5wzJj1sDjFFs3pxWaF3kFTrJrKaurzD4Tf?cluster=devnet
+    last 533417237 accW 1 accF 0
+[4] ClaimRewards 3961ycadYwSLPuqprR1miDP939uPmaB4Y5ZopyR2fSR3wFnoqJRSnSiSKcNstyzatx3122N7Esr5JMwuqn5kcSMN https://explorer.solana.com/tx/3961ycadYwSLPuqprR1miDP939uPmaB4Y5ZopyR2fSR3wFnoqJRSnSiSKcNstyzatx3122N7Esr5JMwuqn5kcSMN?cluster=devnet
+    cobrado 1600000 paid 1600000
+[2] Withdraw 4otxSk38uSEYFFdDdineJnoC8ibXeYfPe9imLAiR9Uca2U2uHTE89jmnFj7Zn9uSjdAbNEmqfCve4iqaH9X75iGS https://explorer.solana.com/tx/4otxSk38uSEYFFdDdineJnoC8ibXeYfPe9imLAiR9Uca2U2uHTE89jmnFj7Zn9uSjdAbNEmqfCve4iqaH9X75iGS?cluster=devnet parcial 400000
+    total 600000
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+ws error: Unexpected server response: 429
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+[5] EmergencyExit 5BBc1aseBjKCdo2wVkq9iQRg4buDjShaA9jLyxj5ueDweZphqUkyUcG6ZrFagDZcjfk6UDZXS5zmtqoEV8sS55Ks https://explorer.solana.com/tx/5BBc1aseBjKCdo2wVkq9iQRg4buDjShaA9jLyxj5ueDweZphqUkyUcG6ZrFagDZcjfk6UDZXS5zmtqoEV8sS55Ks?cluster=devnet
+    total 0 stake del usuario 1000000
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+OK: demo completa
+  farm      8DxPBGTyMmfMqesDiVNZ8nJSLLA1nQs8aN1aGzkS9bw4
+  position  3RH3y9fiUJRT1WxFrg9EmB2pSbMD56dVaxvU5uMPAEAD
+  stake mint Byty3KSTrPokXSHZeCNG43pzJiPGnDDrcW79XnDpgEvV reward mint 4CPzEaAdkj93uxicCeC3XLUkuhC65Sy1yhB916uYL2EM
+  cobrado   1600000 de presupuesto 3000000
