@@ -2,3 +2,8 @@
 target/
 keys/
 *.json.bak
+Proof/
+build/prove/
+.lake/axioms.lean
+.lake/chk.lean
+.lake/b1.lean

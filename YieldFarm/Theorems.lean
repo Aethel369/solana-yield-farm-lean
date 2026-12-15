@@ -211,6 +211,25 @@ theorem earned_split {a acc acc' mark : Nat} (hm : mark ≤ acc) (ha : acc ≤ a
   have hd := (Nat.div_lt_iff_lt_mul hS).2 hlt
   omega
 
+/-- `⌊(a + b)/S⌋ ≤ ⌊a/S⌋ + ⌊b/S⌋ + 1`. -/
+theorem div_add_le (a b : Nat) : (a + b) / S ≤ a / S + b / S + 1 := by
+  have hS := S_pos
+  have ha := (div_bounds (x := a) hS).2
+  have hb := (div_bounds (x := b) hS).2
+  have hE : (a / S + 1) * S + (b / S + 1) * S = (a / S + b / S + 2) * S := by
+    simp only [Nat.add_mul, Nat.one_mul]
+    omega
+  have hlt : a + b < (a / S + b / S + 2) * S := by omega
+  have := (Nat.div_lt_iff_lt_mul hS).2 hlt
+  omega
+
+/-- `⌊⌊x / total⌋ / S⌋ = ⌊x / (total · S)⌋`; en particular `⌊⌊r·S / total⌋ / S⌋ = ⌊r / total⌋`: la parte entera
+de lo que se suma a `acc` en un `accrue` es `r / total`. -/
+theorem div_div_eq (x total : Nat) : x / total / S = x / (total * S) := Nat.div_div_eq_div_mul x total S
+
+theorem fixed_point_div_S (r total : Nat) : r * S / total / S = r / total := by
+  rw [div_div_eq]; exact Nat.mul_div_mul_right r total S_pos
+
 /-- La suma en dos palabras (`accrue` del programa) es exactamente `⌊r·S/total⌋`: con
 `f = (r % total)·S / total`, la fracción nueva es `(accF + f) % S` y el acarreo `(accF + f) / S` (0 o 1). -/
 theorem fixed_point_step {accW accF r total : Nat} (ht : 0 < total) :
@@ -258,6 +277,9 @@ structure Inv (f : Farm) : Prop where
   hMarks : ∀ p ∈ f.positions, p.mark ≤ f.acc
   hLedger : S * (f.paid + sumRew f.positions) + sumW f.acc f.positions ≤ S * released f
   hReward : f.rewardVault + f.paid = budget f
+  /-- La parte entera del acumulador (`acc / S`, lo que el programa guarda como `accW`) nunca supera lo
+  ya liberado por el calendario: es lo que garantiza que `accW + r / total` quepa en `u64`. -/
+  hAcc : f.acc / S ≤ released f
 
 theorem released_le_budget {f : Farm} (h1 : f.last ≤ f.stop) : released f ≤ budget f := by
   simp only [released, budget]
@@ -331,7 +353,7 @@ theorem inv_accrue {f : Farm} (h : Inv f) (now : Nat) : Inv (accrue f now) := by
       have hmono : released f ≤ f.rate * (min now f.stop - f.start) :=
         Nat.mul_le_mul_left _ (Nat.sub_le_sub_right (Nat.le_of_lt hlt) f.start)
       refine ⟨h.hTotal, h.hStake, hS0', min_stop_le f now, h.hSpan, h.hRate,
-        fun p hp => h.hMarks p hp, ?_, h.hReward⟩
+        fun p hp => h.hMarks p hp, ?_, h.hReward, Nat.le_trans h.hAcc hmono⟩
       exact Nat.le_trans hled (Nat.mul_le_mul_left S hmono)
     · rw [ite_eq_right hz]
       have htpos : 0 < f.total := Nat.pos_of_ne_zero hz
@@ -348,15 +370,48 @@ theorem inv_accrue {f : Farm} (h : Inv f) (now : Nat) : Inv (accrue f now) := by
       have hrel := released_step (f := f) (t := min now f.stop) h.hS0 (Nat.le_of_lt hlt)
       have hS0' : f.start ≤ min now f.stop := Nat.le_trans h.hS0 (Nat.le_of_lt hlt)
       refine ⟨h.hTotal, h.hStake, hS0', min_stop_le f now, h.hSpan, h.hRate,
-        fun p hp => Nat.le_trans (h.hMarks p hp) (Nat.le_add_right _ _), ?_, h.hReward⟩
-      show S * (f.paid + sumRew f.positions) +
-        sumW (f.acc + f.rate * (min now f.stop - f.last) * S / f.total) f.positions
-        ≤ S * (f.rate * (min now f.stop - f.start))
-      rw [hshift, hrel]
-      have hr2 : S * (f.rate * (f.last - f.start) + f.rate * (min now f.stop - f.last)) =
-          S * released f + S * (f.rate * (min now f.stop - f.last)) := Nat.mul_add _ _ _
-      rw [hr2]
-      omega
+        fun p hp => Nat.le_trans (h.hMarks p hp) (Nat.le_add_right _ _), ?_, h.hReward, ?_⟩
+      · show S * (f.paid + sumRew f.positions) +
+          sumW (f.acc + f.rate * (min now f.stop - f.last) * S / f.total) f.positions
+          ≤ S * (f.rate * (min now f.stop - f.start))
+        rw [hshift, hrel]
+        have hr2 : S * (f.rate * (f.last - f.start) + f.rate * (min now f.stop - f.last)) =
+            S * released f + S * (f.rate * (min now f.stop - f.last)) := Nat.mul_add _ _ _
+        rw [hr2]
+        omega
+      · -- hAcc: (acc + D) / S ≤ released f + r
+        show (f.acc + f.rate * (min now f.stop - f.last) * S / f.total) / S
+            ≤ f.rate * (min now f.stop - f.start)
+        rw [hrel]
+        have hdiv := div_add_le f.acc (f.rate * (min now f.stop - f.last) * S / f.total)
+        have hDdiv : f.rate * (min now f.stop - f.last) * S / f.total / S
+            = f.rate * (min now f.stop - f.last) / f.total := fixed_point_div_S _ _
+        by_cases h1 : f.total = 1
+        · have hD : f.rate * (min now f.stop - f.last) * S / f.total
+              = f.rate * (min now f.stop - f.last) * S := by rw [h1, Nat.div_one]
+          have hgoal : (f.acc + f.rate * (min now f.stop - f.last) * S) / S
+              = f.acc / S + f.rate * (min now f.stop - f.last) := by
+            rw [Nat.mul_comm (f.rate * (min now f.stop - f.last)) S]
+            exact Nat.add_mul_div_left f.acc (f.rate * (min now f.stop - f.last)) S_pos
+          rw [hD, hgoal]
+          exact Nat.add_le_add_right h.hAcc _
+        · have ht2 : 2 ≤ f.total := by omega
+          have hrpos : 0 < f.rate * (min now f.stop - f.last) :=
+            Nat.mul_pos h.hRate (by omega)
+          have hstep : f.rate * (min now f.stop - f.last) / f.total + 1
+              ≤ f.rate * (min now f.stop - f.last) := by
+            by_cases hq : f.rate * (min now f.stop - f.last) / f.total = 0
+            · omega
+            · have hle : (f.rate * (min now f.stop - f.last) / f.total) * f.total
+                  ≤ f.rate * (min now f.stop - f.last) := Nat.div_mul_le_self _ _
+              have h2 : 2 * (f.rate * (min now f.stop - f.last) / f.total)
+                  ≤ (f.rate * (min now f.stop - f.last) / f.total) * f.total := by
+                have := Nat.mul_le_mul_left (f.rate * (min now f.stop - f.last) / f.total) ht2
+                omega
+              omega
+          have hqk : released f = f.rate * (f.last - f.start) := rfl
+          have := h.hAcc
+          omega
 
 /-! ## Las instrucciones conservan el invariante -/
 
@@ -406,7 +461,7 @@ theorem inv_deposit {f g : Farm} (h : Inv f) {now i amt : Nat}
         = sumW (accrue f now).acc f.positions - p.amount * ((accrue f now).acc - p.mark)
           + (p.amount + amt) * ((accrue f now).acc - (accrue f now).acc) :=
       lsum_setAt (fun q : Pos => q.amount * ((accrue f now).acc - q.mark)) f.positions i _ p hpos
-    refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, hA.hReward⟩
+    refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, hA.hReward, hA.hAcc⟩
     · show f.total + amt = sumAmt (setAt f.positions i _)
       rw [hamt]; have := h.hTotal; omega
     · exact congrArg (· + amt) hA.hStake
@@ -463,7 +518,7 @@ theorem inv_withdraw {f g : Farm} (h : Inv f) {now i amt : Nat}
           = sumW (accrue f now).acc f.positions - p.amount * ((accrue f now).acc - p.mark)
             + (p.amount - amt) * ((accrue f now).acc - (accrue f now).acc) :=
         lsum_setAt (fun q : Pos => q.amount * ((accrue f now).acc - q.mark)) f.positions i _ p hpos
-      refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, hA.hReward⟩
+      refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, hA.hReward, hA.hAcc⟩
       · show f.total - amt = sumAmt (setAt f.positions i _)
         rw [hamt]; have := h.hTotal; omega
       · exact congrArg (· - amt) hA.hStake
@@ -531,7 +586,7 @@ theorem inv_claim {f g : Farm} (h : Inv f) {now i due : Nat}
         = sumW (accrue f now).acc f.positions - p.amount * ((accrue f now).acc - p.mark)
           + p.amount * ((accrue f now).acc - (accrue f now).acc) :=
       lsum_setAt (fun q : Pos => q.amount * ((accrue f now).acc - q.mark)) f.positions i _ p hpos
-    refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, hA.hS0, hA.hS1, hA.hSpan, hA.hRate, ?_, ?_, ?_, hA.hAcc⟩
     · show f.total = sumAmt (setAt f.positions i _)
       rw [hamt]; have := h.hTotal; omega
     · exact hA.hStake
@@ -592,7 +647,7 @@ theorem inv_emergencyExit {f g : Farm} (h : Inv f) {i out : Nat}
         have h := lsum_setAt Pos.rewards f.positions i { p with amount := 0 } p hpos
         simp only [sumRew]
         rw [h, Nat.sub_add_cancel (g_le_lsum Pos.rewards f.positions p (get?_mem hpos))]
-      refine ⟨?_, ?_, h.hS0, h.hS1, h.hSpan, h.hRate, ?_, ?_, h.hReward⟩
+      refine ⟨?_, ?_, h.hS0, h.hS1, h.hSpan, h.hRate, ?_, ?_, h.hReward, h.hAcc⟩
       · show f.total - p.amount = sumAmt (setAt f.positions i _)
         rw [hamt]; have := h.hTotal; omega
       · exact congrArg (· - p.amount) h.hStake
@@ -613,7 +668,7 @@ theorem inv_emergencyExit {f g : Farm} (h : Inv f) {i out : Nat}
 
 theorem inv_openPosition {f : Farm} (h : Inv f) : Inv (openPosition f) := by
   unfold openPosition
-  refine ⟨?_, h.hStake, h.hS0, h.hS1, h.hSpan, h.hRate, ?_, ?_, h.hReward⟩
+  refine ⟨?_, h.hStake, h.hS0, h.hS1, h.hSpan, h.hRate, ?_, ?_, h.hReward, h.hAcc⟩
   · show f.total = sumAmt (f.positions ++ [⟨0, f.acc, 0⟩])
     rw [sumAmt_append, show (⟨0, f.acc, 0⟩ : Pos).amount = 0 from rfl, Nat.add_zero]
     exact h.hTotal
@@ -642,10 +697,11 @@ theorem reach_inv {f : Farm} (h : Reach f) : Inv f := by
           cases Nat.eq_zero_or_pos rate with
           | inl h => rw [h] at hc; simp at hc
           | inr h => exact h
-        refine ⟨rfl, rfl, Nat.le_refl _, Nat.le_of_lt hc.2.1, hc.2.1, hrate, ?_, ?_, ?_⟩
+        refine ⟨rfl, rfl, Nat.le_refl _, Nat.le_of_lt hc.2.1, hc.2.1, hrate, ?_, ?_, ?_, ?_⟩
         · intro p hp; simp at hp
         · simp [released, sumRew, sumW, lsum]
         · simp [budget]
+        · simp
       · rw [ite_eq_right hc] at hinit; simp at hinit
   | step _ hst ih =>
       cases hst with

@@ -10,6 +10,9 @@ programa SPL Token real), incluida una ejecución aleatoria verificada paso a pa
 * **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 656 bytes, `build/yield_farm.so`)
 * **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
   `Classical.choice`)
+* **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
+  y las dos palabras del acumulador caben en el rango de 64 (y 128 para `acc`) cuando el
+  presupuesto y el total caben en `u64`; el invariante incluye `hAcc : acc / S ≤ released`
 * **Pruebas:** 69/69 en LiteSVM, incluida una ejecución aleatoria de 20 000 pasos sin discrepancias
 * Licencia: Apache-2.0 (ver `NOTICE` para atribución del diseño)
 
