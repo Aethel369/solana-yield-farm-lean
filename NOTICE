@@ -1,0 +1,19 @@
+YieldFarm — Solana Yield Farm, escrito en Lean 4 y probado formalmente
+Copyright 2026 Aethel369 (github.com/Aethel369)
+
+Licencia: Apache License 2.0 (ver LICENSE).
+
+El programa `YieldFarm/Program.lean` es una obra original escrita para este repositorio. Su diseño
+(acumulador de recompensa por unidad en punto fijo con dos palabras u64, vaults propiedad de una PDA
+`["farm", farm]`, calendario `rate/start/stop`, posición por usuario, salida de emergencia sin aritmética
+de recompensas) se inspira en la "reference farm" de Lean Client:
+  https://github.com/Lean-Client/lean-proofs  (directorio `farm/`, sin licencia declarada en el repositorio;
+  no se ha copiado código de allí; este aviso da la atribución de la idea)
+
+Dependencias:
+* Lean Solana Kit — Copyright 2026 MidTermDev and contributors — Apache License 2.0
+  https://github.com/Lean-Client/lean-solana-kit
+* lean-svm — Copyright Anatoly Yakovenko — Apache License 2.0
+  https://github.com/aeyakovenko/lean-svm
+  (que a su vez usa lean-solana-kit; ver su NOTICE)
+* SPL Token / LiteSVM (Agave) — pruebas en `tests/`, cada uno con su licencia.

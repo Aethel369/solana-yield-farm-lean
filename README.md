@@ -1,0 +1,201 @@
+# YieldFarm: una plataforma de yield farming en Solana escrita en Lean 4 y probada formalmente
+
+Una granja de staking con **recompensas proporcionales al stake**: cualquiera la financia, cualquiera deja
+tokens en stake y cobra lo que le toca; nadie la administra. El programa on-chain está escrito en Lean 4,
+se compila a sBPF v3 con [lean-svm](https://github.com/aeyakovenko/lean-svm) a través de
+[lean-solana-kit](https://github.com/Lean-Client/lean-solana-kit), y sus propiedades se demuestran
+**en Lean mismo** (`YieldFarm/Theorems.lean`) y se prueban contra la cadena real en LiteSVM (Agave, con el
+programa SPL Token real), incluida una ejecución aleatoria verificada paso a paso contra un modelo.
+
+* **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 656 bytes, `build/yield_farm.so`)
+* **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
+  `Classical.choice`)
+* **Pruebas:** 69/69 en LiteSVM, incluida una ejecución aleatoria de 20 000 pasos sin discrepancias
+* Licencia: Apache-2.0 (ver `NOTICE` para atribución del diseño)
+
+## Qué es una granja
+
+Cualquiera **abre** una granja para un token de stake y un token de recompensa (SPL Token o Token-2022)
+depositando todo el presupuesto de recompensas: una tasa `rate` por slot entre el slot `start` y el slot
+`stop`. Desde entonces no hay owner, no hay pausa, no hay comisión y ningún parámetro cambia
+(`params_immutable`). Una granja tiene dos cuentas de token, el **stake vault** y el **reward vault**, ambas
+propiedad de la autoridad PDA `["farm", farm, bump]`: sólo el programa puede firmar por ella. Cada staker
+tiene una cuenta **posición**.
+
+| # | Instrucción | Datos | Qué hace |
+|---|---|---|---|
+| 0 | `InitializeFarm` | `0`, bump, rate, start, stop | crea la granja, comprueba sus dos vaults y pasa todo el presupuesto `rate·(stop−start)` del fundador al reward vault |
+| 1 | `Deposit` | `1`, amount | lleva el calendario hasta ahora, liquida la posición y toma `amount` del usuario al stake vault |
+| 2 | `Withdraw` | `2`, amount | lleva el calendario hasta ahora, liquida las recompensas de la posición (no se pierden) y devuelve `amount ≤ stake` |
+| 3 | `Harvest` | `3` | lleva el calendario de la granja hasta ahora; permisionless, una sola cuenta (`farm`) |
+| 4 | `ClaimRewards` | `4` | liquida y paga a la posición lo que se le debe desde el reward vault |
+| 5 | `EmergencyExit` | `5` | devuelve todo el stake de la posición sin calcular recompensas |
+
+### Contabilidad
+
+`acc` es la recompensa acumulada por unidad en stake en punto fijo `1/(2⁶⁴−1)`; se guarda en dos palabras
+(`acc = accW·S + accF`, `S = 2⁶⁴−1`). Llevar el calendario hasta el slot `t = min(now, stop)` añade
+`⌊rate·(t−last)·S / total⌋ / S` a `acc` (si `total = 0` sólo avanza `last`). Una posición gana
+`⌊amount·(acc − mark) / S⌋`. Todos los redondeos son a favor del vault. La recompensa liberada mientras
+nadie está en stake no es de nadie y se queda en el reward vault, a disposición de nadie.
+
+### Cuentas
+
+Farm (`152` bytes, propiedad del programa, la firma quien la abre):
+
+| offset | tamaño | campo |
+|---|---|---|
+| 0 | 8 | magic `"YFARM001"` |
+| 8 | 1 | bump de la autoridad |
+| 16 | 32 | stake vault |
+| 48 | 32 | reward vault |
+| 80 | 8 | rate (unidades de recompensa por slot) |
+| 88 | 8 | start |
+| 96 | 8 | stop |
+| 104 | 8 | reservado |
+| 112 | 8 | last (slot hasta el que está contabilizado el calendario) |
+| 120 | 16 | acc: fracción (`1/S`) + parte entera |
+| 136 | 8 | total en stake |
+| 144 | 8 | paid |
+
+Position (`104` bytes, propiedad del programa, la crea el usuario): magic `"YFPOS001"` (0..8), farm (8..40),
+owner (40..72), amount (72..80), mark (80..96: fracción, entera), rewards liquidados y no pagados (96..104).
+
+Todas las instrucciones salvo `Harvest` toman **ocho cuentas distintas** (ninguna repetida):
+
+* `InitializeFarm`: farm (S,W), funder (S), cuenta de token del funder (W), reward vault (W), reward mint,
+  autoridad, token program, stake vault
+* `Deposit`: farm (W), position (W; firma si es nueva), user (S), cuenta de stake del user (W), stake vault (W),
+  stake mint, autoridad (sin uso), token program
+* `Withdraw` / `EmergencyExit`: farm (W), position (W), user (S), cuenta de stake del user (W), stake vault (W),
+  stake mint, autoridad, token program
+* `ClaimRewards`: farm (W), position (W), user (S), cuenta de recompensa del user (W), reward vault (W),
+  reward mint, autoridad, token program
+* `Harvest`: sólo farm (W)
+
+### Errores propios (`Custom(n)`)
+
+| n | error | cuándo |
+|---|---|---|
+| 1 | wrongVault | el vault pasado no es el de la granja |
+| 2 | wrongFarm | la posición es de otra granja |
+| 3 | wrongOwner | la posición es de otro usuario |
+| 4 | badSchedule | `InitializeFarm`: start pasado, `stop ≤ start`, o presupuesto `rate·(stop−start) = 0` |
+| 5 | badVault | un vault no es una cuenta de token limpia de la autoridad (o los dos vaults coinciden) |
+| 6 | authSigned | la autoridad firmó la transacción de apertura |
+| 7 | badMint | mint Token-2022 con una extensión fuera de las seis permitidas (tipos 18–23: metadatos/grupos) |
+| 8 | notOwner | la cuenta de token de origen no es del firmante |
+| 9 | overWithdraw | `Withdraw` con `amount > stake` |
+
+Los errores de runtime de Solana usan los códigos estándar (`IllegalOwner`, `InvalidAccountData`,
+`MissingRequiredSignature`, `InvalidInstructionData`, `NotEnoughAccountKeys`, …).
+
+## Qué se demuestra (`YieldFarm/Theorems.lean`)
+
+El modelo `YieldFarm/Model.lean` es la contabilidad del programa en `Nat` (sin desbordamientos), y cada
+instrucción del programa es una función allí (`openFarm`, `accrue`/`harvest`, `deposit`, `withdraw`, `claim`,
+`emergencyExit`, `openPosition`). `Reach` es el conjunto de estados alcanzables desde una apertura válida
+con cualquier secuencia de pasos en cualquier slot (el reloj puede retroceder: `accrue` lo ignora).
+
+* **`reach_rewards_bounded`**: en todo estado alcanzable, `paid + Σ owed ≤ budget = rate·(stop − start)`.
+  Nunca se debe ni se puede cobrar más que el presupuesto. Sale del invariante `hLedger`:
+  `S·(paid + Σrewards) + Σ amount·(acc − mark) ≤ S·released`.
+* **`reach_solvent_rewards`**: `Σ owed ≤ rewardVault`: el reward vault cubre todo lo debido.
+* **`reach_solvent_stake`**: `Σ amount ≤ stakeVault` (de hecho son iguales).
+* **`reach_inv`**: todo estado alcanzable cumple `Inv`; `inv_accrue`, `inv_deposit`, `inv_withdraw`,
+  `inv_claim`, `inv_emergencyExit`, `inv_openPosition` prueban que cada instrucción, con cualquier parámetro
+  y en cualquier slot, lo conserva.
+* **`withdraw_succeeds`**: en un estado alcanzable, `Withdraw amt` con `amt ≤ stake` siempre tiene éxito.
+* **`withdraw_settles`**: `Withdraw` baja stake y total exactamente `amt` y liquida las recompensas
+  (`mark := acc`, lo ganado queda en `rewards`): retirar no quema lo ganado.
+* **`claim_twice_second_zero`**: reclamar dos veces en el mismo slot paga `due` y después `0`.
+* **`exit_always_succeeds`**, **`exit_pays_stake`**: `EmergencyExit` tiene éxito para todo índice válido,
+  devuelve exactamente el stake, lo deja a cero, y no toca `acc`, `last`, `paid` ni `rewards`: no depende de
+  la lógica de recompensas.
+* **`params_immutable`**: ninguna instrucción cambia `rate`, `start`, `stop` (ni el presupuesto).
+* **`harvest_fields`**, **`accrue_acc_ge`**, **`accrue_idem`**: `Harvest` no mueve stake, pagos ni vaults;
+  `acc` sólo sube; dos `Harvest` en el mismo slot equivalen a uno.
+* **`fixed_point_step`**, **`fixed_point_frac_lt`**: la suma en dos palabras del acumulador del programa es
+  exactamente `⌊r·S/total⌋` y la fracción queda canónica (`< S`).
+* **`earned_split`**, `earned_mono_amount`, `earned_mono_acc`: lo ganado en un tramo está acotado por
+  `amount·Δ/S + 1` (proporcional al stake, redondeado hacia abajo a favor del vault) y es monótono en
+  `amount` y en `acc`.
+
+`#print axioms` de los teoremas principales: sólo `propext`, `Quot.sound` y `Classical.choice`.
+
+### Qué no se demuestra
+
+* El modelo `Model.lean` refleja el programa **a mano**; no hay prueba de que el bytecode compilado refine al
+  modelo (el proyector de lean-solana-kit todavía no cubre programas de este tamaño: `lsk prove` diría
+  `bytecode: NOT PROVEN`). Lo que sí hay es la prueba en LiteSVM: el programa compilado coincide con el
+  modelo tras 20 000 pasos aleatorios.
+* Que `mulDiv64`/`checkedMul64` del Kit no desborden en los casos del modelo (aritmética de 64 bits con
+  redondeo a favor del vault); los tests cubren los caminos normales y de redondeo.
+* Riesgos de mercado, de los mints (congelación, transfer hooks), ni de las extensiones de Token-2022
+  permitidas: una prueba formal no es una auditoría.
+
+## Pruebas en LiteSVM
+
+`tests/` ejecuta `build/yield_farm.so` en LiteSVM (el runtime de Agave, con el programa SPL Token real),
+incluida la creación de cuentas vía la transacción del sistema y el ATA de referencia:
+
+* apertura: registro, movimiento del presupuesto, negativas (reabrir, presupuesto 0, start pasado,
+  `stop ≤ start`, firmas);
+* depósito, depósito adicional, claim (pago exacto), segundo claim en el mismo slot (paga 0), retiro parcial
+  (stake de vuelta, recompensas conservadas), harvest (una cuenta, idempotente, no mueve fondos), salida
+  de emergencia (devuelve el stake) — cada paso comparado con el modelo;
+* rechazos: sobre-retiro (`Custom(9)`), usuario que no es el dueño (`Custom(3)`), firma ausente, vault
+  equivocado (`Custom(1)`), posición sin inicializar, posición de otra granja (`Custom(2)`), instrucción
+  desconocida y datos de longitud incorrecta (`InvalidInstructionData`), harvest mal formado;
+* granja sin nadie en stake: harvest avanza `last` sin cambiar `acc`; el primero que entra sólo cobra lo
+  ganado desde que entró;
+* ejecución aleatoria (`STEPS=3000` por defecto, `SEED`): tras cada paso, registros de la cadena == modelo,
+  `stake vault == total == Σ amounts`, `reward vault ≥ Σ owed`, `paid + Σ owed ≤ budget`,
+  `reward vault + paid == budget`.
+
+```
+69 ok, 0 fallos
+```
+
+## Compilar y ejecutar
+
+Requisitos: Linux x86-64, `elan` con Lean 4.36 (`lean-toolchain`), Rust 1.97+ (para las pruebas), Node 18+
+(sólo para `lsk`). El compilador `lean-svm` viene como dependencia de Lake del Kit.
+
+```sh
+export PATH="$HOME/.elan/bin:$PATH"
+make            # build/yield_farm.so  (Lean -> sBPF v3)
+make test       # pruebas en LiteSVM (STEPS= SEED=)
+make proofs     # lake build (programa + modelo + teoremas) y #print axioms
+make deploy     # imprime los comandos de despliegue a devnet (no ejecuta nada)
+```
+
+Lenguaje de las pruebas y de la documentación: español. Nombres de código: inglés.
+
+## Estructura
+
+```
+YieldFarm/Program.lean    el programa on-chain (sBPF v3)
+YieldFarm/Model.lean      el modelo matemático en Nat
+YieldFarm/Theorems.lean   los teoremas y sus pruebas
+YieldFarm.lean            importa los tres
+tests/                    LiteSVM (Rust): pruebas + modelo diferencial + ejecución aleatoria
+scripts/axioms.lean       #print axioms de los teoremas principales
+build/yield_farm.so       el binario compilado (20 656 bytes)
+```
+
+## Cómo usar la granja desde un cliente
+
+Los clientes generan las cuentas así:
+
+* autoridad: `find_program_address(["farm", farm], program_id)`
+* farm: `Keypair::new()`, cuenta de 152 bytes propiedad del programa (creada antes con `SystemProgram::create_account`)
+* position: `Keypair::new()`, cuenta de 104 bytes propiedad del programa
+* vaults: cuentas de token del mint correspondiente con dueño `autoridad` (SPL Token o Token-2022)
+* datos de cada instrucción: los de la tabla de arriba, enteros `u64` little-endian
+
+Ver `tests/src/main.rs` para un cliente completo y mínimo de cada instrucción.
+
+## Licencia
+
+Apache-2.0. Ver `NOTICE` para la atribución del diseño a Lean Client y las dependencias del Kit y lean-svm.

@@ -1,0 +1,638 @@
+//! YieldFarm en LiteSVM (el runtime de Agave, con el programa SPL Token real).
+//!
+//!     cargo run --release --manifest-path tests/Cargo.toml [STEPS=3000] [SEED=1]
+//!
+//! Prueba cada instrucción, sus negativas, y una ejecución aleatoria larga que tras cada paso compara los
+//! registros de la cadena con un modelo escrito aquí (aritmética de 128 bits) y comprueba las invariantes:
+//! stake vault == total, reward vault >= lo debido, paid + debido <= presupuesto.
+
+use {
+    litesvm::LiteSVM,
+    solana_account::Account,
+    solana_address::{address, Address},
+    solana_clock::Clock,
+    solana_instruction::{account_meta::AccountMeta, Instruction},
+    solana_keypair::Keypair,
+    solana_message::Message,
+    solana_signer::Signer,
+    solana_transaction::Transaction,
+};
+
+const TOKEN: Address = address!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+const SYSTEM: Address = address!("11111111111111111111111111111111");
+const SOL: u64 = 1_000_000_000;
+const FARM_SIZE: usize = 152;
+const POS_SIZE: usize = 104;
+const FARM_MAGIC: u64 = 0x3130304d52414659; // "YFARM001"
+const TAG: &[u8] = b"farm";
+
+fn rent(len: usize) -> u64 { (128 + len as u64) * 6960 }
+fn meta(k: Address, signer: bool, writable: bool) -> AccountMeta {
+    if writable { AccountMeta::new(k, signer) } else { AccountMeta::new_readonly(k, signer) }
+}
+
+// ---------------------------------------------------------------- la cadena
+
+struct Chain {
+    svm: LiteSVM,
+    payer: Keypair,
+    prog: Address,
+}
+
+impl Chain {
+    fn new(so: &[u8]) -> Chain {
+        let mut svm = LiteSVM::new();
+        let payer = Keypair::new();
+        let prog = Address::new_unique();
+        svm.add_program(prog, so).expect("yield_farm.so no carga");
+        svm.set_account(payer.pubkey(), Account { lamports: 1_000_000 * SOL, owner: SYSTEM, ..Default::default() }).unwrap();
+        let mut c = Chain { svm, payer, prog };
+        c.set_slot(1000);
+        c
+    }
+    fn slot(&self) -> u64 { self.svm.get_sysvar::<Clock>().slot }
+    fn set_slot(&mut self, s: u64) {
+        let mut clock = self.svm.get_sysvar::<Clock>();
+        clock.slot = s;
+        self.svm.set_sysvar(&clock);
+    }
+    fn send(&mut self, ixs: &[Instruction], signers: &[&Keypair]) -> Result<(), String> {
+        self.svm.expire_blockhash();
+        let msg = Message::new(ixs, Some(&self.payer.pubkey()));
+        let mut all: Vec<&Keypair> = vec![&self.payer];
+        all.extend_from_slice(signers);
+        let tx = Transaction::new(&all, msg, self.svm.latest_blockhash());
+        match self.svm.send_transaction(tx) {
+            Ok(_) => Ok(()),
+            Err(e) => Err(format!("{:?}", e.err)),
+        }
+    }
+    fn account(&self, a: &Address) -> Account { self.svm.get_account(a).unwrap_or_default() }
+    fn data(&self, a: &Address) -> Vec<u8> { self.account(a).data }
+    fn u64_at(&self, a: &Address, o: usize) -> u64 { u64::from_le_bytes(self.data(a)[o..o + 8].try_into().unwrap()) }
+    fn key_at(&self, a: &Address, o: usize) -> Address { Address::try_from(&self.data(a)[o..o + 32]).unwrap() }
+    fn balance(&self, a: &Address) -> u64 { self.u64_at(a, 64) }
+    fn wallet(&mut self) -> Keypair {
+        let k = Keypair::new();
+        self.svm.set_account(k.pubkey(), Account { lamports: 10 * SOL, owner: SYSTEM, ..Default::default() }).unwrap();
+        k
+    }
+    fn create_account(&self, to: &Address, len: usize, owner: &Address) -> Instruction {
+        let mut d = vec![0u8; 4];
+        d.extend_from_slice(&rent(len).to_le_bytes());
+        d.extend_from_slice(&(len as u64).to_le_bytes());
+        d.extend_from_slice(owner.as_ref());
+        Instruction { program_id: SYSTEM, accounts: vec![meta(self.payer.pubkey(), true, true), meta(*to, true, true)], data: d }
+    }
+    fn fresh(&mut self, len: usize, owner: &Address) -> Keypair {
+        let k = Keypair::new();
+        let ix = self.create_account(&k.pubkey(), len, owner);
+        self.send(&[ix], &[&k]).expect("la cuenta no se crea");
+        k
+    }
+    fn mint(&mut self, decimals: u8) -> Address {
+        let mint = Address::new_unique();
+        self.svm.set_account(mint, Account { lamports: SOL, data: vec![0; 82], owner: TOKEN, ..Default::default() }).unwrap();
+        let mut d = vec![20u8, decimals];
+        d.extend_from_slice(self.payer.pubkey().as_ref());
+        d.push(0);
+        self.send(&[Instruction { program_id: TOKEN, accounts: vec![meta(mint, false, true)], data: d }], &[]).expect("el mint no se crea");
+        mint
+    }
+    fn token_account(&mut self, mint: &Address, owner: &Address) -> Address {
+        let a = Address::new_unique();
+        self.svm.set_account(a, Account { lamports: rent(165), data: vec![0; 165], owner: TOKEN, ..Default::default() }).unwrap();
+        let mut d = vec![18u8];
+        d.extend_from_slice(owner.as_ref());
+        self.send(&[Instruction { program_id: TOKEN, accounts: vec![meta(a, false, true), meta(*mint, false, false)], data: d }], &[]).expect("la cuenta de token no se crea");
+        a
+    }
+    fn mint_to(&mut self, mint: &Address, to: &Address, amount: u64) {
+        let mut d = vec![7u8];
+        d.extend_from_slice(&amount.to_le_bytes());
+        let ix = Instruction { program_id: TOKEN, accounts: vec![meta(*mint, false, true), meta(*to, false, true), meta(self.payer.pubkey(), true, false)], data: d };
+        self.send(&[ix], &[]).expect("no se acuñan tokens");
+    }
+}
+
+// ---------------------------------------------------------------- instrucciones
+
+#[derive(Clone, Copy)]
+struct Params { rate: u64, start: u64, end: u64 }
+impl Params { fn budget(&self) -> u64 { self.rate * (self.end - self.start) } }
+
+#[allow(clippy::too_many_arguments)]
+fn open_ix(c: &Chain, farm: &Address, funder: &Address, funder_tok: &Address, reward_vault: &Address, reward_mint: &Address,
+    auth: &Address, tok_prog: &Address, stake_vault: &Address, bump: u8, p: Params) -> Instruction {
+    let mut d = vec![0u8, bump];
+    for v in [p.rate, p.start, p.end] { d.extend_from_slice(&v.to_le_bytes()); }
+    Instruction {
+        program_id: c.prog,
+        accounts: vec![meta(*farm, true, true), meta(*funder, true, false), meta(*funder_tok, false, true), meta(*reward_vault, false, true),
+            meta(*reward_mint, false, false), meta(*auth, false, false), meta(*tok_prog, false, false), meta(*stake_vault, false, false)],
+        data: d,
+    }
+}
+
+fn authority(c: &Chain, farm: &Address) -> (Address, u8) { Address::find_program_address(&[TAG, farm.as_ref()], &c.prog) }
+
+struct Farm { key: Address, auth: Address, bump: u8, stake_mint: Address, reward_mint: Address, stake_vault: Address, reward_vault: Address, p: Params }
+
+impl Farm {
+    fn budget(&self) -> u64 { self.p.rate * (self.p.end - self.p.start) }
+    #[allow(clippy::too_many_arguments)]
+    fn ix_with(&self, c: &Chain, pos: &Address, user: &Address, user_tok: &Address, vault: &Address, mint: &Address, tok_prog: &Address, pos_signs: bool, user_signs: bool, data: Vec<u8>) -> Instruction {
+        Instruction { program_id: c.prog, accounts: vec![meta(self.key, false, true), meta(*pos, pos_signs, true), meta(*user, user_signs, false), meta(*user_tok, false, true),
+            meta(*vault, false, true), meta(*mint, false, false), meta(self.auth, false, false), meta(*tok_prog, false, false)], data }
+    }
+    fn deposit_ix(&self, c: &Chain, pos: &Address, user: &Address, user_tok: &Address, amount: u64, pos_signs: bool) -> Instruction {
+        let mut d = vec![1u8]; d.extend_from_slice(&amount.to_le_bytes());
+        self.ix_with(c, pos, user, user_tok, &self.stake_vault, &self.stake_mint, &TOKEN, pos_signs, true, d)
+    }
+    fn withdraw_ix(&self, c: &Chain, pos: &Address, user: &Address, user_tok: &Address, amount: u64) -> Instruction {
+        let mut d = vec![2u8]; d.extend_from_slice(&amount.to_le_bytes());
+        self.ix_with(c, pos, user, user_tok, &self.stake_vault, &self.stake_mint, &TOKEN, false, true, d)
+    }
+    fn claim_ix(&self, c: &Chain, pos: &Address, user: &Address, user_tok: &Address) -> Instruction {
+        self.ix_with(c, pos, user, user_tok, &self.reward_vault, &self.reward_mint, &TOKEN, false, true, vec![4])
+    }
+    fn exit_ix(&self, c: &Chain, pos: &Address, user: &Address, user_tok: &Address) -> Instruction {
+        self.ix_with(c, pos, user, user_tok, &self.stake_vault, &self.stake_mint, &TOKEN, false, true, vec![5])
+    }
+    fn harvest_ix(&self, c: &Chain) -> Instruction { Instruction { program_id: c.prog, accounts: vec![meta(self.key, false, true)], data: vec![3] } }
+}
+
+struct Opening { farm: Keypair, funder: Keypair, funder_tok: Address, auth: Address, bump: u8, stake_mint: Address, reward_mint: Address, stake_vault: Address, reward_vault: Address, p: Params }
+
+fn prepare(c: &mut Chain, stake_mint: &Address, reward_mint: &Address, p: Params) -> Opening {
+    let prog = c.prog;
+    let farm = c.fresh(FARM_SIZE, &prog);
+    let (auth, bump) = authority(c, &farm.pubkey());
+    let stake_vault = c.token_account(stake_mint, &auth);
+    let reward_vault = c.token_account(reward_mint, &auth);
+    let funder = c.wallet();
+    let funder_tok = c.token_account(reward_mint, &funder.pubkey());
+    c.mint_to(reward_mint, &funder_tok, p.rate.saturating_mul(p.end.saturating_sub(p.start)));
+    Opening { farm, funder, funder_tok, auth, bump, stake_mint: *stake_mint, reward_mint: *reward_mint, stake_vault, reward_vault, p }
+}
+impl Opening {
+    fn ix(&self, c: &Chain) -> Instruction {
+        open_ix(c, &self.farm.pubkey(), &self.funder.pubkey(), &self.funder_tok, &self.reward_vault, &self.reward_mint, &self.auth, &TOKEN, &self.stake_vault, self.bump, self.p)
+    }
+    fn send(&self, c: &mut Chain) -> Result<(), String> { let ix = self.ix(c); c.send(&[ix], &[&self.farm, &self.funder]) }
+    fn farm(&self) -> Farm {
+        Farm { key: self.farm.pubkey(), auth: self.auth, bump: self.bump, stake_mint: self.stake_mint, reward_mint: self.reward_mint, stake_vault: self.stake_vault, reward_vault: self.reward_vault, p: self.p }
+    }
+}
+fn make_farm(c: &mut Chain, p: Params) -> Farm {
+    let (sm, rm) = (c.mint(6), c.mint(6));
+    let o = prepare(c, &sm, &rm, p);
+    o.send(c).expect("la granja no se abre");
+    o.farm()
+}
+
+struct User { kp: Keypair, stake_tok: Address, reward_tok: Address, pos: Keypair }
+
+fn make_user(c: &mut Chain, f: &Farm, tokens: u64) -> User {
+    let kp = c.wallet();
+    let stake_tok = c.token_account(&f.stake_mint, &kp.pubkey());
+    let reward_tok = c.token_account(&f.reward_mint, &kp.pubkey());
+    c.mint_to(&f.stake_mint, &stake_tok, tokens);
+    let prog = c.prog;
+    let pos = c.fresh(POS_SIZE, &prog);
+    User { kp, stake_tok, reward_tok, pos }
+}
+
+fn deposit(c: &mut Chain, f: &Farm, u: &User, amount: u64) -> Result<(), String> {
+    let new = c.u64_at(&u.pos.pubkey(), 0) == 0;
+    let ix = f.deposit_ix(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.stake_tok, amount, new);
+    let k = &u.kp;
+    if new { let p = &u.pos; c.send(&[ix], &[k, p]) } else { c.send(&[ix], &[k]) }
+}
+fn withdraw(c: &mut Chain, f: &Farm, u: &User, amount: u64) -> Result<(), String> {
+    let ix = f.withdraw_ix(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.stake_tok, amount);
+    let k = &u.kp; c.send(&[ix], &[k])
+}
+fn claim(c: &mut Chain, f: &Farm, u: &User) -> Result<(), String> {
+    let ix = f.claim_ix(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok);
+    let k = &u.kp; c.send(&[ix], &[k])
+}
+fn exit(c: &mut Chain, f: &Farm, u: &User) -> Result<(), String> {
+    let ix = f.exit_ix(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.stake_tok);
+    let k = &u.kp; c.send(&[ix], &[k])
+}
+fn harvest(c: &mut Chain, f: &Farm) -> Result<(), String> {
+    let ix = f.harvest_ix(c);
+    c.send(&[ix], &[])
+}
+
+// ---------------------------------------------------------------- el modelo (idéntico a YieldFarm/Model.lean)
+
+const S: u64 = u64::MAX;
+type Acc = (u64, u64); // (fracción, entera)
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct MFarm { rate: u64, start: u64, end: u64, last: u64, acc: Acc, total: u64, paid: u64 }
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+struct MPos { amount: u64, mark: Acc, rewards: u64 }
+
+impl MFarm {
+    fn new(p: Params) -> MFarm { MFarm { rate: p.rate, start: p.start, end: p.end, last: p.start, acc: (0, 0), total: 0, paid: 0 } }
+    fn budget(&self) -> u64 { self.rate * (self.end - self.start) }
+    fn accrue(&self, now: u64) -> Option<(u64, Acc)> {
+        let t = now.min(self.end);
+        if t <= self.last { return Some((self.last, self.acc)); }
+        if self.total == 0 { return Some((t, self.acc)); }
+        let r = self.rate.checked_mul(t - self.last)?;
+        let f = u64::try_from((r % self.total) as u128 * S as u128 / self.total as u128).ok()?;
+        let w = self.acc.1.checked_add(r / self.total)?;
+        if f >= S - self.acc.0 { Some((t, (f - (S - self.acc.0), w.checked_add(1)?))) } else { Some((t, (self.acc.0 + f, w))) }
+    }
+    fn settle(&self, p: &MPos, acc: Acc) -> Option<u64> {
+        let d = acc.1.checked_sub(p.mark.1)?;
+        let (d, df) = if acc.0 >= p.mark.0 { (d, acc.0 - p.mark.0) } else { (d.checked_sub(1)?, S - (p.mark.0 - acc.0)) };
+        let whole = p.amount.checked_mul(d)?;
+        let frac = u64::try_from(p.amount as u128 * df as u128 / S as u128).ok()?;
+        p.rewards.checked_add(whole.checked_add(frac)?)
+    }
+    fn deposit(&mut self, p: &mut MPos, amount: u64, now: u64) -> Option<()> {
+        let (last, acc) = self.accrue(now)?;
+        let rewards = self.settle(p, acc)?;
+        let a = p.amount.checked_add(amount)?;
+        let total = self.total.checked_add(amount)?;
+        (self.last, self.acc, self.total) = (last, acc, total);
+        *p = MPos { amount: a, mark: acc, rewards };
+        Some(())
+    }
+    fn withdraw(&mut self, p: &mut MPos, amt: u64, now: u64) -> Option<()> {
+        let (last, acc) = self.accrue(now)?;
+        if amt > p.amount || amt > self.total { return None; }
+        let rewards = self.settle(p, acc)?;
+        (self.last, self.acc, self.total) = (last, acc, self.total - amt);
+        *p = MPos { amount: p.amount - amt, mark: acc, rewards };
+        Some(())
+    }
+    fn claim(&mut self, p: &mut MPos, now: u64) -> Option<u64> {
+        let (last, acc) = self.accrue(now)?;
+        let due = self.settle(p, acc)?;
+        let paid = self.paid.checked_add(due)?;
+        (self.last, self.acc, self.paid) = (last, acc, paid);
+        p.mark = acc;
+        p.rewards = 0;
+        Some(due)
+    }
+    fn exit(&mut self, p: &mut MPos) -> Option<u64> {
+        let a = p.amount;
+        self.total = self.total.checked_sub(a)?;
+        p.amount = 0;
+        Some(a)
+    }
+    /// Lo que se le debe a `p` ahora mismo (sin mover el calendario del modelo).
+    fn owed_at(&self, p: &MPos, now: u64) -> Option<u64> {
+        let (_, acc) = self.accrue(now)?;
+        self.settle(p, acc)
+    }
+}
+
+fn chain_farm(c: &Chain, f: &Address) -> MFarm {
+    MFarm { rate: c.u64_at(f, 80), start: c.u64_at(f, 88), end: c.u64_at(f, 96), last: c.u64_at(f, 112),
+        acc: (c.u64_at(f, 120), c.u64_at(f, 128)), total: c.u64_at(f, 136), paid: c.u64_at(f, 144) }
+}
+fn chain_pos(c: &Chain, p: &Address) -> MPos { MPos { amount: c.u64_at(p, 72), mark: (c.u64_at(p, 80), c.u64_at(p, 88)), rewards: c.u64_at(p, 96) } }
+
+// ---------------------------------------------------------------- informe
+
+struct Report { passed: u32, failed: u32 }
+impl Report {
+    fn check(&mut self, what: &str, ok: bool, detail: String) {
+        if ok { self.passed += 1 } else { self.failed += 1 }
+        println!("{}  {what}{}", if ok { "ok  " } else { "FAIL" }, if detail.is_empty() { String::new() } else { format!(" ({detail})") });
+    }
+    fn ok(&mut self, what: &str, res: Result<(), String>) -> bool {
+        let ok = res.is_ok();
+        self.check(what, ok, if let Err(e) = res { e } else { String::new() });
+        ok
+    }
+    fn refused(&mut self, what: &str, res: Result<(), String>, want: &str) {
+        match res {
+            Ok(_) => self.check(what, false, "pasó".into()),
+            Err(e) => self.check(what, e.contains(want), format!("rechazado: {e}")),
+        }
+    }
+    fn eq<T: PartialEq + std::fmt::Debug>(&mut self, what: &str, got: T, want: T) {
+        let ok = got == want;
+        self.check(what, ok, if ok { String::new() } else { format!("hay {got:?}, se esperaba {want:?}") });
+    }
+}
+
+const P: Params = Params { rate: 1_000, start: 2_000, end: 12_000 };
+
+// ---------------------------------------------------------------- pruebas
+
+fn open_tests(r: &mut Report, c: &mut Chain) {
+    let (sm, rm) = (c.mint(6), c.mint(6));
+    let o = prepare(c, &sm, &rm, P);
+    let before = c.balance(&o.funder_tok);
+    r.ok("abrir: una granja se abre", o.send(c));
+    let f = o.farm();
+    r.check("abrir: el registro guarda vaults, calendario y estado vacío",
+        c.u64_at(&f.key, 0) == FARM_MAGIC && c.u64_at(&f.key, 8) == f.bump as u64 && c.key_at(&f.key, 16) == f.stake_vault
+            && c.key_at(&f.key, 48) == f.reward_vault && chain_farm(c, &f.key) == MFarm::new(P), String::new());
+    r.eq("abrir: todo el presupuesto pasa del fundador al reward vault", (c.balance(&f.reward_vault), before - c.balance(&o.funder_tok)), (f.budget(), P.budget()));
+    r.eq("abrir: el stake vault queda intacto", c.balance(&f.stake_vault), 0);
+    r.refused("abrir: una granja abierta no se reabre", o.send(c), "AccountAlreadyInitialized");
+
+    let o = prepare(c, &sm, &rm, Params { rate: 0, start: 2_000, end: 12_000 });
+    r.refused("abrir: presupuesto cero se rechaza", o.send(c), "Custom(4)");
+    let o = prepare(c, &sm, &rm, Params { rate: 1_000, start: 500, end: 12_000 });
+    r.refused("abrir: start en el pasado se rechaza", o.send(c), "Custom(4)");
+    let o = prepare(c, &sm, &rm, Params { rate: 1_000, start: 2_000, end: 2_000 });
+    r.refused("abrir: end <= start se rechaza", o.send(c), "Custom(4)");
+
+    let o = prepare(c, &sm, &rm, P);
+    let mut ix = o.ix(c);
+    ix.accounts[0] = meta(o.farm.pubkey(), false, true);
+    r.refused("abrir: la cuenta farm debe firmar", c.send(&[ix], &[&o.funder]), "MissingRequiredSignature");
+    let o = prepare(c, &sm, &rm, P);
+    let mut ix = o.ix(c);
+    ix.accounts[1] = meta(o.funder.pubkey(), false, false);
+    r.refused("abrir: el fundador debe firmar", c.send(&[ix], &[&o.farm]), "MissingRequiredSignature");
+}
+
+fn flow_tests(r: &mut Report, c: &mut Chain) {
+    c.set_slot(2_000);
+    let f = make_farm(c, P);
+    let u = make_user(c, &f, 10_000);
+    let mut m = MFarm::new(P);
+    let mut mp = MPos::default();
+
+    r.ok("depositar: 1000 en la posición nueva", deposit(c, &f, &u, 1_000));
+    m.deposit(&mut mp, 1_000, c.slot()).unwrap();
+    r.eq("depositar: el farm de la cadena es el del modelo", chain_farm(c, &f.key), m);
+    r.eq("depositar: la posición de la cadena es la del modelo", chain_pos(c, &u.pos.pubkey()), mp);
+    r.eq("depositar: el stake vault tiene el total", c.balance(&f.stake_vault), 1_000);
+    r.eq("depositar: el usuario tiene 9000", c.balance(&u.stake_tok), 9_000);
+
+    c.set_slot(3_000);
+    r.ok("depositar: 500 más en la misma posición", deposit(c, &f, &u, 500));
+    m.deposit(&mut mp, 500, c.slot()).unwrap();
+    r.eq("depositar: el farm coincide", chain_farm(c, &f.key), m);
+    r.eq("depositar: la posición coincide", chain_pos(c, &u.pos.pubkey()), mp);
+
+    c.set_slot(5_000);
+    let want_due = m.owed_at(&mp, 5_000).unwrap();
+    r.ok("reclamar: paga lo debido", claim(c, &f, &u));
+    let due = m.claim(&mut mp, 5_000).unwrap();
+    r.eq("reclamar: lo pagado es lo que dice el modelo", c.balance(&u.reward_tok), due);
+    r.eq("reclamar: due del modelo == owed previo", due, want_due);
+    r.eq("reclamar: el farm coincide", chain_farm(c, &f.key), m);
+    r.eq("reclamar: la posición coincide", chain_pos(c, &u.pos.pubkey()), mp);
+    let bal = c.balance(&u.reward_tok);
+    r.ok("reclamar: un segundo claim en el mismo slot va bien", claim(c, &f, &u));
+    r.eq("reclamar: el segundo claim en el mismo slot paga 0", c.balance(&u.reward_tok), bal);
+    m.claim(&mut mp, 5_000).unwrap();
+
+    c.set_slot(7_000);
+    r.ok("retirar: 600 (parcial)", withdraw(c, &f, &u, 600));
+    m.withdraw(&mut mp, 600, 7_000).unwrap();
+    r.eq("retirar: el farm coincide", chain_farm(c, &f.key), m);
+    r.eq("retirar: la posición coincide (mark := acc, rewards liquidados)", chain_pos(c, &u.pos.pubkey()), mp);
+    r.eq("retirar: stake de vuelta al usuario", c.balance(&u.stake_tok), 8_500 + 600);
+    r.eq("retirar: el stake vault baja 600", c.balance(&f.stake_vault), 900);
+    let before_claim = c.balance(&u.reward_tok);
+    c.set_slot(9_000);
+    r.ok("retirar: reclamar tras retirar paga lo liquidado + lo nuevo", claim(c, &f, &u));
+    let due2 = m.claim(&mut mp, 9_000).unwrap();
+    r.eq("retirar: lo cobrado tras retirar es lo del modelo", c.balance(&u.reward_tok) - before_claim, due2);
+    r.check("retirar: se cobra algo (las recompensas no se perdieron)", due2 > 0 && chain_pos(c, &u.pos.pubkey()) == mp, format!("due={due2}"));
+
+    c.set_slot(10_000);
+    let acc_before = chain_farm(c, &f.key).acc;
+    let total_before = c.balance(&f.stake_vault);
+    let bal_before = c.balance(&u.reward_tok);
+    r.ok("harvest: con una sola cuenta (farm)", harvest(c, &f));
+    let cf = chain_farm(c, &f.key);
+    r.eq("harvest: last := slot", cf.last, 10_000);
+    r.check("harvest: acc subió", cf.acc.1 > acc_before.1 || (cf.acc.1 == acc_before.1 && cf.acc.0 >= acc_before.0), String::new());
+    r.check("harvest: no mueve stake ni pagos", c.balance(&f.stake_vault) == total_before && c.balance(&u.reward_tok) == bal_before && cf.paid == m.paid && cf.total == m.total, String::new());
+    let (last_m, acc_m) = m.accrue(10_000).unwrap();
+    m.last = last_m; m.acc = acc_m;
+    r.eq("harvest: el farm coincide con el modelo", cf, m);
+    r.ok("harvest: un segundo harvest en el mismo slot no cambia nada", harvest(c, &f));
+    r.eq("harvest: idempotente", chain_farm(c, &f.key), cf);
+
+    let stake_left = chain_pos(c, &u.pos.pubkey()).amount;
+    r.ok("salida: emergencia devuelve el stake", exit(c, &f, &u));
+    let out = m.exit(&mut mp).unwrap();
+    r.eq("salida: devuelve exactamente el stake", out, stake_left);
+    r.eq("salida: el usuario recupera su stake", c.balance(&u.stake_tok), 10_000);
+    r.eq("salida: el stake vault queda a 0", c.balance(&f.stake_vault), 0);
+    r.eq("salida: el farm coincide", chain_farm(c, &f.key), m);
+    r.eq("salida: la posición queda a 0", chain_pos(c, &u.pos.pubkey()).amount, 0);
+}
+
+fn refusal_tests(r: &mut Report, c: &mut Chain) {
+    c.set_slot(2_000);
+    let f = make_farm(c, P);
+    let u = make_user(c, &f, 5_000);
+    r.ok("rechazos: depósito inicial", deposit(c, &f, &u, 1_000));
+    let other = make_user(c, &f, 1_000);
+    r.ok("rechazos: otro usuario con su posición", deposit(c, &f, &other, 100));
+
+    r.refused("retirar: más que el stake se rechaza", withdraw(c, &f, &u, 1_001), "Custom(9)");
+    r.refused("depositar: user que no es el dueño de la posición", {
+        let ix = f.deposit_ix(c, &u.pos.pubkey(), &other.kp.pubkey(), &other.stake_tok, 1, false);
+        let k = &other.kp; c.send(&[ix], &[k])
+    }, "Custom(3)");
+    r.refused("retirar: user que no es el dueño", {
+        let ix = f.withdraw_ix(c, &u.pos.pubkey(), &other.kp.pubkey(), &other.stake_tok, 1);
+        let k = &other.kp; c.send(&[ix], &[k])
+    }, "Custom(3)");
+    r.refused("reclamar: sin firma del usuario", {
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.reward_vault, &f.reward_mint, &TOKEN, false, false, vec![4]);
+        c.send(&[ix], &[])
+    }, "MissingRequiredSignature");
+    r.refused("retirar: vault equivocado (el de recompensas)", {
+        let mut d = vec![2u8]; d.extend_from_slice(&1u64.to_le_bytes());
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.stake_tok, &f.reward_vault, &f.stake_mint, &TOKEN, false, true, d);
+        let k = &u.kp; c.send(&[ix], &[k])
+    }, "Custom(1)");
+    r.refused("reclamar: vault equivocado (el de stake)", {
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.stake_vault, &f.reward_mint, &TOKEN, false, true, vec![4]);
+        let k = &u.kp; c.send(&[ix], &[k])
+    }, "Custom(1)");
+    r.refused("depositar: una posición sin inicializar no firma", {
+        let prog = c.prog;
+        let pos = c.fresh(POS_SIZE, &prog);
+        let ix = f.deposit_ix(c, &pos.pubkey(), &u.kp.pubkey(), &u.stake_tok, 1, false);
+        let k = &u.kp; c.send(&[ix], &[k])
+    }, "MissingRequiredSignature");
+    let f2 = make_farm(c, Params { rate: 10, start: 2_000, end: 12_000 });
+    let u2 = make_user(c, &f2, 100);
+    r.ok("rechazos: depósito en la segunda granja", deposit(c, &f2, &u2, 10));
+    r.refused("reclamar: posición de otra granja", {
+        let ix = f.claim_ix(c, &u2.pos.pubkey(), &u2.kp.pubkey(), &u2.reward_tok);
+        let k = &u2.kp; c.send(&[ix], &[k])
+    }, "Custom(2)");
+    r.refused("instrucción desconocida (op 6)", {
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.reward_vault, &f.reward_mint, &TOKEN, false, true, vec![6]);
+        let k = &u.kp; c.send(&[ix], &[k])
+    }, "InvalidInstructionData");
+    r.refused("datos de longitud incorrecta", {
+        let ix = f.ix_with(c, &u.pos.pubkey(), &u.kp.pubkey(), &u.reward_tok, &f.reward_vault, &f.reward_mint, &TOKEN, false, true, vec![4, 0]);
+        let k = &u.kp; c.send(&[ix], &[k])
+    }, "InvalidInstructionData");
+    r.refused("harvest con dos cuentas se rechaza", {
+        let ix = Instruction { program_id: c.prog, accounts: vec![meta(f.key, false, true), meta(u.pos.pubkey(), false, false)], data: vec![3] };
+        c.send(&[ix], &[])
+    }, "NotEnoughAccountKeys");
+    r.refused("harvest con una cuenta que no es la granja", {
+        let ix = Instruction { program_id: c.prog, accounts: vec![meta(u.pos.pubkey(), false, true)], data: vec![3] };
+        c.send(&[ix], &[])
+    }, "InvalidAccountData");
+}
+
+fn zero_staked_tests(r: &mut Report, c: &mut Chain) {
+    c.set_slot(2_000);
+    let f = make_farm(c, P);
+    c.set_slot(4_000);
+    r.ok("vacío: harvest sin nadie en stake", harvest(c, &f));
+    let cf = chain_farm(c, &f.key);
+    r.check("vacío: last := 4000, acc := 0", cf.last == 4_000 && cf.acc == (0, 0), String::new());
+    let u = make_user(c, &f, 1_000);
+    r.ok("vacío: el primero entra", deposit(c, &f, &u, 1_000));
+    let cp = chain_pos(c, &u.pos.pubkey());
+    r.check("vacío: su mark es el acc actual (0)", cp.mark == (0, 0), format!("{:?}", cp));
+    c.set_slot(5_000);
+    let mut m = MFarm::new(P);
+    let mut mp = MPos::default();
+    m.last = 4_000;
+    m.deposit(&mut mp, 1_000, 4_000).unwrap();
+    let due = m.claim(&mut mp, 5_000).unwrap();
+    r.ok("vacío: claim tras 1000 slots (4000→5000, 1000/slot)", claim(c, &f, &u));
+    r.eq("vacío: se cobra sólo lo ganado desde que entró (1.000.000)", c.balance(&u.reward_tok), due);
+    r.eq("vacío: due == 1.000.000", due, 1_000_000);
+}
+
+fn rnd(state: &mut u64) -> u64 {
+    *state ^= *state << 13;
+    *state ^= *state >> 7;
+    *state ^= *state << 17;
+    *state
+}
+
+fn random_run(c: &mut Chain, steps: u32, seed: u64) -> u32 {
+    c.set_slot(2_000);
+    let f = make_farm(c, P);
+    let mut m = MFarm::new(P);
+    let mut users: Vec<(User, MPos)> = Vec::new();
+    let mut rng: u64 = seed ^ 0x9E3779B97F4A7C15;
+    let mut failures = 0u32;
+    for step in 0..steps {
+        c.set_slot(c.slot() + rnd(&mut rng) % 301);
+        let now = c.slot();
+        let op = rnd(&mut rng) % 10;
+        if users.is_empty() || op == 0 {
+            let u = make_user(c, &f, 5_000_000);
+            let amount = rnd(&mut rng) % 10_000 + 1;
+            let res = deposit(c, &f, &u, amount);
+            let mut mp = MPos::default();
+            let mres = m.deposit(&mut mp, amount, now);
+            if res.is_ok() != mres.is_some() {
+                failures += 1;
+                println!("FAIL  random[{step}]: depósito nuevo, cadena {:?}, modelo {:?}", res, mres);
+            }
+            users.push((u, mp));
+        } else {
+            let idx = (rnd(&mut rng) as usize) % users.len();
+            let (u, mp) = &mut users[idx];
+            let mut do_amt = |_mp: &MPos, hi: u64| -> u64 { rnd(&mut rng) % hi.max(1) };
+            let res: Result<(), String>;
+            let mres: Result<(), ()>;
+            match op {
+                1..=3 => {
+                    let amt = do_amt(mp, mp.amount + 1);
+                    res = withdraw(c, &f, u, amt);
+                    mres = m.withdraw(mp, amt, now).ok_or(());
+                }
+                4..=6 => {
+                    res = claim(c, &f, u);
+                    mres = m.claim(mp, now).map(|_| ()).ok_or(());
+                }
+                7 => {
+                    res = exit(c, &f, u);
+                    mres = m.exit(mp).map(|_| ()).ok_or(());
+                }
+                8 => {
+                    res = harvest(c, &f);
+                    mres = match m.accrue(now) { Some((l, a)) => { m.last = l; m.acc = a; Ok(()) }, None => Err(()) };
+                }
+                _ => {
+                    let amt = rnd(&mut rng) % 100_000 + 1;
+                    res = deposit(c, &f, u, amt);
+                    mres = m.deposit(mp, amt, now).ok_or(());
+                }
+            }
+            if res.is_ok() != mres.is_ok() {
+                failures += 1;
+                println!("FAIL  random[{step}] op={op}: cadena {:?}, modelo {:?}", res, mres);
+            }
+        }
+        let cf = chain_farm(c, &f.key);
+        if cf != m {
+            failures += 1;
+            println!("FAIL  random[{step}]: farm cadena {:?} != modelo {:?}", cf, m);
+        }
+        let mut sum_amt: u64 = 0;
+        let mut sum_owed: u128 = 0;
+        for (u, mp) in &users {
+            let cp = chain_pos(c, &u.pos.pubkey());
+            if cp != *mp {
+                failures += 1;
+                println!("FAIL  random[{step}]: posición cadena {:?} != modelo {:?}", cp, mp);
+            }
+            sum_amt += cp.amount;
+            sum_owed += m.owed_at(&cp, now).unwrap_or(0) as u128;
+        }
+        let stake_bal = c.balance(&f.stake_vault) as u128;
+        let reward_bal = c.balance(&f.reward_vault) as u128;
+        let budget = m.budget() as u128;
+        if stake_bal != sum_amt as u128 || stake_bal != cf.total as u128 {
+            failures += 1;
+            println!("FAIL  random[{step}]: solvencia de stake: vault {stake_bal} total {} suma {sum_amt}", cf.total);
+        }
+        if sum_owed > reward_bal {
+            failures += 1;
+            println!("FAIL  random[{step}]: el reward vault {reward_bal} no cubre lo debido {sum_owed}");
+        }
+        if (cf.paid as u128) + sum_owed > budget {
+            failures += 1;
+            println!("FAIL  random[{step}]: paid + debido > presupuesto: {} + {sum_owed} > {budget}", cf.paid);
+        }
+        if reward_bal + cf.paid as u128 != budget {
+            failures += 1;
+            println!("FAIL  random[{step}]: reward vault + paid != presupuesto: {reward_bal} + {} != {budget}", cf.paid);
+        }
+        if failures > 20 { println!("demasiados fallos, paro en el paso {step}"); break; }
+    }
+    failures
+}
+
+fn main() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let so = std::fs::read(root.join("build/yield_farm.so")).unwrap_or_else(|e| panic!("build/yield_farm.so: {e} (compílalo antes)"));
+    assert_eq!(u32::from_le_bytes(so[48..52].try_into().unwrap()), 3, "no es sBPF v3");
+    println!("yield_farm.so {} bytes\n", so.len());
+    let mut r = Report { passed: 0, failed: 0 };
+    let mut c = Chain::new(&so);
+    open_tests(&mut r, &mut c);
+    flow_tests(&mut r, &mut c);
+    refusal_tests(&mut r, &mut c);
+    zero_staked_tests(&mut r, &mut c);
+    let steps: u32 = std::env::var("STEPS").ok().and_then(|s| s.parse().ok()).unwrap_or(3000);
+    let seed: u64 = std::env::var("SEED").ok().and_then(|s| s.parse().ok()).unwrap_or(1);
+    let fails = random_run(&mut c, steps, seed);
+    r.check("random: la ejecución aleatoria coincide con el modelo tras cada paso", fails == 0, format!("{fails} fallos en {steps} pasos"));
+    println!("\n{} ok, {} fallos", r.passed, r.failed);
+    std::process::exit(if r.failed == 0 { 0 } else { 1 });
+}

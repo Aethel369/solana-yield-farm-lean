@@ -1,0 +1,13 @@
+name = "yield-farm"
+version = "0.1.0"
+defaultTargets = ["YieldFarm"]
+
+# lean-solana-kit: bloques probados (trae lean-svm, el compilador Lean 4 -> sBPF v3)
+[[require]]
+name = "lean-solana-kit"
+git = "https://github.com/Lean-Client/lean-solana-kit"
+rev = "v0.2.0"
+
+# El programa on-chain (YieldFarm/Program.lean), el modelo matemático y sus teoremas
+[[lean_lib]]
+name = "YieldFarm"
