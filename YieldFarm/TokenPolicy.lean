@@ -105,6 +105,41 @@ theorem mintExtsOK_accepts_safe :
           rw [ite_eq_right h0, ite_eq_left hallow]
           exact mintExtsOK_accepts_safe ht
 
+/-- Menos de 4 bytes restantes (`len < off + 4` en el programa) y combustible positivo: el
+parser acepta. Cubre los casos de truncamiento del TLV. -/
+theorem mintExtsOK_short {fuel : Nat} {tlv : List UInt8}
+    (hlen : tlv.length < 4) (hfuel : 0 < fuel) : mintExtsOK fuel tlv = true := by
+  cases fuel with
+  | zero => simp at hfuel
+  | succ f =>
+    match tlv with
+    | [] => rfl
+    | [_] => rfl
+    | [_, _] => rfl
+    | [_, _, _] => rfl
+    | a :: b :: c :: d :: rest =>
+        exfalso
+        have hge : 4 ≤ (a :: b :: c :: d :: rest).length := by simp
+        omega
+
+/-- Si una entrada permitida declara una longitud `l` que salta más allá de los bytes
+restantes (`rest.length ≤ l`), el siguiente paso del parser puro ve la lista vacía.
+Con `fuel ≥ 1` (es decir, combustible `fuel + 1 ≥ 2` para esta entrada) el parser acepta,
+igual que `Program.mintExts` cuando `off + 4 + l` supera `len` sin desbordar 64 bits. -/
+theorem mintExtsOK_overshoot {fuel : Nat} {b0 b1 b2 b3 : UInt8} {rest : List UInt8}
+    (h0 : tlvType b0 b1 ≠ 0)
+    (ha : 18 ≤ tlvType b0 b1 ∧ tlvType b0 b1 ≤ 23)
+    (hov : rest.length ≤ tlvLen b2 b3)
+    (hfuel : 1 ≤ fuel) :
+    mintExtsOK (fuel + 1) (b0 :: b1 :: b2 :: b3 :: rest) = true := by
+  simp only [mintExtsOK]
+  rw [ite_eq_right h0, ite_eq_left ha]
+  have hdrop : rest.drop (tlvLen b2 b3) = [] := List.drop_eq_nil_of_le hov
+  rw [hdrop]
+  cases fuel with
+  | zero => omega
+  | succ f => rfl
+
 /-- Ejemplos concretos de la política. -/
 example : mintExtsOK 8 [1, 0, 0, 0] = false := by decide
 example : mintExtsOK 8 [6, 0, 0, 0] = false := by decide

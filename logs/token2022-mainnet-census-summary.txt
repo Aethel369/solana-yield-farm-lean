@@ -1,0 +1,335 @@
+{
+  "observed": "2026-12-16T00:58:57.082Z",
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "population": "Jupiter verified token list (https://lite-api.jup.ag/tokens/v2/tag?query=verified)",
+  "totalVerifiedTokens": 3852,
+  "token2022Mints": 2532,
+  "token2022ShareOfVerified": 65.73,
+  "mintsWithoutMintExtensions": 4,
+  "mintsWithOnlyExtensions18to23": 267,
+  "mintsWithAnyExtensionOutside18to23": 2261,
+  "extensionTypeCounts": {
+    "1": 91,
+    "3": 22,
+    "4": 2171,
+    "6": 2169,
+    "10": 2,
+    "12": 1691,
+    "14": 2187,
+    "16": 24,
+    "18": 2512,
+    "19": 2512,
+    "25": 2161,
+    "26": 2171,
+    "28": 7
+  },
+  "extensionLengthsByType": {
+    "1": {
+      "108": 91
+    },
+    "3": {
+      "32": 22
+    },
+    "4": {
+      "65": 2171
+    },
+    "6": {
+      "1": 2169
+    },
+    "10": {
+      "52": 2
+    },
+    "12": {
+      "32": 1691
+    },
+    "14": {
+      "64": 2187
+    },
+    "16": {
+      "129": 24
+    },
+    "18": {
+      "64": 2512
+    },
+    "19": {
+      "119": 1,
+      "124": 1,
+      "126": 2,
+      "127": 1,
+      "128": 4,
+      "129": 1,
+      "130": 1,
+      "131": 1,
+      "132": 1,
+      "133": 1,
+      "134": 1,
+      "135": 2,
+      "136": 2,
+      "138": 3,
+      "139": 2,
+      "140": 4,
+      "141": 2,
+      "142": 4,
+      "143": 2,
+      "144": 8,
+      "145": 3,
+      "146": 3,
+      "147": 5,
+      "148": 2,
+      "150": 3,
+      "151": 3,
+      "152": 5,
+      "153": 4,
+      "154": 2,
+      "155": 7,
+      "156": 8,
+      "157": 7,
+      "158": 11,
+      "159": 10,
+      "160": 12,
+      "161": 63,
+      "162": 27,
+      "163": 46,
+      "164": 107,
+      "165": 93,
+      "166": 112,
+      "167": 116,
+      "168": 110,
+      "169": 82,
+      "170": 100,
+      "171": 93,
+      "172": 122,
+      "173": 100,
+      "174": 106,
+      "175": 97,
+      "176": 89,
+      "177": 65,
+      "178": 92,
+      "179": 80,
+      "180": 83,
+      "181": 57,
+      "182": 56,
+      "183": 62,
+      "184": 55,
+      "185": 39,
+      "186": 40,
+      "187": 36,
+      "188": 30,
+      "189": 18,
+      "190": 15,
+      "191": 21,
+      "192": 11,
+      "193": 11,
+      "194": 10,
+      "195": 13,
+      "196": 8,
+      "197": 12,
+      "198": 11,
+      "199": 10,
+      "200": 10,
+      "201": 10,
+      "202": 6,
+      "203": 5,
+      "204": 6,
+      "205": 2,
+      "206": 3,
+      "207": 4,
+      "208": 5,
+      "209": 1,
+      "210": 3,
+      "211": 1,
+      "212": 1,
+      "213": 3,
+      "214": 4,
+      "215": 2,
+      "217": 2,
+      "218": 2,
+      "219": 1,
+      "221": 2,
+      "223": 1,
+      "225": 2,
+      "228": 1,
+      "234": 1,
+      "237": 1,
+      "241": 1,
+      "242": 1,
+      "249": 1,
+      "307": 2,
+      "317": 1
+    },
+    "25": {
+      "56": 2161
+    },
+    "26": {
+      "33": 2171
+    },
+    "28": {
+      "32": 7
+    }
+  },
+  "rejectedMintsConfigSummary": {
+    "rejected": 2261,
+    "allBadInertNow": 4,
+    "allBadInertImmutable": 1,
+    "hasActiveConfig": 2257,
+    "couldAcceptWithInertConfigPolicy": 0.18,
+    "couldAcceptWithImmutableInertPolicy": 0.04,
+    "totalAcceptableInertNow": 275,
+    "totalAcceptableImmutableInert": 272
+  },
+  "configCountsByType": {
+    "1": {
+      "total": 91,
+      "inertNow": 13,
+      "immutableInert": 1,
+      "active": 78,
+      "mutableLater": 12
+    },
+    "3": {
+      "total": 22,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 22,
+      "mutableLater": 0
+    },
+    "4": {
+      "total": 2171,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 2171,
+      "mutableLater": 0
+    },
+    "6": {
+      "total": 2169,
+      "inertNow": 2166,
+      "immutableInert": 2166,
+      "active": 3,
+      "mutableLater": 0
+    },
+    "10": {
+      "total": 2,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 2,
+      "mutableLater": 0
+    },
+    "12": {
+      "total": 1691,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 1691,
+      "mutableLater": 0
+    },
+    "14": {
+      "total": 2187,
+      "inertNow": 2177,
+      "immutableInert": 0,
+      "active": 10,
+      "mutableLater": 2177
+    },
+    "16": {
+      "total": 24,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 24,
+      "mutableLater": 0
+    },
+    "25": {
+      "total": 2161,
+      "inertNow": 1158,
+      "immutableInert": 0,
+      "active": 1003,
+      "mutableLater": 1158
+    },
+    "26": {
+      "total": 2171,
+      "inertNow": 2171,
+      "immutableInert": 0,
+      "active": 0,
+      "mutableLater": 2171
+    },
+    "28": {
+      "total": 7,
+      "inertNow": 0,
+      "immutableInert": 0,
+      "active": 7,
+      "mutableLater": 0
+    }
+  },
+  "inertExamples": [
+    {
+      "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "symbol": "PUMP",
+      "bad": [
+        {
+          "type": 14,
+          "len": 64,
+          "truncated": false,
+          "inertNow": true,
+          "immutableInert": false,
+          "active": false,
+          "reason": "program=false authority=true",
+          "authorityCanActivate": true
+        }
+      ]
+    },
+    {
+      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+      "symbol": "USD.infra",
+      "bad": [
+        {
+          "type": 14,
+          "len": 64,
+          "truncated": false,
+          "inertNow": true,
+          "immutableInert": false,
+          "active": false,
+          "reason": "program=false authority=true",
+          "authorityCanActivate": true
+        },
+        {
+          "type": 26,
+          "len": 33,
+          "truncated": false,
+          "inertNow": true,
+          "immutableInert": false,
+          "active": false,
+          "reason": "paused=false authority=true",
+          "authorityCanActivate": true
+        }
+      ]
+    },
+    {
+      "mint": "PrismaY7GUDg1WpL8RfDcogLHjKXjzgA4m1VGkLdNsG",
+      "symbol": "PRISMA",
+      "bad": [
+        {
+          "type": 1,
+          "len": 108,
+          "truncated": false,
+          "inertNow": true,
+          "immutableInert": false,
+          "active": false,
+          "reason": "fee_bps=0/0 cfgAuth=true wdAuth=true",
+          "authorityCanActivate": true
+        }
+      ]
+    },
+    {
+      "mint": "76uBMvo1WL644VaUMhnuzSJSLJtQbNvr8ThubQi7E95n",
+      "symbol": "OG30",
+      "bad": [
+        {
+          "type": 1,
+          "len": 108,
+          "truncated": false,
+          "inertNow": true,
+          "immutableInert": true,
+          "active": false,
+          "reason": "fee_bps=0/0 cfgAuth=false wdAuth=true",
+          "authorityCanActivate": false
+        }
+      ]
+    }
+  ]
+}

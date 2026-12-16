@@ -22,15 +22,21 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   parser puro (`mintExtsOK : Nat → List UInt8 → Bool`) y demuestra
   `mintExtsOK_rejects_dangerous` (si el TLV alcanza una extensión fuera de 18–23, devuelve `false`),
   `mintExtsOK_accepts_safe` y ejemplos (1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`); el programa
-  usa el predicado puro `allowedExt` en cada entrada (`badMint = Custom(7)`). Censo propio
-  (`scripts/token2022_census.cjs`, `logs/token2022-mainnet-census.json`): la lista blanca 18–23
-  acepta 271 de 2 532 mints Token-2022 verificados de Jupiter (10,7 %); el 89,3 % restante se
-  rechaza (decisión conservadora documentada en `THREAT_MODEL.md` §4)
+  usa el predicado puro `allowedExt` en cada entrada (`badMint = Custom(7)`); además
+  `mintExtsOK_short`/`mintExtsOK_overshoot` cubren truncamiento y saltos de longitud, y
+  `YieldFarm/TokenPolicyRefines.lean` demuestra que `SvmState.readU16` = `tlvType` little-endian
+  (`readU16_toNat_tlvType`). Censo propio (`scripts/token2022_census.cjs`,
+  `logs/token2022-mainnet-census.json`): la lista blanca 18–23 acepta 271 de 2 532 mints Token-2022
+  verificados de Jupiter (10,7 %); el censo extendido de configuraciones muestra que sólo 4 de los
+  2 261 rechazados (0,18 %) tienen todas sus extensiones peligrosas inertes hoy (1 inmutable), así
+  que ampliar a "configuración inerte" añadiría sólo 4 mints (275 = 10,9 %). **Decisión
+  (2026-12-16): mantener la whitelist estricta 18–23** (token SPL clásico o Token-2022 con
+  metadatos/grupos), documentada en `THREAT_MODEL.md` §4 y en el alcance de auditoría `AUDIT.md` §13
 * **Refinamiento parcial de `accrue` (intento):** `YieldFarm/AccrueRefines.lean` demuestra en Lean
   las dos ramas tempranas de `Program.accrue` (`accrue_early_le_last`: `t ≤ last`;
   `accrue_empty_total`: `total = 0`) contra la función pura `Model.accrue`; la rama general
   (mulDiv/checkedAdd de 128 bits) y el refinamiento bytecode siguen abiertos (ver `AUDIT.md` §12)
-  **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas
+* **Criterio de aceptación:** 0 discrepancias en ≥1 000 000 de pasos con los 6 perfiles y semillas
   fijas (`STEPS=1000000 SEED=7`); cualquier discrepancia invalida el binario. El fuzz es determinista
   para cada `(STEPS, SEED)` salvo las direcciones aleatorias de las cuentas, que no afectan a la
   semántica comprobada
@@ -273,6 +279,7 @@ YieldFarm/Model.lean      el modelo matemático en Nat
 YieldFarm/Theorems.lean   los teoremas y sus pruebas
 YieldFarm/Overflow.lean   cotas de 64 bits del acumulador y la contabilidad
 YieldFarm/TokenPolicy.lean parser puro del TLV Token-2022 + teoremas de rechazo/aceptación
+YieldFarm/TokenPolicyRefines.lean lemas readU16 ↔ tlvType (refinamiento de lectura)
 YieldFarm/AccrueRefines.lean  refinamiento parcial de accrue (ramas tempranas)
 YieldFarm.lean            importa los módulos
 tests/                    LiteSVM (Rust): pruebas + modelo diferencial + fuzzing estructurado (CPI)

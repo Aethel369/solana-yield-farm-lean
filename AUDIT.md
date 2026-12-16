@@ -101,12 +101,16 @@ overflow.
 |---|---|
 | `mintExtsOK_rejects_dangerous` | Si el TLV del mint (bytes, sin la cabecera de 166) alcanza una entrada con tipo fuera de 18..23 siguiendo el mismo recorrido que `mintExts`, el parser puro devuelve `false` (no depende de ningún axioma) |
 | `mintExtsOK_accepts_safe` | Si todas las entradas alcanzadas son de tipo 18..23 y el cursor termina o quedan <4 bytes antes de agotar el combustible, devuelve `true` (sólo `propext`) |
+| `mintExtsOK_short` | Menos de 4 bytes restantes (`len < off+4` en el programa) y combustible positivo → `true` (truncamiento) |
+| `mintExtsOK_overshoot` | Entrada permitida con `l ≥ rest.length` y combustible ≥ 2 → `true` (el paso siguiente ve `[]`, como `len < off'+4`) |
+| `TokenPolicyRefines.readU16_toNat_tlvType` / `readU16_eq_tlvType_mem` | `SvmState.readU16` es exactamente el u16 little-endian de `tlvType` sobre `s.mem a`, `s.mem (a+1)` (sólo `propext`, `Quot.sound`) |
 | ejemplos `decide` | tipos 1, 6, 10, 12, 14, 15 → `false`; tipos 18..23 → `true`; tipo 14 tras una entrada 18 → `false` |
 
 `Program.mintExts` usa el predicado puro `TokenPolicy.allowedExt` en cada entrada (el binario nuevo,
-20 672 bytes, se compila con él). El bucle que lee la memoria en la mónada `SolanaM` no está refinado
-formalmente a `mintExtsOK`; esa correspondencia se cubre con `token2022_tests` (rechazos) y
-`token2022_success_tests` (camino de éxito real).
+20 672 bytes, se compila con él). El bucle completo sobre `SolanaM` no está refinado formalmente a
+`mintExtsOK`; sí lo está el paso de lectura (`readU16 ↔ tlvType`) y los casos de truncamiento; la
+correspondencia restante se cubre con `token2022_tests` (rechazos) y `token2022_success_tests`
+(camino de éxito real).
 
 **Correspondencia `SolanaM` ↔ `TokenPolicy`: argumento informal.** `checkToken` llama a
 `mintExts mint.dataPtr len 166 8` (offset 166 = tras la cabecera de 166 bytes del mint Token-2022:
@@ -120,13 +124,22 @@ bucle:
 4. si `18 ≤ t ≤ 23` lee `l` con `loadU16 d (off+2)` y recurre a `off + 4 + l` con `fuel - 1`
    → `tlvLen b2 b3` y `mintExtsOK fuel (rest.drop l)`. Si `l` salta más allá de `len`, el bucle
    siguiente ve `len < off' + 4` y acepta; `List.drop` de una lista más corta da `[]` y
-   `mintExtsOK fuel [] = true` (si `fuel ≥ 1`; si se agotó el combustible, ambos rechazan);
+   `mintExtsOK fuel [] = true` (si `fuel ≥ 1`; si se agotó el combustible, ambos rechazan).
+   **Ojo con el orden de los chequeos**: `mintExts` comprueba `fuel = 0` *antes* que
+   `len < off + 4` (y `mintExtsOK 0 _ = false`), así que con combustible inicial 8 se aceptan como
+   mucho 7 entradas permitidas seguidas de terminador/`len < off+4`; 8 entradas permitidas fallan.
+   El truncamiento de la última entrada (`len - off < 4`) lo cubre `mintExtsOK_short`, y el salto de
+   `l` más allá de los bytes restantes lo cubre `mintExtsOK_overshoot` (requiere combustible ≥ 2:
+   uno para la entrada y otro para la llamada siguiente con `[]`; si el salto consume el último
+   combustible, ambos caminos fallan con `badMint`).
 5. en otro caso falla con `badMint` → `mintExtsOK` devuelve `false`.
-Los únicos desajustes posibles son mecánicos: `loadU16` es little-endian y `tlvType` también; el
-estado `s` no cambia en las lecturas; y `fuel` inicial es 8 en ambos. El teorema que cerraría el
-hueco (`mintExts_reads_exactly_tlv`) tendría que formalizar la relación entre `s.mem` (memoria de
-la SVM), `loadU16` y la lista `List UInt8` que consume `mintExtsOK`; es un lema de lectura de
-memoria repetida con `off` creciente, no de aritmética de recompensas.
+Los únicos desajustes posibles son mecánicos: `loadU16` es little-endian (`readU16_toNat_tlvType`
+ya lo demuestra contra `tlvType`); el estado `s` no cambia en las lecturas; y `fuel` inicial es 8.
+Lo que falta para cerrar el hueco (`mintExts_reads_exactly_tlv`) es: (i) que el corte de memoria
+`[s.mem (d+off), s.mem (d+off+1), …]` de longitud `len - off` sea exactamente la lista que consume
+`mintExtsOK` (lemas de aritmética UInt64 sin desbordamiento en `off + 4 + l` y sobre `List.drop`
+del corte), y (ii) inducir sobre `fuel`/`off` el bucle recursivo de `Program.mintExts` con su
+terminación. No es aritmética de recompensas, pero es más que un lema de lectura aislado.
 
 ### Contabilidad y aritmética de 64 bits
 
@@ -309,6 +322,7 @@ YieldFarm/Theorems.lean     teoremas de corrección
 YieldFarm/Overflow.lean     cotas de 64 bits
 YieldFarm/TokenPolicy.lean   parser puro TLV Token-2022 + teoremas
 YieldFarm/AccrueRefines.lean refinamiento parcial de accrue (ramas tempranas)
+YieldFarm/TokenPolicyRefines.lean lemas de lectura readU16 ↔ tlvType
 tests/src/main.rs           LiteSVM: 102 checks + fuzzing estructurado (6 perfiles, CPI/saldos)
 scripts/reproduce.sh        reconstrucción + hash + proofs + tests
 scripts/axioms.lean         #print axioms
@@ -362,7 +376,11 @@ Teoremas a re-probar y qué se espera de `#print axioms` (sólo `propext`, `Quot
 - `YieldFarm.Overflow.reach_accW_le`, `reach_accW_lt`, `reach_accF_lt`, `reach_acc_two_words`,
   `mark_le_acc`, `reach_owed_le_budget`, `reach_total_le_stakeVault`, etc.
 - `YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous` (sin axiomas),
-  `mintExtsOK_accepts_safe` (`propext`).
+  `mintExtsOK_accepts_safe`, `mintExtsOK_short`, `mintExtsOK_overshoot` (`propext`, `Quot.sound`).
+- `YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType`, `readU16_eq_tlvType_mem`
+  (`propext`, `Quot.sound`).
+- `YieldFarm.Refines.accrue_early_le_last`, `accrue_empty_total` (`propext`, `Classical.choice`,
+  `Quot.sound`).
 
 Resultado esperado de los comandos: `sha256sum -c SHA256SUMS` → `La suma coincide`; `make test` →
 `102 ok, 0 fallos`; fuzz 1M → `0 fallos en 1000000 pasos`; `verify` → `OK: invariantes verificadas
@@ -385,8 +403,56 @@ on-chain`; `finalize.sh --dry-run` → `OK: hash desplegado == hash local` y `OK
 | # | Gap | Qué falta exactamente | Evidencia / mitigación actual |
 |---|---|---|---|
 | a | Refinamiento bytecode ↔ modelo/fuente | `Refines Built.yield_farm YieldFarm.entrypoint` no está demostrado; el proyector `lsk prove` no cubre este tamaño (`Proof/` tiene la definición del build y el intento, sin cierre) | Pruebas LiteSVM (102 checks) y fuzz diferencial de 1 000 000 de pasos con CPI/saldos; el hueco formal principal |
-| b | Correspondencia `SolanaM` ↔ `TokenPolicy` | `TokenPolicy.mintExtsOK` está probado sobre `List UInt8`; no está demostrado que el bucle de `Program.mintExts` (lecturas `loadU16` desde `d + 166`, avance `off + 4 + l`, casos de truncamiento y combustible 8) produce exactamente esa lista y aplica `allowedExt` en cada entrada | Argumento informal en `THREAT_MODEL.md` §4 y `TokenPolicy.lean`; `token2022_tests` (rechazos 1/6/10/12/14/15 + apertura) y `token2022_success_tests` (mints reales con MetadataPointer) |
-| c | Refinamiento parcial de `accrue` | `AccrueRefines.lean`: se demuestran las dos ramas tempranas (`t ≤ last` y `total = 0`) de `Program.accrue`; falta la rama general (`checkedMul64` + `mulDiv64` + `checkedAdd64` + acarreo de dos palabras) y relacionar la tripleta con `Model.accrue`; y el bytecode de `accrue` con `lsk prove` (fuera de alcance del proyector: `checkedMul64`, bucles no soportados) | `AccrueRefines.lean` (teoremas `accrue_early_le_last`, `accrue_empty_total`); `fixed_point_step` en `Theorems.lean` da la aritmética de la rama general pero sin conectar con la mónada |
+| b | Correspondencia `SolanaM` ↔ `TokenPolicy` | `TokenPolicy.mintExtsOK` está probado sobre `List UInt8`; **cerrado** el paso de lectura (`readU16_toNat_tlvType`: `readU16` de `SvmState` = `tlvType` little-endian) y los casos de truncamiento/desbordamiento (`mintExtsOK_short`, `mintExtsOK_overshoot`). Falta: (1) que el corte de memoria `[s.mem (d+off), …]` de longitud `len - off` sea la lista que consume `mintExtsOK` (aritmética UInt64 sin desbordamiento + `List.drop`), y (2) que el bucle recursivo de `Program.mintExts` con `fuel = 8` y su terminación se corresponda con la recursión de `mintExtsOK` | Argumento informal detallado en `THREAT_MODEL.md` §4; `TokenPolicyRefines.lean` (lemas de lectura); `token2022_tests` (rechazos 1/6/10/12/14/15 + apertura) y `token2022_success_tests` (mints reales con MetadataPointer) |
+| c | Refinamiento parcial de `accrue` | **Rama general de `accrue`: no refinada.** `lsk prove` no cubre `checkedMul64`/`mulDiv64`/bucles; dos ramas triviales demostradas (`t ≤ last` y `total = 0`). Falta la rama general (`checkedMul64` + `mulDiv64` + `checkedAdd64` + acarreo de dos palabras) y relacionar la tripleta con `Model.accrue`. **Mitigación**: la rama general se cubre con fuzz de 1M de pasos y con la prueba diferencial contra `Model.accrue` (más `fixed_point_step` para la aritmética) | `AccrueRefines.lean` (`accrue_early_le_last`, `accrue_empty_total`); `fixed_point_step` en `Theorems.lean`; `logs/fuzz-1000000-seed7.log` |
 | d | Semántica completa de SPL Token/Token-2022 | Sólo se filtra el TLV del mint y se prueban transferencias reales por CPI en LiteSVM; no hay modelo formal de SPL Token/Token-2022, de sus autoridades (freeze, permanent delegate, etc.), ni de las extensiones de cuenta (`MemoTransfer`/`CpiGuard` en cuentas de usuario) | `THREAT_MODEL.md` §4–7; pruebas reales de rechazo/éxito en LiteSVM |
 | e | Riesgos económicos del THREAT_MODEL | Los 18 vectores están analizados cualitativamente; no hay modelo económico formal (slots, congestión, front-running/sandwich, incentivos de `Harvest`) | `THREAT_MODEL.md`; teoremas de corrección contable (`earned_split`, redondeo a favor del vault, `reach_rewards_bounded`) que acotan el impacto |
-| f | Lista blanca Token-2022 y usabilidad | Whitelist 18–23 rechaza ~89,3 % de los mints Token-2022 verificados de Jupiter (muestra `logs/token2022-mainnet-census.json`); no es un gap de seguridad sino de compatibilidad | Decisión conservadora documentada en `THREAT_MODEL.md` §4; ampliarla exige cambiar política y re-demostrar |
+| f | Lista blanca Token-2022 y usabilidad | Whitelist 18–23 rechaza 2 261 de 2 532 mints Token-2022 verificados de Jupiter (89,3 %); el censo extendido de configuraciones muestra que sólo 4 rechazados (0,18 %) tienen todas sus extensiones peligrosas inertes hoy (1 inmutable), así que ampliar a "configuración inerte" sólo añadiría 4 mints (275 = 10,9 %) | **Decisión de producto 2026-12-16: mantener opción (a), whitelist estricta 18–23** (granja para SPL Token clásico o Token-2022 con metadatos/grupos); datos y tabla por extensión en `THREAT_MODEL.md` §4, `logs/token2022-mainnet-census-summary.txt` |
+
+## 13. Alcance propuesto de auditoría
+
+Punto de partida para el auditor externo (lo que se pide revisar y lo que no se demuestra):
+
+**(a) Binario y reproducibilidad.** `build/yield_farm.so` de 20 672 bytes con SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; reconstruible con
+`Dockerfile`/`scripts/reproduce.sh` (`logs/docker-buildx-102-cache2.log`: `#15 DONE 42.8s` con
+caché, `102 ok, 0 fallos`). Program ID devnet `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi`;
+`scripts/finalize.sh --dry-run` verifica hash desplegado == local y firmante == authority.
+
+**(b) Teoremas a re-probar con `#print axioms` (lista completa en `scripts/axioms.lean`).**
+- Contabilidad de recompensas: `reach_inv`, `reach_rewards_bounded`, `reach_solvent_rewards`,
+  `reach_solvent_stake`, `withdraw_succeeds`, `withdraw_settles`, `claim_twice_second_zero`,
+  `exit_always_succeeds`, `exit_pays_stake`, `params_immutable`, `fixed_point_step`, `earned_split`.
+- Aritmética de 64 bits: `reach_accW_le`, `reach_accW_lt`, `reach_accF_lt`, `reach_acc_two_words`,
+  `mark_le_acc`, `reach_owed_le_budget`, `reach_total_le_stakeVault`, etc. (`Overflow.lean`).
+- Token-2022: `mintExtsOK_rejects_dangerous` (sin axiomas), `mintExtsOK_accepts_safe`,
+  `mintExtsOK_short`, `mintExtsOK_overshoot`, `readU16_toNat_tlvType`, `readU16_eq_tlvType_mem`.
+- `accrue`: `accrue_early_le_last`, `accrue_empty_total` (ramas tempranas).
+Axiomas permitidos: sólo `propext`, `Quot.sound`, `Classical.choice` según el caso; ninguno
+adicional (sin `sorryAx`).
+
+**(c) Gaps formales conocidos (esperados, no son fallos de la auditoría).**
+- `Refines Built.yield_farm YieldFarm.entrypoint` (bytecode ↔ modelo/fuente) no demostrado;
+  `lsk prove` no cubre el tamaño; cubierto por 102 checks LiteSVM + fuzz diferencial 1M.
+- `SolanaM` ↔ `TokenPolicy`: paso de lectura y truncamiento cerrados; falta el corte de memoria
+  `len - off` como `List UInt8` y la inducción del bucle `mintExts` (ver §12.b).
+- Rama general de `accrue`: no refinada (`lsk prove` no cubre `checkedMul64`/`mulDiv64`/bucles);
+  dos ramas triviales demostradas; cubierta por fuzz 1M y prueba diferencial.
+- Semántica completa de SPL Token/Token-2022 y modelo económico formal (THREAT_MODEL §4–7).
+
+**(d) Vectores económicos del THREAT_MODEL.** Los 18 vectores de `THREAT_MODEL.md` (slots,
+congestión, front-running, redondeo, salida garantizada, administración, upgrade authority,
+capital no reclamado, depósitos tardíos/flash loans, etc.); no hay modelo económico formal; los
+teoremas contables acotan el impacto de redondeo, solvencia y tope de recompensas.
+
+**(e) Decisión de whitelist Token-2022.** **Opción (a): whitelist estricta 18–23** (SPL Token
+clásico o Token-2022 con sólo metadatos/grupos). Censo reproducido (`logs/token2022-mainnet-census.json`):
+271/2 532 mints verificados aceptados (10,7 %); los 2 261 rechazados son 89,3 %, y sólo 4 (0,18 %)
+tienen configuración inerte hoy (1 inmutable), por lo que no se adopta la opción (b); la opción (c)
+(aceptar todo) se descarta por riesgo de transfer hook/permanent delegate/paused. Esta decisión
+fija el alcance: el filtro Token-2022 se audita como está; no hay que auditar extensiones 25/26
+porque se rechazan.
+
+**Fuera de alcance:** auditoría del compilador `lean-svm`/Lean 4.36.0 (cadena de confianza),
+riesgos de la blockchain Solana, y la ejecución de `finalize.sh --execute` (condicionada a que el
+auditor dé el visto bueno).

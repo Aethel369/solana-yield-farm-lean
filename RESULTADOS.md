@@ -885,3 +885,85 @@ el mismo hash, devnet sigue en ese binario y `logs/tests.log` da `102 ok, 0 fall
 * Censo: muestra de la lista verificada de Jupiter, no de toda la cadena; la whitelist conservadora
   rechaza ~89,3 % de los mints Token-2022 de esa muestra.
 * Auditoría externa y `scripts/finalize.sh --execute` siguen pendientes (condicionado a la auditoría).
+
+
+---
+
+# Ronda: decisión de whitelist Token-2022 con censo de configuraciones, lemas de lectura/truncamiento y alcance de auditoría
+
+Fecha: 2026-12-16. Salidas reales de esta máquina.
+
+## 1. Decisión de whitelist Token-2022 (opción a)
+
+Se amplió `scripts/token2022_census.cjs` para parsear la configuración de cada extensión
+(layouts de `spl-token-2022` 6.0.0/8.0.1; las longitudes observadas coinciden: 108, 65, 1, 52, 32,
+64, 129, 56, 33, 32) y clasificar cada mint rechazado en `inertNow`, `immutableInert` y `active`.
+Salida nueva en `logs/token2022-mainnet-census.json` y resumen en
+`logs/token2022-mainnet-census-summary.txt`:
+
+```
+rejected 2261
+allBadInertNow 4        (0.18 %)
+allBadInertImmutable 1  (0.04 %)
+hasActiveConfig 2257    (99.82 %)
+totalAcceptableInertNow 275 (10.9 % de 2532)
+totalAcceptableImmutableInert 272
+```
+
+Por extensión (totales / inertes hoy / inertes inmutables / activos / inertes-mutables):
+14 TransferHook 2187/2177/0/10/2177; 12 PermanentDelegate 1691/0/0/1691/0;
+4 ConfidentialTransferMint 2171/0/0/2171/0; 26 Pausable 2171/2171/0/0/2171;
+6 DefaultAccountState 2169/2166/2166/3/0; 25 ScaledUiAmount 2161/1158/0/1003/1158;
+1 TransferFeeConfig 91/13/1/78/12; 16 ConfidentialTransferFee 24/0/0/24/0;
+3 MintCloseAuthority 22/0/0/22/0; 28 ConfidentialMintBurn 7/0/0/7/0;
+10 InterestBearingConfig 2/0/0/2/0.
+
+**Decisión (documentada en `THREAT_MODEL.md` §4 y `AUDIT.md` §13):** mantener la opción (a),
+whitelist estricta 18–23 (SPL Token clásico o Token-2022 con metadatos/grupos). Ampliar a
+configuraciones inertes (opción b) sólo añadiría 4 mints (275 vs 271) y las configuraciones
+inertes son casi todas mutables después; aceptar todo (opción c) se descarta por riesgo de hook,
+delegate o pausa activos. Además el script ahora descarga la lista de Jupiter si `/tmp/jup.json`
+no existe.
+
+## 2. Avance formal en `SolanaM` ↔ `TokenPolicy`
+
+Nuevo `YieldFarm/TokenPolicyRefines.lean` y dos lemas en `TokenPolicy.lean`:
+
+```
+$ lake build
+Build completed successfully (82 jobs).
+
+$ lake env lean scripts/axioms.lean | tail -6
+'YieldFarm.TokenPolicy.mintExtsOK_short' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_overshoot' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+```
+
+- `readU16_toNat_tlvType` / `readU16_eq_tlvType_mem`: `SvmState.readU16` es exactamente el u16
+  little-endian de `tlvType` sobre `s.mem a`, `s.mem (a+1)`.
+- `mintExtsOK_short`: menos de 4 bytes restantes + combustible positivo → `true`.
+- `mintExtsOK_overshoot`: entrada permitida con `l ≥ rest.length` y combustible ≥ 2 → `true`
+  (captura el salto de `l` más allá de `len`).
+- Sigue abierto (`AUDIT.md` §12.b y §13.c): el corte de memoria `len - off` como `List UInt8` y la
+  inducción del bucle `Program.mintExts` con `fuel = 8`. Se documentó el orden de chequeos
+  (`fuel = 0` antes que `len < off+4`: con combustible 8 se aceptan como mucho 7 entradas
+  permitidas seguidas de terminador; 8 entradas permitidas fallan).
+
+## 3. Documentación de auditoría
+
+- `AUDIT.md` §12.c: entrada explícita de la rama general de `accrue` (no refinada; `lsk prove` no
+  cubre `checkedMul64`/`mulDiv64`/bucles; dos ramas triviales demostradas; cubierta por fuzz 1M y
+  prueba diferencial contra `Model.accrue`).
+- `AUDIT.md` §12.b y §12.f actualizados con los lemas nuevos y la decisión de whitelist.
+- `AUDIT.md` §13 nuevo: **alcance propuesto de auditoría** con (a) binario 20 672 bytes y hash
+  `00291c9e…a7185`, (b) teoremas a re-probar con `#print axioms`, (c) gaps formales esperados,
+  (d) 18 vectores del THREAT_MODEL, (e) decisión de whitelist 18–23, y fuera de alcance.
+
+## 4. Reproducción
+
+`./scripts/reproduce.sh` exit 0; `build/yield_farm.so` sigue en 20 672 bytes con SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; `logs/tests.log`:
+`102 ok, 0 fallos`; `logs/proofs.log` con los 4 teoremas nuevos y sus axiomas.

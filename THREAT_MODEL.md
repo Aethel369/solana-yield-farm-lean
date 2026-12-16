@@ -108,16 +108,56 @@ Tipos de extensión encontrados (un mint puede tener varios): 18 MetadataPointer
 observados tienen el `program_id` vacío (slot reservado, inerte hoy), pero la extensión está
 presente y su authority puede apuntarlo a un programa después; la granja no distingue ese caso.
 
-Conclusión honesta: la lista blanca 18–23 es **segura pero muy restrictiva**: con los datos de
-hoy, sólo ~10,7 % de los mints Token-2022 verificados de Jupiter podrían usarse en la granja; el
-resto se rechaza, en su mayoría por TransferHook/Pausable/DefaultAccountState/PermanentDelegate
-incluso cuando el hook está inerte. Es una decisión de diseño conservadora, no un bug; queda
-documentada para que los usuarios sepan que la granja hoy es efectivamente "Token-2022 con
-extensiones de metadatos/grupos solamente". Ampliarla exigiría aceptar explícitamente extensiones
-con semántica de transferencia conocida (p. ej. InterestBearing, que no cambia importes en unidades
-base) o comprobar configuraciones inertes (hook con `program_id` nulo), con tests y teoremas
-nuevos. Límite del censo: es una muestra de la lista verificada de Jupiter, no un censo de toda
-la cadena (`getProgramAccounts` sobre Token-2022 está rechazado por los RPC públicos).
+**Censo extendido de configuraciones (medición propia, 2026-12-16).** El mismo script
+(`scripts/token2022_census.cjs`, salida actualizada en `logs/token2022-mainnet-census.json` y
+resumen en `logs/token2022-mainnet-census-summary.txt`) parsea ahora el valor de cada extensión con
+los layouts de `spl-token-2022` 6.0.0/8.0.1 (las longitudes observadas coinciden exactamente:
+TransferFeeConfig 108, ConfidentialTransferMint 65, DefaultAccountState 1, InterestBearingConfig 52,
+PermanentDelegate 32, TransferHook 64, ConfidentialTransferFeeConfig 129, ScaledUiAmount 56,
+Pausable 33, MintCloseAuthority 32, ConfidentialMintBurn 32) y clasifica cada mint rechazado:
+
+* `inertNow`: ninguna de sus extensiones peligrosas altera hoy las transferencias normales
+  (hook con `program_id` cero, delegate cero, paused=false, default state=initialized, fee bps=0,
+  scaled multiplier=1, confidential mint sin authority/auto-approve/auditor, etc.).
+* `immutableInert`: además no hay autoridad en la extensión que pueda activarla después.
+* `active`: al menos una extensión tiene configuración activa hoy.
+
+| Extensión | Mints | Inerte hoy | Inerte inmutable | Activa hoy | Inerte pero mutable después |
+|---|---:|---:|---:|---:|---:|
+| 14 TransferHook | 2 187 | 2 177 | 0 | 10 | 2 177 |
+| 12 PermanentDelegate | 1 691 | 0 | 0 | 1 691 | 0 |
+| 4 ConfidentialTransferMint | 2 171 | 0 | 0 | 2 171 | 0 |
+| 26 Pausable | 2 171 | 2 171 | 0 | 0 | 2 171 |
+| 6 DefaultAccountState | 2 169 | 2 166 | 2 166 | 3 | 0 |
+| 25 ScaledUiAmount | 2 161 | 1 158 | 0 | 1 003 | 1 158 |
+| 1 TransferFeeConfig | 91 | 13 | 1 | 78 | 12 |
+| 16 ConfidentialTransferFee | 24 | 0 | 0 | 24 | 0 |
+| 3 MintCloseAuthority | 22 | 0 | 0 | 22 | 0 |
+| 28 ConfidentialMintBurn | 7 | 0 | 0 | 7 | 0 |
+| 10 InterestBearingConfig | 2 | 0 | 0 | 2 | 0 |
+
+Resultado a nivel de mint rechazado (2 261):
+**sólo 4 mints (0,18 %) tienen todas sus extensiones peligrosas inertes hoy**, y sólo **1** (0,04 %)
+es inerte e inmutable; **2 257 (99,82 %) tienen al menos una extensión con configuración activa**
+(en particular, los 2 171 ConfidentialTransferMint tienen `authority` no nula y los 1 691
+PermanentDelegate tienen delegate no nulo; los 2 177 hooks inertes tienen autoridad no nula que
+puede apuntarlos a un programa). Por tanto una política "aceptar tipos peligrosos si su
+configuración es inerte" sólo ampliaría la granja de 271 a **275 mints (10,9 % de los 2 532)**, y
+la variante inmutable a 272. El coste de implementar y demostrar esa política (parsear cada
+configuración, añadir campos al modelo, teorema nuevo y tests) no se justifica por 4 mints.
+
+**Decisión de producto (2026-12-16): mantener la opción (a), lista blanca estricta 18–23.** La
+granja queda declarada para tokens "limpios": SPL Token clásico o Token-2022 con extensiones
+sólo de metadatos/grupos (18–23). No se adopta la opción (b) (configuración inerte) por el
+resultado anterior (0,18 % adicional, y las configuraciones inertes son en su mayoría mutables
+después); tampoco la opción (c) (aceptar todo y delegar en el usuario), porque un transfer hook,
+permanent delegate o paused activo cambia la mecánica de transferencia y rompería las garantías de
+la granja. Se documenta para que los usuarios sepan que la granja hoy es efectivamente "Token-2022
+con extensiones de metadatos/grupos solamente" o SPL Token clásico. Límite del censo: es una
+muestra de la lista verificada de Jupiter (3 852 tokens), no un censo de toda la cadena
+(`getProgramAccounts` sobre Token-2022 está rechazado por los RPC públicos); los layouts de
+configuración son los de `spl-token-2022` 6.0.0/8.0.1, versiones contemporáneas de las extensiones
+25/26.
 
 **Demostración formal del filtro.** `YieldFarm/TokenPolicy.lean` define el parser puro
 `mintExtsOK : Nat → List UInt8 → Bool` sobre los bytes del TLV y demuestra:

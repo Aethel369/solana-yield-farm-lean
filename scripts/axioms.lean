@@ -18,3 +18,8 @@ import YieldFarm
 
 #print axioms YieldFarm.Refines.accrue_early_le_last
 #print axioms YieldFarm.Refines.accrue_empty_total
+
+#print axioms YieldFarm.TokenPolicy.mintExtsOK_short
+#print axioms YieldFarm.TokenPolicy.mintExtsOK_overshoot
+#print axioms YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType
+#print axioms YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem
