@@ -2,7 +2,9 @@
 
 Fecha: 2026-12-16 (CST). Repo: https://github.com/Aethel369/solana-yield-farm-lean (rama `main`).
 Este documento es el punto de partida para el primer contacto con un auditor (p. ej. OtterSec) y
-resume qué se le pide re-verificar, con qué comandos y qué no se demuestra.
+resume qué se le pide re-verificar, con qué comandos y qué no se demuestra. Para el borrador de
+alcance/contrato y las condiciones de aceptación de gaps, ver `AUDIT_CONTRACT_SCOPE.md`; para el
+despliegue posterior a la auditoría, `MAINNET_CHECKLIST.md`.
 
 ## (a) Binario y artefactos
 

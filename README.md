@@ -7,7 +7,13 @@ se compila a sBPF v3 con [lean-svm](https://github.com/aeyakovenko/lean-svm) a t
 **en Lean mismo** (`YieldFarm/Theorems.lean`) y se prueban contra la cadena real en LiteSVM (Agave, con el
 programa SPL Token real), incluido un fuzzing estructurado verificado paso a paso contra un modelo.
 
-* **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 672 bytes, `build/yield_farm.so`)
+* **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 672 bytes, `build/yield_farm.so`,
+  SHA-256 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`)
+* **Congelación para auditoría (2026-12-16):** tag **`audit-1`** en este repo; el paquete congelado
+  incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`, `DOCUMENT_REVIEW.md`,
+  `THREAT_MODEL.md`, `MAINNET_CHECKLIST.md` y `logs/reproduce-long-audit1.log` (carrera de 1M de
+  pasos sobre el binario del hash anterior). **No se modifica código hasta que responda el
+  auditor**; cualquier cambio posterior exige nuevo tag (`audit-2`) y nueva revisión.
 * **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
   `Classical.choice`)
 * **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
@@ -291,7 +297,9 @@ scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas
 scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
 scripts/token2022_census.cjs  censo reproducible de extensiones de mints Token-2022 (Jupiter + RPC)
 AUDIT_PACKAGE.md           paquete de evidencia para el auditor (hash, comandos, axiomas, gaps)
+AUDIT_CONTRACT_SCOPE.md    borrador de alcance/contrato de auditoría (known gaps, entregables)
 DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-auditoría
+MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (sólo tras auditoría)
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, buildx, finalize, TS en devnet)

@@ -1,4 +1,4 @@
-    Finished `release` profile [optimized] target(s) in 2.04s
+    Finished `release` profile [optimized] target(s) in 1.32s
      Running `kache test-runner tests/target/release/yield-farm-tests`
 yield_farm.so 20672 bytes
 
@@ -112,4 +112,3 @@ ok    token-2022 real: stake vault a 0
 ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 100000 pasos)
 
 102 ok, 0 fallos
-exit=0

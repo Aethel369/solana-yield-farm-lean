@@ -1070,3 +1070,48 @@ Se hizo una revisión de consistencia del paquete documental (`DOCUMENT_REVIEW.m
 obsoletas sobre el gap TokenPolicy, los 25 `#print axioms` de `scripts/axioms.lean` cubiertos por la
 documentación, ausencia de `sorry`, números del censo coherentes y `--execute` no ejecutado. Sin
 inconsistencias bloqueantes.
+
+
+---
+
+# Ronda: congelación audit-ready (tag audit-1), reproduce --long y borrador de contrato
+
+Fecha: 2026-12-16 (CST).
+
+## 1. Arreglo de `scripts/reproduce.sh`
+
+En dos ejecuciones en segundo plano el script salió con `exit=141` (SIGPIPE) en la línea
+`sha256sum --version | head -1` bajo `set -euo pipefail`. Sustituido por
+`sha256sum --version | sed -n '1p'`; ahora la ejecución completa devuelve `exit=0`.
+
+## 2. `./scripts/reproduce.sh --long` sobre el estado congelado (salida real)
+
+```
+$ ./scripts/reproduce.sh --long
+...
+  total~u64::MAX         depósito 32103/48511  retiro 19529/33164  claim 25156/25156  salida 10019/10019  harvest 23349/23349  | pico accW 336286857521793474 total 9223372036854775806 paid 16314042777671161770
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 1000000 pasos)
+
+102 ok, 0 fallos
+OK: binario, teoremas y pruebas reproducidos.
+exit=0
+```
+
+Log completo en `logs/reproduce-long-audit1.log`; logs actualizados `logs/fuzz-100000-seed1.log`,
+`logs/fuzz-100000-seed2.log`, `logs/fuzz-1000000-seed7.log`, `logs/tests.log`.
+`build/yield_farm.so` sigue con SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185` (20 672 bytes).
+
+## 3. Congelación para auditoría
+
+* `README.md`: añadido el tag `audit-1`, el SHA-256 del binario y la nota de no modificar código
+  hasta la respuesta del auditor (cualquier cambio exige `audit-2`).
+* `AUDIT_CONTRACT_SCOPE.md` (nuevo): borrador de alcance/contrato para OtterSec o equivalente:
+  objeto (binario/hash/devnet, tag), 7 puntos de alcance, gaps conocidos aceptados como
+  limitaciones (`accrue` general, refinamiento bytecode, semántica SPL/Token-2022, modelo
+  económico), entregables del auditor, fuera de alcance y condición de no ejecutar `--execute`.
+* `MAINNET_CHECKLIST.md` (nuevo): ceremonial de despliegue inmutable (keypair nuevo de mainnet,
+  rent, `finalize.sh --execute`, verificación con `solana program show`/`dump`/`sha256sum`, sin
+  authority y acta final); marcado como prohibido hasta cerrar la auditoría.
+* `AUDIT_PACKAGE.md`: apunta a `AUDIT_CONTRACT_SCOPE.md` y `MAINNET_CHECKLIST.md`.
+* Tag creado y publicado: `audit-1` sobre este commit. No se toca código tras el tag.

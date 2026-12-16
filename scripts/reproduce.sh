@@ -14,7 +14,7 @@ echo "== herramientas =="
   lean --version
   cargo --version
   rustc --version
-  sha256sum --version | head -1
+  sha256sum --version | sed -n '1p'
 } | tee logs/toolchain.log
 
 echo "== sin 'sorry' en la verificación formal =="
