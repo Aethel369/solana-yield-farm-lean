@@ -23,3 +23,8 @@ import YieldFarm
 #print axioms YieldFarm.TokenPolicy.mintExtsOK_overshoot
 #print axioms YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType
 #print axioms YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem
+#print axioms YieldFarm.TokenPolicy.mintExtsOK_fuel_bound
+#print axioms YieldFarm.TokenPolicy.mintExts_fuel_bound
+#print axioms YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem_add
+#print axioms YieldFarm.TokenPolicyRefines.mintExts_reads_exactly_tlv
+#print axioms YieldFarm.TokenPolicyRefines.mintExts_166_reads_exactly_tlv

@@ -21,3 +21,8 @@ lake env lean scripts/axioms.lean
 'YieldFarm.TokenPolicy.mintExtsOK_overshoot' depends on axioms: [propext, Quot.sound]
 'YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType' depends on axioms: [propext, Quot.sound]
 'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExts_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem_add' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_166_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]

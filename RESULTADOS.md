@@ -967,3 +967,97 @@ $ lake env lean scripts/axioms.lean | tail -6
 `./scripts/reproduce.sh` exit 0; `build/yield_farm.so` sigue en 20 672 bytes con SHA-256
 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; `logs/tests.log`:
 `102 ok, 0 fallos`; `logs/proofs.log` con los 4 teoremas nuevos y sus axiomas.
+
+
+---
+
+# Ronda: cierre formal de `mintExts_reads_exactly_tlv`, `mintExts_fuel_bound`, plan de whitelist y AUDIT_PACKAGE
+
+Fecha: 2026-12-16 (CST). Salidas reales de esta máquina.
+
+## 1. Cierre formal de la correspondencia `SolanaM` ↔ `TokenPolicy`
+
+`YieldFarm/TokenPolicyRefines.lean` demuestra ahora el **bucle completo** de `Program.mintExts`:
+
+```
+theorem mintExts_reads_exactly_tlv (d len off fuel : UInt64) (s : SvmState)
+    (hLen : len.toNat + 70000 < 2 ^ 64) (hOff : off.toNat + 4 < 2 ^ 64) :
+    YieldFarm.mintExts d len off fuel s =
+      (if YieldFarm.TokenPolicy.mintExtsOK fuel.toNat (bytesAt s d off.toNat len.toNat)
+        then .ok () s else .err YieldFarm.E.badMint s)
+```
+
+y su instancia de `checkToken`:
+
+```
+theorem mintExts_166_reads_exactly_tlv (d len : UInt64) (s : SvmState)
+    (hLen : len.toNat + 70000 < 2 ^ 64) :
+    YieldFarm.mintExts d len 166 8 s =
+      (if YieldFarm.TokenPolicy.mintExtsOK 8 (bytesAt s d 166 len.toNat)
+        then .ok () s else .err YieldFarm.E.badMint s)
+```
+
+Piezas de la prueba (todas en `TokenPolicyRefines.lean`, sin `sorry`):
+`bytesAt` (corte de memoria `[s.mem (d+off), …]` de longitud `len - off`), `bytesAt_length`,
+`bytesAt_drop`, `bytesAt_head2_nat`, `bytesAt_head4_nat`, `bytesAt_head4_u`,
+`toNat_add_of_lt`, `toNat_sub_one`, `ofNat_add_const`, `mem_prefix1`, `mem_prefix_add1/2/3`,
+`toNat_off_add4`, `toNat_off_add4_l`; e inducción fuerte sobre `fuel.toNat` usando
+`readU16_toNat_tlvType`, `mintExtsOK_short`, `mintExtsOK_overshoot` y el teorema nuevo
+`mintExtsOK_fuel_bound`. Las cotas `len + 70000 < 2^64` y `off + 4 < 2^64` son holgadas para
+cualquier cuenta de Solana real. El estado `s` no cambia (las lecturas son puras).
+
+Nuevo teorema de límite de combustible (`YieldFarm/TokenPolicy.lean`), pedido por la ronda anterior:
+
+```
+theorem mintExtsOK_fuel_bound (k : Nat) :
+    mintExtsOK (k + 1) (allowedEntries k ++ [0, 0, 0, 0]) = true ∧
+    mintExtsOK k (allowedEntries k ++ [0, 0, 0, 0]) = false
+```
+
+(alias `mintExts_fuel_bound`). Formaliza que con combustible `k+1` se aceptan `k` entradas
+permitidas seguidas de terminador y con `k` no, porque `fuel = 0` se comprueba antes que
+`len < off + 4`.
+
+Salida real de axiomas (`lake env lean scripts/axioms.lean`, `logs/proofs.log`):
+
+```
+'YieldFarm.TokenPolicy.mintExtsOK_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExts_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem_add' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_166_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+```
+$ lake build
+Build completed successfully (82 jobs).   # 0 warnings en los módulos nuevos
+$ ./scripts/reproduce.sh
+exit 0; 102 ok, 0 fallos; hash 00291c9e...a7185 (La suma coincide)
+```
+
+## 2. Documentación actual
+
+* `AUDIT.md`: § Política Token-2022 con la tabla de teoremas actualizada y la subsección de cierre
+  formal; §12.b marcado **CERRADO** (con detalle de los lemas); §13 alcance de auditoría con la
+  lista de teoremas y gaps actualizada (se retira el gap `SolanaM` ↔ `TokenPolicy`).
+* `THREAT_MODEL.md` §4: párrafo de demostración formal actualizado (bucle ya refinado) y **plan de
+  ampliación futura de whitelist** en 5 pasos (extender `allowedExt`, `isInertConfig`, demostrar
+  `mintExtsOK_with_inert_config_accepts`, tests positivos con mints inertes y actualizar censo).
+* `AUDIT_PACKAGE.md` (nuevo): paquete de evidencia para el primer contacto con el auditor:
+  (a) binario/hash/devnet/toolchain, (b) comandos de re-verificación y resultados esperados,
+  (c) teoremas y axiomas, (d) gaps formales conocidos, (e) 18 vectores del THREAT_MODEL,
+  (f) decisión de whitelist y justificación con el censo, (g) alcance y fuera de alcance.
+* `README.md` actualizado (cierre del bucle, `mintExts_fuel_bound`, `AUDIT_PACKAGE.md`).
+
+## 3. Estado
+
+* `build/yield_farm.so` sin cambios: 20 672 bytes, SHA-256
+  `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; `reproduce.sh` exit 0;
+  `logs/tests.log` `102 ok, 0 fallos`; `logs/proofs.log` incluye los 5 teoremas nuevos.
+* Sin `sorry` en `YieldFarm/` ni `YieldFarm.lean` (comprobado por `reproduce.sh`).
+
+## 4. Pendientes
+
+* Auditar externamente (condición para `scripts/finalize.sh --execute`); el despliegue inmutable
+  sigue sin ejecutarse. Resto: rama general de `accrue` y refinamiento bytecode (`lsk prove`), ya
+  documentados como gaps esperados en `AUDIT.md` §12 y `AUDIT_PACKAGE.md`.

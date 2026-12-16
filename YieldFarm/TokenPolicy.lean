@@ -140,6 +140,34 @@ theorem mintExtsOK_overshoot {fuel : Nat} {b0 b1 b2 b3 : UInt8} {rest : List UIn
   | zero => omega
   | succ f => rfl
 
+/-- Una entrada TLV permitida de longitud 0: tipo 18 (MetadataPointer), `l = 0`. -/
+def allowedEntry : List UInt8 := [18, 0, 0, 0]
+
+/-- `k` entradas permitidas consecutivas (cada una de 4 bytes, `l = 0`). -/
+def allowedEntries : Nat → List UInt8
+  | 0 => []
+  | k + 1 => allowedEntry ++ allowedEntries k
+
+/-- Con combustible `k + 1` se aceptan `k` entradas permitidas seguidas de un terminador
+`tipo = 0`; con combustible `k` NO se aceptan: el chequeo `fuel = 0` va antes que el de
+`len < off + 4`/terminador, así que tras agotar el combustible se falla con `badMint`. -/
+theorem mintExtsOK_fuel_bound (k : Nat) :
+    mintExtsOK (k + 1) (allowedEntries k ++ [0, 0, 0, 0]) = true ∧
+    mintExtsOK k (allowedEntries k ++ [0, 0, 0, 0]) = false := by
+  induction k with
+  | zero =>
+      constructor <;> decide
+  | succ k ih =>
+      constructor
+      · simp [allowedEntries, allowedEntry, mintExtsOK, tlvType, tlvLen, ih.1]
+      · simp [allowedEntries, allowedEntry, mintExtsOK, tlvType, tlvLen, ih.2]
+
+/-- Alias con el nombre pedido en `AUDIT.md` §12.b. -/
+theorem mintExts_fuel_bound (k : Nat) :
+    mintExtsOK (k + 1) (allowedEntries k ++ [0, 0, 0, 0]) = true ∧
+    mintExtsOK k (allowedEntries k ++ [0, 0, 0, 0]) = false :=
+  mintExtsOK_fuel_bound k
+
 /-- Ejemplos concretos de la política. -/
 example : mintExtsOK 8 [1, 0, 0, 0] = false := by decide
 example : mintExtsOK 8 [6, 0, 0, 0] = false := by decide

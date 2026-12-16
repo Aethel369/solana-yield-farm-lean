@@ -23,9 +23,12 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   `mintExtsOK_rejects_dangerous` (si el TLV alcanza una extensión fuera de 18–23, devuelve `false`),
   `mintExtsOK_accepts_safe` y ejemplos (1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`); el programa
   usa el predicado puro `allowedExt` en cada entrada (`badMint = Custom(7)`); además
-  `mintExtsOK_short`/`mintExtsOK_overshoot` cubren truncamiento y saltos de longitud, y
-  `YieldFarm/TokenPolicyRefines.lean` demuestra que `SvmState.readU16` = `tlvType` little-endian
-  (`readU16_toNat_tlvType`). Censo propio (`scripts/token2022_census.cjs`,
+  `mintExtsOK_short`/`mintExtsOK_overshoot` cubren truncamiento y saltos de longitud,
+  `mintExts_fuel_bound` formaliza el límite de combustible (`k+1` para `k` entradas + terminador),
+  y `YieldFarm/TokenPolicyRefines.lean` cierra el bucle completo:
+  `mintExts_reads_exactly_tlv` / `mintExts_166_reads_exactly_tlv` demuestran que
+  `Program.mintExts` acepta sii `mintExtsOK` acepta el corte de memoria `bytesAt s d off len`
+  (bajo `len + 70000 < 2^64` y `off + 4 < 2^64`), sin cambiar el estado. Censo propio (`scripts/token2022_census.cjs`,
   `logs/token2022-mainnet-census.json`): la lista blanca 18–23 acepta 271 de 2 532 mints Token-2022
   verificados de Jupiter (10,7 %); el censo extendido de configuraciones muestra que sólo 4 de los
   2 261 rechazados (0,18 %) tienen todas sus extensiones peligrosas inertes hoy (1 inmutable), así
@@ -287,6 +290,7 @@ scripts/axioms.lean       #print axioms de los teoremas principales
 scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
 scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
 scripts/token2022_census.cjs  censo reproducible de extensiones de mints Token-2022 (Jupiter + RPC)
+AUDIT_PACKAGE.md           paquete de evidencia para el auditor (hash, comandos, axiomas, gaps)
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, buildx, finalize, TS en devnet)

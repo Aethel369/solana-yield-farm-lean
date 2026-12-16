@@ -159,6 +159,24 @@ muestra de la lista verificada de Jupiter (3 852 tokens), no un censo de toda la
 configuración son los de `spl-token-2022` 6.0.0/8.0.1, versiones contemporáneas de las extensiones
 25/26.
 
+**Plan si en el futuro se decide ampliar la lista blanca (decisión reversible).** La decisión (a)
+no es una puerta cerrada; ampliarla a "configuración inerte" requeriría, en este orden:
+1. extender `TokenPolicy.allowedExt` (y la condición `18 ≤ t ≤ 23` de `mintExts`/`mintExtsOK`)
+   con los tipos adicionales y sus reglas de configuración;
+2. añadir un predicado puro `isInertConfig : tipo → List UInt8 → Bool` que lea la configuración
+   de cada extensión (p. ej. TransferHook `program_id = 0` en los bytes 32..64, PermanentDelegate
+   delegate = 0, Pausable `paused = 0`), separando "inerte hoy" de "inmutable" (autoridad nula);
+3. demostrar `mintExtsOK_with_inert_config_accepts` (si el TLV alcanza sólo tipos admitidos o
+   peligrosos con configuración inerte, el parser acepta) y re-probar
+   `mintExtsOK_rejects_dangerous` con la nueva política, actualizando los teoremas de
+   refinamiento `mintExts_reads_exactly_tlv`/`mintExts_166_reads_exactly_tlv` si cambia el parser;
+4. añadir tests positivos con mints reales inertes (LiteSVM/Token-2022) y negativos con la misma
+   extensión activa, además de los actuales;
+5. actualizar y re-ejecutar el censo (`scripts/token2022_census.cjs`) para medir el nuevo
+   porcentaje de aceptación; hoy sólo sumaría 4 mints (275/2 532 = 10,9 %), por lo que no se hizo.
+La opción (c) (aceptar todo) no es una extensión de este plan: exigiría retirar `badMint` y
+rehacer el modelo de seguridad de transferencias.
+
 **Demostración formal del filtro.** `YieldFarm/TokenPolicy.lean` define el parser puro
 `mintExtsOK : Nat → List UInt8 → Bool` sobre los bytes del TLV y demuestra:
 * `mintExtsOK_rejects_dangerous`: si el recorrido alcanza una entrada con tipo fuera de 18..23
@@ -167,9 +185,14 @@ configuración son los de `spl-token-2022` 6.0.0/8.0.1, versiones contemporánea
   (`SafeTLV fuel tlv`), devuelve `true` (`propext`);
 * ejemplos por `decide`: tipos 1, 6, 10, 12, 14, 15 → `false`; 18..23 → `true`; tipo 14 tras una
   entrada 18 → `false`.
-`Program.mintExts` aplica el mismo predicado puro `allowedExt` en cada entrada. El bucle que lee la
-memoria desde la mónada `SolanaM` no está refinado formalmente al parser de listas; esa
-correspondencia se cubre con `token2022_tests` y `token2022_success_tests`.
+`Program.mintExts` aplica el mismo predicado puro `allowedExt` en cada entrada. **El bucle que lee
+la memoria desde la mónada `SolanaM` está refinado formalmente al parser de listas**
+(`YieldFarm/TokenPolicyRefines.lean`): `mintExts_reads_exactly_tlv` (y su instancia de `checkToken`
+`mintExts_166_reads_exactly_tlv`) demuestran que `Program.mintExts` acepta sii `mintExtsOK` acepta
+el corte de memoria `bytesAt s d off len`, sin cambiar el estado, bajo `len + 70000 < 2^64` y
+`off + 4 < 2^64` (cotas siempre holgadas para cuentas Solana reales). También están demostrados
+`readU16_toNat_tlvType`, `mintExtsOK_short`/`mintExtsOK_overshoot` y `mintExtsOK_fuel_bound`.
+La CPI real a SPL Token/Token-2022 sigue cubierta por `token2022_tests`/`token2022_success_tests`.
 
 Cobertura: `token2022_tests` en `tests/src/main.rs` (tipos 1, 6, 10, 12, 14, 15 → `Custom(7)`;
 tipo 18 pasa el filtro; `InitializeFarm` con reward mint tipo 14 → `Custom(7)`) y
