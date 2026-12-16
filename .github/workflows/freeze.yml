@@ -1,0 +1,43 @@
+name: freeze-guard
+
+# Congelación verificable: cualquier push a main debe apuntar exactamente al último tag
+# audit-* ancestral (normalmente el último tag de auditoría publicado). Un push sin etiquetar
+# o con árbol distinto del tag falla. Para cambios posteriores: nuevo tag audit-N en el mismo
+# commit (que se publica junto al push) y nueva revisión.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: El HEAD de main debe ser exactamente el último tag audit-*
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+          HEAD_SHA="$(git rev-parse HEAD)"
+          TAG="$(git for-each-ref --merged HEAD --sort=-creatordate --format='%(refname:strip=2)' 'refs/tags/audit-*' | head -n 1)"
+          if [ -z "$TAG" ]; then
+            echo "ERROR: no hay ningún tag audit-* ancestral en HEAD"
+            exit 1
+          fi
+          TAG_SHA="$(git rev-parse "${TAG}^{commit}")"
+          TAG_TREE="$(git rev-parse "${TAG}^{tree}")"
+          HEAD_TREE="$(git rev-parse 'HEAD^{tree}')"
+          echo "HEAD=$HEAD_SHA"
+          echo "último tag audit-* ancestral: $TAG -> $TAG_SHA (tree $TAG_TREE)"
+          echo "HEAD tree: $HEAD_TREE"
+          if [ "$HEAD_SHA" != "$TAG_SHA" ] || [ "$HEAD_TREE" != "$TAG_TREE" ]; then
+            echo "ERROR: main ha divergido del último tag de auditoría ($TAG);"
+            echo "       publica un tag audit-N en este commit o revierte al commit auditado."
+            exit 1
+          fi
+          echo "OK: main == $TAG (commit y árbol idénticos)"

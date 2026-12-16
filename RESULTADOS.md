@@ -1115,3 +1115,58 @@ Log completo en `logs/reproduce-long-audit1.log`; logs actualizados `logs/fuzz-1
   authority y acta final); marcado como prohibido hasta cerrar la auditoría.
 * `AUDIT_PACKAGE.md`: apunta a `AUDIT_CONTRACT_SCOPE.md` y `MAINNET_CHECKLIST.md`.
 * Tag creado y publicado: `audit-1` sobre este commit. No se toca código tras el tag.
+
+
+---
+
+# Ronda: endurecimiento de la congelación (audit-2), guard AUDIT_CLEARED, verificación de tag/árbol y contrato completo
+
+Fecha: 2026-12-16 (CST). Esta ronda sustituye la congelación `audit-1` por `audit-2` tras los
+cambios técnicos/documentales pedidos; cualquier cambio posterior exige `audit-3`.
+
+## 1. Cambios realizados
+
+* **Guard técnico en `scripts/finalize.sh`:** `--execute` falla si no existe `AUDIT_CLEARED` en la
+  raíz (comprobado: `./scripts/finalize.sh --execute` devuelve rc=1 con el mensaje de auditoría no
+  cerrada). `--dry-run` sigue funcionando. `bash -n` OK.
+* **CI de congelación `.github/workflows/freeze.yml`:** en cada push a `main` exige que `HEAD`
+  sea exactamente el último tag `audit-*` ancestral (mismo commit y mismo árbol); si no, falla.
+  Un cambio futuro debe publicarse con un tag `audit-N` en el mismo commit.
+* **`AUDIT_CONTRACT_SCOPE.md`:** añadidas las secciones que faltaban:
+  1.1 verificación de tag/árbol (`git verify-tag`, `git rev-parse audit-N^{commit, tree}`, archive tar,
+  `reproduce.sh --long`), con anclas de `audit-1`; 1.2 aclaración de que devnet es entorno de
+  pruebas con authority activa y el objeto auditado es el binario/código de `audit-2`; 4.1 criterio
+  de cierre (informe sin críticos/altos abiertos, corrección+re-auditoría si los hay, aceptación
+  escrita de gaps, go y sólo entonces `AUDIT_CLEARED`).
+* **`README.md`:** congelación actualizada a `audit-2`, anclas de `audit-1` (tag object, commit,
+  árbol, tar), instrucciones de verificación de `audit-2`, y nuevos archivos en el árbol.
+* **`AUDIT_CONTACT_LOG.md`:** registro de envío/respuesta; estado real **preparado, no enviado**
+  (el agente no tiene buzón de correo; el envío lo hace el titular). Incluye qué enviar y qué
+  registrar al recibir respuesta.
+* **`MAINNET_CHECKLIST.md`:** referencias actualizadas a `audit-2`.
+* El tag `audit-1` ya estaba firmado GPG (`git verify-tag audit-1`: firma correcta, clave
+  `24E8C29A7E978F0EA73CF72DA346CE966D59115D`, ya subida a GitHub como `A346CE966D59115D`). El
+  tag `audit-2` se crea firmado con la misma clave.
+
+## 2. `./scripts/reproduce.sh --long` sobre el estado congelado `audit-2` (salida real)
+
+```
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 1000000 pasos)
+
+102 ok, 0 fallos
+OK: binario, teoremas y pruebas reproducidos.
+exit=0
+```
+
+Log completo en `logs/reproduce-long-audit2.log`; logs de fuzz/tests regenerados.
+`logs/sha256.log` mantiene el binario 20 672 bytes
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185` (`La suma coincide`).
+
+## 3. Congelación
+
+* Commit congelado y tag firmado `audit-2` (los hashes exactos de commit, árbol, tag object y
+  archivo tar/tgz están en el mensaje firmado del tag y en el acta de la ronda en Escritorio).
+* `audit-1` queda como archivo histórico; `audit-2` incluye el guard `AUDIT_CLEARED`, el CI de
+  congelación y la documentación completa.
+* `finalize.sh --execute` sigue sin ejecutarse; mainnet sin desplegar. El despliegue queda
+  bloqueado por auditoría externa hasta que exista `AUDIT_CLEARED` tras el go del auditor.

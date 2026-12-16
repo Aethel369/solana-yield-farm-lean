@@ -1,0 +1,513 @@
+== herramientas ==
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+sha256sum (GNU coreutils) 9.12
+== sin 'sorry' en la verificación formal ==
+== build limpio (sólo build/: los artefactos de cargo se reutilizan) ==
+lake build YieldFarm.Program
+Build completed successfully (69 jobs).
+mkdir -p build
+lake exe lean-svm build YieldFarm.Program YieldFarm.entrypoint -o build/yield_farm.so
+[lean-svm] Compiled YieldFarm.entrypoint (sBPF v3)
+  instructions : 2542 (helpers: 22)
+  .text size   : 20336 bytes
+  .rodata size : 0 bytes
+  stack frame  : 400 bytes (spills: 114)
+  heap alloc   : 0 bytes (zero-allocation)
+  ELF .so size : 20672 bytes
+  output       : build/yield_farm.so
+== hash del binario ==
+00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185  build/yield_farm.so
+build/yield_farm.so: La suma coincide
+== proofs (lake build + #print axioms) ==
+lake build
+Build completed successfully (82 jobs).
+lake env lean scripts/axioms.lean
+'YieldFarm.Proofs.reach_inv' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_rewards_bounded' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_solvent_rewards' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.reach_solvent_stake' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.withdraw_succeeds' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.withdraw_settles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.claim_twice_second_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.exit_always_succeeds' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.exit_pays_stake' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Proofs.params_immutable' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.fixed_point_step' depends on axioms: [propext, Quot.sound]
+'YieldFarm.Proofs.earned_split' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_rejects_dangerous' does not depend on any axioms
+'YieldFarm.TokenPolicy.mintExtsOK_accepts_safe' depends on axioms: [propext]
+'YieldFarm.Refines.accrue_early_le_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.Refines.accrue_empty_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_short' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_overshoot' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_toNat_tlvType' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExtsOK_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicy.mintExts_fuel_bound' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.readU16_eq_tlvType_mem_add' depends on axioms: [propext, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'YieldFarm.TokenPolicyRefines.mintExts_166_reads_exactly_tlv' depends on axioms: [propext, Classical.choice, Quot.sound]
+== pruebas LiteSVM (fuzz estructurado, 3000 pasos) ==
+    Finished `release` profile [optimized] target(s) in 2.40s
+     Running `kache test-runner tests/target/release/yield-farm-tests`
+yield_farm.so 20672 bytes
+
+ok    abrir: una granja se abre
+ok    abrir: el registro guarda vaults, calendario y estado vacío
+ok    abrir: todo el presupuesto pasa del fundador al reward vault
+ok    abrir: el stake vault queda intacto
+ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    depositar: 1000 en la posición nueva
+ok    depositar: el farm de la cadena es el del modelo
+ok    depositar: la posición de la cadena es la del modelo
+ok    depositar: el stake vault tiene el total
+ok    depositar: el usuario tiene 9000
+ok    depositar: 500 más en la misma posición
+ok    depositar: el farm coincide
+ok    depositar: la posición coincide
+ok    reclamar: paga lo debido
+ok    reclamar: lo pagado es lo que dice el modelo
+ok    reclamar: due del modelo == owed previo
+ok    reclamar: el farm coincide
+ok    reclamar: la posición coincide
+ok    reclamar: un segundo claim en el mismo slot va bien
+ok    reclamar: el segundo claim en el mismo slot paga 0
+ok    retirar: 600 (parcial)
+ok    retirar: el farm coincide
+ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+ok    retirar: stake de vuelta al usuario
+ok    retirar: el stake vault baja 600
+ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+ok    retirar: lo cobrado tras retirar es lo del modelo
+ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+ok    harvest: con una sola cuenta (farm)
+ok    harvest: last := slot
+ok    harvest: acc subió
+ok    harvest: no mueve stake ni pagos
+ok    harvest: el farm coincide con el modelo
+ok    harvest: un segundo harvest en el mismo slot no cambia nada
+ok    harvest: idempotente
+ok    salida: emergencia devuelve el stake
+ok    salida: devuelve exactamente el stake
+ok    salida: el usuario recupera su stake
+ok    salida: el stake vault queda a 0
+ok    salida: el farm coincide
+ok    salida: la posición queda a 0
+ok    rechazos: depósito inicial
+ok    rechazos: otro usuario con su posición
+ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    rechazos: depósito en la segunda granja
+ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+ok    vacío: harvest sin nadie en stake
+ok    vacío: last := 4000, acc := 0
+ok    vacío: el primero entra
+ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+ok    vacío: due == 1.000.000
+ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+ok    borde: depósito de 1 con presupuesto ~u64::MAX
+ok    borde: el farm coincide tras el depósito
+ok    borde: harvest a mitad del calendario
+ok    borde: el farm coincide a mitad (accW = rate·dt)
+ok    borde: claim al final del calendario
+ok    borde: due = presupuesto exacto
+ok    borde: el usuario cobra el presupuesto entero
+ok    borde: el reward vault queda a 0
+ok    borde: acc = (0, presupuesto) en el tope de u64
+ok    borde: accW ≤ u64::MAX sin desbordar
+ok    borde: el farm coincide tras el claim
+ok    borde: retirar el stake de 1 tras vaciar el reward
+ok    borde: stake vault a 0
+ok    borde: claim final (ya no queda nada)
+ok    borde: el claim final paga 0
+ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
+  normal                 depósito 79/140  retiro 67/103  claim 83/83  salida 32/32  harvest 64/64  | pico accW 0 total 20728641 paid 0
+  largo                  depósito 97/147  retiro 58/107  claim 82/82  salida 32/32  harvest 63/63  | pico accW 0 total 3298534883612 paid 0
+  presupuesto~u64::MAX   depósito 88/153  retiro 58/109  claim 75/75  salida 31/31  harvest 60/60  | pico accW 104517916122277 total 4035225266125012993 paid 847337845978488188
+  rate_alto_1_slot       depósito 77/148  retiro 65/91  claim 76/76  salida 40/40  harvest 65/65  | pico accW 0 total 5066549580801618 paid 999999999999
+  total_minimo_rate_max  depósito 90/175  retiro 56/87  claim 71/71  salida 25/25  harvest 70/70  | pico accW 54093913159992613 total 228 paid 879887222709311282
+  total~u64::MAX         depósito 84/156  retiro 58/98  claim 80/80  salida 31/31  harvest 71/71  | pico accW 25988 total 11913522214270752078 paid 880864483120752110
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 3000 pasos)
+
+102 ok, 0 fallos
+== fuzz estructurado: 100000 pasos, semilla 1 ==
+    Finished `release` profile [optimized] target(s) in 0.49s
+     Running `kache test-runner tests/target/release/yield-farm-tests`
+yield_farm.so 20672 bytes
+
+ok    abrir: una granja se abre
+ok    abrir: el registro guarda vaults, calendario y estado vacío
+ok    abrir: todo el presupuesto pasa del fundador al reward vault
+ok    abrir: el stake vault queda intacto
+ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    depositar: 1000 en la posición nueva
+ok    depositar: el farm de la cadena es el del modelo
+ok    depositar: la posición de la cadena es la del modelo
+ok    depositar: el stake vault tiene el total
+ok    depositar: el usuario tiene 9000
+ok    depositar: 500 más en la misma posición
+ok    depositar: el farm coincide
+ok    depositar: la posición coincide
+ok    reclamar: paga lo debido
+ok    reclamar: lo pagado es lo que dice el modelo
+ok    reclamar: due del modelo == owed previo
+ok    reclamar: el farm coincide
+ok    reclamar: la posición coincide
+ok    reclamar: un segundo claim en el mismo slot va bien
+ok    reclamar: el segundo claim en el mismo slot paga 0
+ok    retirar: 600 (parcial)
+ok    retirar: el farm coincide
+ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+ok    retirar: stake de vuelta al usuario
+ok    retirar: el stake vault baja 600
+ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+ok    retirar: lo cobrado tras retirar es lo del modelo
+ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+ok    harvest: con una sola cuenta (farm)
+ok    harvest: last := slot
+ok    harvest: acc subió
+ok    harvest: no mueve stake ni pagos
+ok    harvest: el farm coincide con el modelo
+ok    harvest: un segundo harvest en el mismo slot no cambia nada
+ok    harvest: idempotente
+ok    salida: emergencia devuelve el stake
+ok    salida: devuelve exactamente el stake
+ok    salida: el usuario recupera su stake
+ok    salida: el stake vault queda a 0
+ok    salida: el farm coincide
+ok    salida: la posición queda a 0
+ok    rechazos: depósito inicial
+ok    rechazos: otro usuario con su posición
+ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    rechazos: depósito en la segunda granja
+ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+ok    vacío: harvest sin nadie en stake
+ok    vacío: last := 4000, acc := 0
+ok    vacío: el primero entra
+ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+ok    vacío: due == 1.000.000
+ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+ok    borde: depósito de 1 con presupuesto ~u64::MAX
+ok    borde: el farm coincide tras el depósito
+ok    borde: harvest a mitad del calendario
+ok    borde: el farm coincide a mitad (accW = rate·dt)
+ok    borde: claim al final del calendario
+ok    borde: due = presupuesto exacto
+ok    borde: el usuario cobra el presupuesto entero
+ok    borde: el reward vault queda a 0
+ok    borde: acc = (0, presupuesto) en el tope de u64
+ok    borde: accW ≤ u64::MAX sin desbordar
+ok    borde: el farm coincide tras el claim
+ok    borde: retirar el stake de 1 tras vaciar el reward
+ok    borde: stake vault a 0
+ok    borde: claim final (ya no queda nada)
+ok    borde: el claim final paga 0
+ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
+  normal                 depósito 2623/4720  retiro 1911/3331  claim 2460/2460  salida 1037/1037  harvest 2310/2310  | pico accW 0 total 24345999 paid 0
+  largo                  depósito 2772/4894  retiro 1919/3304  claim 2584/2584  salida 1006/1006  harvest 2336/2336  | pico accW 0 total 4398046511103 paid 0
+  presupuesto~u64::MAX   depósito 2815/4802  retiro 1833/3284  claim 2535/2535  salida 999/999  harvest 2289/2289  | pico accW 42022492233857911 total 6341068275337658365 paid 16264184384788787897
+  rate_alto_1_slot       depósito 2893/4847  retiro 1954/3422  claim 2446/2446  salida 986/986  harvest 2244/2244  | pico accW 0 total 5965377753923585 paid 999999999999
+  total_minimo_rate_max  depósito 2337/4909  retiro 1830/3339  claim 2572/2572  salida 972/972  harvest 2315/2315  | pico accW 680572042364574315 total 256 paid 16093563763978067483
+  total~u64::MAX         depósito 3076/4760  retiro 1960/3367  claim 2457/2457  salida 1023/1023  harvest 2335/2335  | pico accW 97184320497526091 total 15372286728091293007 paid 16436139417333840792
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 100000 pasos)
+
+102 ok, 0 fallos
+== fuzz estructurado: 100000 pasos, semilla 2 ==
+    Finished `release` profile [optimized] target(s) in 0.49s
+     Running `kache test-runner tests/target/release/yield-farm-tests`
+yield_farm.so 20672 bytes
+
+ok    abrir: una granja se abre
+ok    abrir: el registro guarda vaults, calendario y estado vacío
+ok    abrir: todo el presupuesto pasa del fundador al reward vault
+ok    abrir: el stake vault queda intacto
+ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    depositar: 1000 en la posición nueva
+ok    depositar: el farm de la cadena es el del modelo
+ok    depositar: la posición de la cadena es la del modelo
+ok    depositar: el stake vault tiene el total
+ok    depositar: el usuario tiene 9000
+ok    depositar: 500 más en la misma posición
+ok    depositar: el farm coincide
+ok    depositar: la posición coincide
+ok    reclamar: paga lo debido
+ok    reclamar: lo pagado es lo que dice el modelo
+ok    reclamar: due del modelo == owed previo
+ok    reclamar: el farm coincide
+ok    reclamar: la posición coincide
+ok    reclamar: un segundo claim en el mismo slot va bien
+ok    reclamar: el segundo claim en el mismo slot paga 0
+ok    retirar: 600 (parcial)
+ok    retirar: el farm coincide
+ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+ok    retirar: stake de vuelta al usuario
+ok    retirar: el stake vault baja 600
+ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+ok    retirar: lo cobrado tras retirar es lo del modelo
+ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+ok    harvest: con una sola cuenta (farm)
+ok    harvest: last := slot
+ok    harvest: acc subió
+ok    harvest: no mueve stake ni pagos
+ok    harvest: el farm coincide con el modelo
+ok    harvest: un segundo harvest en el mismo slot no cambia nada
+ok    harvest: idempotente
+ok    salida: emergencia devuelve el stake
+ok    salida: devuelve exactamente el stake
+ok    salida: el usuario recupera su stake
+ok    salida: el stake vault queda a 0
+ok    salida: el farm coincide
+ok    salida: la posición queda a 0
+ok    rechazos: depósito inicial
+ok    rechazos: otro usuario con su posición
+ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    rechazos: depósito en la segunda granja
+ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+ok    vacío: harvest sin nadie en stake
+ok    vacío: last := 4000, acc := 0
+ok    vacío: el primero entra
+ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+ok    vacío: due == 1.000.000
+ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+ok    borde: depósito de 1 con presupuesto ~u64::MAX
+ok    borde: el farm coincide tras el depósito
+ok    borde: harvest a mitad del calendario
+ok    borde: el farm coincide a mitad (accW = rate·dt)
+ok    borde: claim al final del calendario
+ok    borde: due = presupuesto exacto
+ok    borde: el usuario cobra el presupuesto entero
+ok    borde: el reward vault queda a 0
+ok    borde: acc = (0, presupuesto) en el tope de u64
+ok    borde: accW ≤ u64::MAX sin desbordar
+ok    borde: el farm coincide tras el claim
+ok    borde: retirar el stake de 1 tras vaciar el reward
+ok    borde: stake vault a 0
+ok    borde: claim final (ya no queda nada)
+ok    borde: el claim final paga 0
+ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
+  normal                 depósito 2603/4836  retiro 1950/3387  claim 2504/2504  salida 951/951  harvest 2372/2372  | pico accW 0 total 27499997 paid 0
+  largo                  depósito 2721/4759  retiro 1882/3339  claim 2485/2485  salida 1010/1010  harvest 2277/2277  | pico accW 0 total 4398046511103 paid 0
+  presupuesto~u64::MAX   depósito 2879/4822  retiro 2015/3392  claim 2499/2499  salida 923/923  harvest 2295/2295  | pico accW 68026049253325505 total 5764607523034234878 paid 16394180568379680069
+  rate_alto_1_slot       depósito 2957/4944  retiro 1907/3332  claim 2458/2458  salida 1007/1007  harvest 2384/2384  | pico accW 0 total 5519012597463018 paid 0
+  total_minimo_rate_max  depósito 2332/4906  retiro 1912/3359  claim 2352/2352  salida 1017/1017  harvest 2405/2405  | pico accW 702031857763269600 total 255 paid 16298534545780134606
+  total~u64::MAX         depósito 3035/4788  retiro 1887/3288  claim 2527/2527  salida 1002/1002  harvest 2292/2292  | pico accW 25457487662363144 total 15484928815522091680 paid 16285374078706784295
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 100000 pasos)
+
+102 ok, 0 fallos
+== fuzz estructurado: 1000000 pasos, semilla 7 ==
+    Finished `release` profile [optimized] target(s) in 0.50s
+     Running `kache test-runner tests/target/release/yield-farm-tests`
+yield_farm.so 20672 bytes
+
+ok    abrir: una granja se abre
+ok    abrir: el registro guarda vaults, calendario y estado vacío
+ok    abrir: todo el presupuesto pasa del fundador al reward vault
+ok    abrir: el stake vault queda intacto
+ok    abrir: una granja abierta no se reabre (rechazado: InstructionError(0, AccountAlreadyInitialized))
+ok    abrir: presupuesto cero se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: start en el pasado se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: end <= start se rechaza (rechazado: InstructionError(0, Custom(4)))
+ok    abrir: la cuenta farm debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    abrir: el fundador debe firmar (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    depositar: 1000 en la posición nueva
+ok    depositar: el farm de la cadena es el del modelo
+ok    depositar: la posición de la cadena es la del modelo
+ok    depositar: el stake vault tiene el total
+ok    depositar: el usuario tiene 9000
+ok    depositar: 500 más en la misma posición
+ok    depositar: el farm coincide
+ok    depositar: la posición coincide
+ok    reclamar: paga lo debido
+ok    reclamar: lo pagado es lo que dice el modelo
+ok    reclamar: due del modelo == owed previo
+ok    reclamar: el farm coincide
+ok    reclamar: la posición coincide
+ok    reclamar: un segundo claim en el mismo slot va bien
+ok    reclamar: el segundo claim en el mismo slot paga 0
+ok    retirar: 600 (parcial)
+ok    retirar: el farm coincide
+ok    retirar: la posición coincide (mark := acc, rewards liquidados)
+ok    retirar: stake de vuelta al usuario
+ok    retirar: el stake vault baja 600
+ok    retirar: reclamar tras retirar paga lo liquidado + lo nuevo
+ok    retirar: lo cobrado tras retirar es lo del modelo
+ok    retirar: se cobra algo (las recompensas no se perdieron) (due=3999999)
+ok    harvest: con una sola cuenta (farm)
+ok    harvest: last := slot
+ok    harvest: acc subió
+ok    harvest: no mueve stake ni pagos
+ok    harvest: el farm coincide con el modelo
+ok    harvest: un segundo harvest en el mismo slot no cambia nada
+ok    harvest: idempotente
+ok    salida: emergencia devuelve el stake
+ok    salida: devuelve exactamente el stake
+ok    salida: el usuario recupera su stake
+ok    salida: el stake vault queda a 0
+ok    salida: el farm coincide
+ok    salida: la posición queda a 0
+ok    rechazos: depósito inicial
+ok    rechazos: otro usuario con su posición
+ok    retirar: más que el stake se rechaza (rechazado: InstructionError(0, Custom(9)))
+ok    depositar: user que no es el dueño de la posición (rechazado: InstructionError(0, Custom(3)))
+ok    retirar: user que no es el dueño (rechazado: InstructionError(0, Custom(3)))
+ok    reclamar: sin firma del usuario (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    retirar: vault equivocado (el de recompensas) (rechazado: InstructionError(0, Custom(1)))
+ok    reclamar: vault equivocado (el de stake) (rechazado: InstructionError(0, Custom(1)))
+ok    depositar: una posición sin inicializar no firma (rechazado: InstructionError(0, MissingRequiredSignature))
+ok    rechazos: depósito en la segunda granja
+ok    reclamar: posición de otra granja (rechazado: InstructionError(0, Custom(2)))
+ok    instrucción desconocida (op 6) (rechazado: InstructionError(0, InvalidInstructionData))
+ok    datos de longitud incorrecta (rechazado: InstructionError(0, InvalidInstructionData))
+ok    harvest con dos cuentas se rechaza (rechazado: InstructionError(0, NotEnoughAccountKeys))
+ok    harvest con una cuenta que no es la granja (rechazado: InstructionError(0, InvalidAccountData))
+ok    vacío: harvest sin nadie en stake
+ok    vacío: last := 4000, acc := 0
+ok    vacío: el primero entra
+ok    vacío: su mark es el acc actual (0) (MPos { amount: 1000, mark: (0, 0), rewards: 0 })
+ok    vacío: claim tras 1000 slots (4000→5000, 1000/slot)
+ok    vacío: se cobra sólo lo ganado desde que entró (1.000.000)
+ok    vacío: due == 1.000.000
+ok    borde: presupuesto máximo (2^32-1)^2 cabe en u64
+ok    borde: depósito de 1 con presupuesto ~u64::MAX
+ok    borde: el farm coincide tras el depósito
+ok    borde: harvest a mitad del calendario
+ok    borde: el farm coincide a mitad (accW = rate·dt)
+ok    borde: claim al final del calendario
+ok    borde: due = presupuesto exacto
+ok    borde: el usuario cobra el presupuesto entero
+ok    borde: el reward vault queda a 0
+ok    borde: acc = (0, presupuesto) en el tope de u64
+ok    borde: accW ≤ u64::MAX sin desbordar
+ok    borde: el farm coincide tras el claim
+ok    borde: retirar el stake de 1 tras vaciar el reward
+ok    borde: stake vault a 0
+ok    borde: claim final (ya no queda nada)
+ok    borde: el claim final paga 0
+ok    token-2022: depósito inicial para tener posición y cuenta de recompensa
+ok    token-2022: InitializeFarm rechaza reward mint con transfer hook (Custom(7)) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 1 (transfer fee) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 6 (default account state) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 10 (interest bearing) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 12 (permanent delegate) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 14 (transfer hook) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: ClaimRewards rechaza extensión tipo 15 (transfer hook account) con Custom(7) (rechazado: InstructionError(0, Custom(7)))
+ok    token-2022: la extensión 18 (metadata pointer) pasa el filtro de badMint (cadena Err("InstructionError(0, IncorrectProgramId)"))
+ok    token-2022 real: InitializeFarm con mints MetadataPointer
+ok    token-2022 real: Deposit (1000) por la CPI de Token-2022
+ok    token-2022 real: el stake vault tiene 1000
+ok    token-2022 real: ClaimRewards por la CPI de Token-2022
+ok    token-2022 real: cobra 100 000 (1000/slot × 100 slots)
+ok    token-2022 real: Withdraw (1000) por la CPI de Token-2022
+ok    token-2022 real: el usuario recupera su stake
+ok    token-2022 real: stake vault a 0
+  normal                 depósito 26558/48816  retiro 19166/33358  claim 24873/24873  salida 9945/9945  harvest 23199/23199  | pico accW 0 total 24999999 paid 0
+  largo                  depósito 27426/48305  retiro 19191/33481  claim 25051/25051  salida 10012/10012  harvest 23237/23237  | pico accW 0 total 4398046511104 paid 0
+  presupuesto~u64::MAX   depósito 30278/48020  retiro 19241/32985  claim 25051/25051  salida 9841/9841  harvest 23199/23199  | pico accW 526358156083401779 total 3458764513820540928 paid 16069762940165074460
+  rate_alto_1_slot       depósito 29630/48356  retiro 19114/33682  claim 25043/25043  salida 9972/9972  harvest 23179/23179  | pico accW 0 total 4503599627370496 paid 999999999999
+  total_minimo_rate_max  depósito 23261/48295  retiro 18781/33358  claim 24968/24968  salida 10012/10012  harvest 23342/23342  | pico accW 962478140980121508 total 256 paid 16385704090187700798
+  total~u64::MAX         depósito 32103/48511  retiro 19529/33164  claim 25156/25156  salida 10019/10019  harvest 23349/23349  | pico accW 336286857521793474 total 9223372036854775806 paid 16314042777671161770
+ok    fuzz: la ejecución estructurada coincide con el modelo y las invariantes tras cada paso (0 fallos en 1000000 pasos)
+
+102 ok, 0 fallos
+OK: binario, teoremas y pruebas reproducidos.
+exit=0

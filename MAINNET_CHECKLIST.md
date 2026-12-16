@@ -9,7 +9,7 @@ ignorado por git) es la authority de upgrade de devnet; no se imprime ni se copi
 
 - [ ] Auditoría externa cerrada con go y gaps aceptados por escrito (`AUDIT_CONTRACT_SCOPE.md` §3).
 - [ ] Re-auditoría hecha si se tocó cualquier archivo de `YieldFarm/`, `Dockerfile` o toolchain.
-- [ ] Tag congelado `audit-1` intacto y verificado (`git describe --tags` = `audit-1`).
+- [ ] Tag congelado `audit-2` intacto y verificado (`git describe --tags --exact-match` = `audit-2`).
 - [ ] `./scripts/reproduce.sh --long` exit 0 sobre el tag congelado; `logs/sha256.log` y
       `logs/fuzz-1000000-seed7.log` archivados.
 - [ ] `./scripts/finalize.sh --dry-run` muestra `OK: hash desplegado == hash local` y
@@ -48,7 +48,7 @@ sha256sum /tmp/deployed-mainnet.so
 
 - [ ] `solana program show` muestra el Program ID de mainnet y **sin authority** (immutable).
 - [ ] `sha256sum` del dump == `00291c9e…a7185` (20 672 bytes).
-- [ ] `sha256sum -c SHA256SUMS` en el tag `audit-1` sigue coincidiendo.
+- [ ] `sha256sum -c SHA256SUMS` en el tag `audit-2` sigue coincidiendo.
 - [ ] Ejecutar `node dist/index.js verify <FARM_PUBKEY>` sobre una granja de mainnet de prueba
       (o `show`) y confirmar `OK: invariantes verificadas on-chain` si se crea una granja;
       documentar salida real en `logs/verify-mainnet.log`.

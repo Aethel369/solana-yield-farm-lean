@@ -9,11 +9,18 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
 
 * **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 672 bytes, `build/yield_farm.so`,
   SHA-256 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`)
-* **Congelación para auditoría (2026-12-16):** tag **`audit-1`** en este repo; el paquete congelado
-  incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`, `DOCUMENT_REVIEW.md`,
-  `THREAT_MODEL.md`, `MAINNET_CHECKLIST.md` y `logs/reproduce-long-audit1.log` (carrera de 1M de
-  pasos sobre el binario del hash anterior). **No se modifica código hasta que responda el
-  auditor**; cualquier cambio posterior exige nuevo tag (`audit-2`) y nueva revisión.
+* **Congelación para auditoría (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
+  que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
+  paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
+  `DOCUMENT_REVIEW.md`, `THREAT_MODEL.md`, `MAINNET_CHECKLIST.md`, `AUDIT_CONTACT_LOG.md`,
+  `logs/reproduce-long-audit2.log` y el guard `AUDIT_CLEARED` en `scripts/finalize.sh`. Anclas de
+  confianza: `audit-1` tag object `310adb2fc307ab7e025ffc0cb7891f0935d16365`, commit
+  `cbe137f9457bc197212a2341f4cb54f6227eca2b`, árbol `95168631ec379b5cb3a2e9d9b0019039b98c6b47`,
+  archivo tar `08e702f74bae58dcd528d9b3e9bf2d8764be300cb84f71caf469d0953000c9c2`; para `audit-2`
+  usar `git verify-tag audit-2 && git rev-parse audit-2^{commit} audit-2^{tree}` (los valores van
+  en el mensaje firmado del tag) y `./scripts/reproduce.sh --long` sobre ese commit. **No se
+  modifica código hasta que responda el auditor**; cualquier cambio posterior exige nuevo tag
+  (`audit-3`) y nueva revisión.
 * **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
   `Classical.choice`)
 * **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
@@ -300,6 +307,8 @@ AUDIT_PACKAGE.md           paquete de evidencia para el auditor (hash, comandos,
 AUDIT_CONTRACT_SCOPE.md    borrador de alcance/contrato de auditoría (known gaps, entregables)
 DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-auditoría
 MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (sólo tras auditoría)
+AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete al auditor
+.github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, buildx, finalize, TS en devnet)

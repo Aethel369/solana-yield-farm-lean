@@ -35,6 +35,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Regla técnica de congelación: --execute requiere el visto bueno de auditoría (AUDIT_CLEARED).
+# El archivo NO existe en el repo congelado; sólo se crea tras el go del auditor.
+if [ "$EXECUTE" = 1 ] && [ ! -f AUDIT_CLEARED ]; then
+  echo "ERROR: auditoría externa no cerrada: falta el archivo AUDIT_CLEARED en la raíz del repo." >&2
+  echo "       Ver AUDIT_CONTRACT_SCOPE.md (criterio de cierre). Sólo se permite --dry-run hasta entonces." >&2
+  exit 1
+fi
+
 mkdir -p logs
 LOG="logs/finalize.log"
 [ "$EXECUTE" = 1 ] || LOG="logs/finalize-dryrun.log"

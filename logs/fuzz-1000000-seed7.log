@@ -1,4 +1,4 @@
-    Finished `release` profile [optimized] target(s) in 0.52s
+    Finished `release` profile [optimized] target(s) in 0.50s
      Running `kache test-runner tests/target/release/yield-farm-tests`
 yield_farm.so 20672 bytes
 
