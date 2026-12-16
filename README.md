@@ -291,6 +291,7 @@ scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas
 scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
 scripts/token2022_census.cjs  censo reproducible de extensiones de mints Token-2022 (Jupiter + RPC)
 AUDIT_PACKAGE.md           paquete de evidencia para el auditor (hash, comandos, axiomas, gaps)
+DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-auditoría
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so
 logs/                     salidas reales (build, proofs, tests, fuzz, buildx, finalize, TS en devnet)

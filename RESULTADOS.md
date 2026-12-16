@@ -1061,3 +1061,12 @@ exit 0; 102 ok, 0 fallos; hash 00291c9e...a7185 (La suma coincide)
 * Auditar externamente (condición para `scripts/finalize.sh --execute`); el despliegue inmutable
   sigue sin ejecutarse. Resto: rama general de `accrue` y refinamiento bytecode (`lsk prove`), ya
   documentados como gaps esperados en `AUDIT.md` §12 y `AUDIT_PACKAGE.md`.
+
+
+## 5. Revisión documental pre-auditoría
+
+Se hizo una revisión de consistencia del paquete documental (`DOCUMENT_REVIEW.md`): hash
+`00291c9e…a7185` en README/AUDIT/AUDIT_PACKAGE/SHA256SUMS, `sha256sum -c` OK, 0 afirmaciones
+obsoletas sobre el gap TokenPolicy, los 25 `#print axioms` de `scripts/axioms.lean` cubiertos por la
+documentación, ausencia de `sorry`, números del censo coherentes y `--execute` no ejecutado. Sin
+inconsistencias bloqueantes.
