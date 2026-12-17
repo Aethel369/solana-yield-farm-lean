@@ -5,10 +5,11 @@ el mercado `AE7m5Xh5aSFEBLsxV2Jukm87yswsC7QnNAt8iSvLkJEj` (config
 `FoLVhzvueKk3xpR9VbmbfhmkVwzEYwh1Y17s11ADEPVW`), programa
 `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, build
 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185` (20 672 bytes), entorno
-`lean-4.36.0-kit-0.2.0`. Cada vault: **0.20 SOL** brutos (0.19 al ganador tras la fee de 0.05 SOL
-del mercado → fee 0.01 SOL), depósito de rent 0.00412032 SOL, plazo de 30 días, vencimiento
-**2027-01-16 ~20:29 UTC** (refund disponible tras gracia de 7 días, ~2027-01-23). Preflight `ok`,
-sujeto `model`, flags `["NO_SANITY"]` (sin `Bounty/Sanity.lean`; no trivial ni refutado).
+`lean-4.36.0-kit-0.2.0`. Cada vault: **0.20 SOL** brutos; la fee del mercado es el 5 % (0.01 SOL),
+así que el ganador recibe **0.19 SOL**; depósito de rent 0.00412032 SOL; plazo de 30 días;
+vencimiento **2027-01-16 ~20:29 UTC** (refund disponible tras gracia de 7 días, ~2027-01-23).
+Preflight `ok`, sujeto `model`, flags `["NO_SANITY"]` (sin `Bounty/Sanity.lean`; no trivial ni
+refutado).
 
 | Slot | Propiedad (`def Bounty.Target : Prop`) | Statement hash | Vault canónico (página) | Post tx |
 |---|---|---|---|---|
