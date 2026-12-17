@@ -34,10 +34,14 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   * Solvencia de stake — https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
   * Salida garantizada — https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
   Los paquetes exactos y la evidencia están en `bounties/README.md` y `logs/bounty-statements.log`.
-* **Fair Launch (Fase 3, preparada 2026-12-17):** términos propuestos y ensayados en devnet en
-  `FAIR_LAUNCH.md` (nuevo token $FARM Token-2022, 1e9 supply; raise 20–50 SOL; límite 5 SOL por
-  wallet; ventana 2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC; settlement Lean AMM v2 con LP
-  bloqueada; fee 5 % de plataforma). **Announce en mainnet pendiente de confirmación del titular.**
+* **Fair Launch (Fase 3, ANUNCIADO en mainnet el 2026-12-17 21:15:25 UTC):** token «Yield Lean»
+  ($YL, mint `HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o`), presale
+  `8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B`, página
+  https://leanclient.app/presales/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B. Raise 20–50 SOL,
+  **límite 1 SOL por wallet** (aplicado on-chain), ventana 2026-12-21 16:00 UTC → 2026-12-28
+  16:00 UTC, fee 5 %, settlement Lean AMM v2 con LP bloqueada; mint authority y freeze revocadas.
+  `check_presale` 9/9 checks ok; evidencia y siguiente paso (Finalize + primera granja) en
+  `FAIR_LAUNCH.md` y `logs/fair-launch-announce.log`.
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,

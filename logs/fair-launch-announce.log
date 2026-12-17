@@ -1,0 +1,58 @@
+== Fair Launch mainnet — Yield Lean ($YL) — 2026-12-17 ==
+Wallet (launcher): 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+Balance before: 0.190204029 SOL -> after: 0.179392529 SOL (gastado 0.0108115 SOL)
+
+1) build_create_token (mainnet, Token-2022, lock_metadata true)
+   name Yield Lean, symbol YL, decimals 6, supply 1000000000
+   simulation: err null, compute 32952, wallet_sol_change -0.00396503
+   mint HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o
+   tx 53qgEUvjc58v4cDQ2DGPj4vCDYgUUFM62jmykqBBut92J2aDQpw7cBJuSwyDSvyKg7x8t5zfFCHBXMT3BuaDD5As (finalized)
+
+2) build_announce (mainnet, lean_amm_v2, scheduled, wallet cap fixed 1 SOL)
+   simulation: err null, compute 29426, wallet_sol_change -0.00684647
+   presale 8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B
+   launch program CcTZirMgNUhuwqC8Z8MjUB1LiW6v7cgrUNym9mGvLuyP (frozen, build 33ab5cf4...6319)
+   pool program E7t84KhzNoYonT5UmzYKPVvW3WJKazj2Q34A1fhiCDJs (verified, upgradeable)
+   tx 57Dasi9zfrVkHpNjoVj2pNNpj9b5BswJhda6D2HmgT5npAHYKNNhC29gt5gCAzSWSM8P2CEp86SbtbrKj8DygLed (finalized)
+
+3) check_presale(8bKc...D2B, mainnet-beta)
+   phase: notice ("Not open yet.")
+   token: Yield Lean (YL), 6 decimals, supply 1000000000, Token-2022, mint_authority null, freeze_authority null
+   window: announced 2026-12-17T21:15:25Z, opens 2026-12-21T16:00:00Z, closes 2026-12-28T16:00:00Z,
+           refunds_from_if_not_finalized 2026-12-30T16:00:00Z
+   raise: SOL, raised 0, min 20, max 50, wallet_cap_sol "1", wallet_cap_enforced true,
+          early_finalization false, at_maximum first come first served / waits for scheduled close
+   split: buyers 512820512.820513, pool 487179487.179487, team 0, protocol 0, fee 5% (SOL)
+   fdv: soft 39 SOL, hard 97.5 SOL
+   pool: lean_amm_v2, swap fee 1% (0.75 LP / 0.25 protocol), LP locked permanently,
+         position NFT -> 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+   checks (9/9 ok):
+     launch program frozen; launch bytes == published build 33ab5cf4...6319; mint no authority;
+     mint no freeze; vault covers all announced allocations; permanent initial liquidity lock;
+     no protocol receives part; opening satisfies notice; pinned launch + AMM v2 verified
+   creator_evidence: CreatorCap arithmetic (fixed 1 SOL cap = cumulative allowance guard)
+
+4) review_fair_launch(8bKc...D2B, expected_mint, expected_launcher, require_locked_lp,
+                      require_wallet_cap, require_revoked_authorities, max_opening_fee_bps=100)
+   policy_status: met — expected_mint met, expected_launcher met, require_locked_lp met,
+     require_wallet_cap met, require_revoked_authorities met, max_opening_fee_bps met
+   status: stop (only finding: phase "Not open yet.") ; findings: amm_upgrade review,
+     directory_launch unknown (independent program check not confirmed at that snapshot)
+   snapshot: finalized slot 482752445, sale_sha256 d0b21b19...9c41, mint_sha256 1517889d...104e
+   release matched: CcTZir...LuyP frozen, expected==observed 33ab5cf4...6319
+   funding_balances: announced 1000000000000000 base units == token 1000000000000000;
+     quote 6069120 lamports (rent)
+   token controls: mintAuthority null, freezeAuthority null, permanentDelegate null,
+     transferHook null, transferFee null, extensions [18,19] (metadata pointer + token metadata)
+
+5) get_token(mainnet, mint YL)
+   program TokenzQd..., decimals 6, supply 1000000000000000, mint_authority null,
+   freeze_authority null, permanent_delegate null, transfer_hook null, fee_authority null,
+   flags 786432, warnings []
+
+6) Pages
+   https://leanclient.app/presales/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B  (200)
+   https://proofs.leanclient.app/launch/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B/mainnet  (200)
+
+7) Estado de bounties (pre-anuncio)
+   list_bounties(program=Hex9cp...): available 3 (open, canonical, 0.20 SOL each; vencen 2027-01-16)

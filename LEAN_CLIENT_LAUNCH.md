@@ -193,17 +193,28 @@ Lean Client y remitir a `THREAT_MODEL.md`.
 | Wallet pagadora sin saldo o sin keypair local | Verificar saldo (`0.87975932 SOL` al 2026-12-17) y disponer del keypair de `D1fmKWx…Ga7` antes de `--execute` |
 | Programa mainnet sin upgrade authority | Es una garantía; implica que un bug no se corrige sin programa nuevo → fair launch gradual con cap pequeño |
 
-## Fase 3 — Fair Launch
+## Fase 3 — Fair Launch (ANUNCIADO 2026-12-17)
 
-**Estado 2026-12-17:** parámetros preparados y ensayados en devnet (`FAIR_LAUNCH.md`, MCP Lean
-`https://leanclient.app/mcp` conectado como `lean`, 63 tools). Plan mainnet validado con
-`plan_presale`: `ok: true`, `preview_only: false`, `wallet_cap_available: true`. Ensayo devnet
-real: mint `GqXsCAkS3U8eddBLWaMeeaMRY74NF87jgao4mSct5PCx` y presale
-`CiXMzggFmhyjp9J8YyRnQWfwCyqtGYGMCty6MQodb8Sa` creados y verificados (`check_presale`: 8/8
-checks ok, mint authority y freeze null, LP burned; `logs/devnet-fair-launch-rehearsal.log`).
-**Announce en mainnet pendiente de la confirmación del titular** de los términos propuestos
-(token «Lean Farm» $FARM Token-2022 1e9; raise 20–50 SOL; límite 5 SOL/wallet; ventana
-2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC; Lean AMM v2, LP locked; fee 5 %).
+Términos congelados en mainnet mediante `build_create_token` + `build_announce`, firmados con
+`~/.config/solana/id.json` (tx create `53qgEUvj…D5As`; tx announce `57Dasi9z…gLed`):
+
+* Token **Yield Lean** (`$YL`), Token-2022, 6 decimales, supply 1 000 000 000, metadata bloqueada;
+  mint `HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o`, mint authority y freeze authority `null`.
+* Presale `8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B` (programa de lanzamiento
+  `CcTZirMgNUhuwqC8Z8MjUB1LiW6v7cgrUNym9mGvLuyP`, congelado, build `33ab5cf4…6319`).
+* Ventana: anunciado 2026-12-17T21:15:25Z; abre 2026-12-21T16:00Z; cierra 2026-12-28T16:00Z;
+  refunds si no se finaliza 2026-12-30T16:00Z.
+* Raise SOL 20–50, **límite 1 SOL por wallet aplicado on-chain**, first-come (stop_at_max), sin
+  finalización anticipada; fee 5 %; reparto 512 820 512.820513 YL compradores / 487 179 487.179487
+  YL pool / equipo 0 / protocolo 0; FDV inicial 39–97.5 SOL.
+* Settlement Lean AMM v2 (`E7t84Khz…DCDJs`, upgradeable, verificado), swap fee 1 % (0.75 LP / 0.25
+  protocolo), LP locked, NFT de posición a `2n6a2…cdH9Tq`.
+* `check_presale`: 9/9 checks ok; `review_fair_launch`: `policy_status: met` (6/6 requisitos),
+  `status: stop` solo por fase `notice`; página
+  https://leanclient.app/presales/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B
+* Log: `logs/fair-launch-announce.log`; plan y comunicación: `FAIR_LAUNCH.md`. Saldo tras Announce:
+  0.179392529 SOL. Siguiente: anuncio público D-3, apertura 2026-12-21, `Finalize` tras el cierre
+  (dos pasos en la página de Fair Launch), primera granja con cap pequeño y `verify` en mainnet.
 
 ## Estado (2026-12-17)
 
