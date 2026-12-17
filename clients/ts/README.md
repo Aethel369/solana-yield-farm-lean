@@ -9,8 +9,11 @@ defecto). Incluye un comando `demo` que ejecuta el ciclo completo con mints y cu
 - Node.js 18+ (probado con Node 22) y npm.
 - Una billetera con SOL en el clúster (para rent y fees). Por defecto se usa
   `~/.config/solana/id.json`; puedes indicar otra con `KEYPAIR`.
-- `RPC_URL` (por defecto `https://api.devnet.solana.com`) y `PROGRAM_ID` (por defecto
-  `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi`, el programa de devnet) son opcionales.
+- `RPC_URL` (por defecto `https://api.devnet.solana.com`), `PROGRAM_ID` (por defecto
+  `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi`, el programa de devnet) y `CLUSTER` son opcionales.
+  En mainnet: `RPC_URL=https://api.mainnet-beta.solana.com
+  PROGRAM_ID=Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` (smoke test real en
+  `logs/verify-mainnet-smoke.log`; los enlaces de explorador omiten `cluster=devnet` en mainnet).
 
 ```sh
 cd clients/ts

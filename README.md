@@ -24,6 +24,11 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, authority none, hash `00291c9e…a7185`
   (ver `RESULTADOS - MAINNET.md`); las fases 2–4 (Lean Directory, bounties, fair launch, web)
   quedan pendientes de ejecución con el titular.
+* **Listado en Lean Proofs (2026-12-17):**
+  https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk — Mainnet,
+  «Code matches the Directory», **Frozen** (no upgrade authority recorded), finalized slot
+  482,731,736. Sin proof receipts ni bounties listados todavía. Smoke test del cliente TS en
+  mainnet (demo + show + verify en verde) en `logs/verify-mainnet-smoke.log`.
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,

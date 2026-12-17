@@ -1,0 +1,46 @@
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+RPC https://api.mainnet-beta.solana.com
+programa Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk
+payer 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
+stake mint J2bQsSLVxHZ7W3JLWbov7LEyuQXza6Dmhim1SEccCuss
+reward mint BohCsB8UQaJHHXVneMKgqq5phpGUfKRBouMSyeBg1c2e
+[0] InitializeFarm DYJ8kFSE9m7VEmWwDnwsKSCmkyNRGhDSNpJK96PbfAB1dKx141V2moKcFBGkWVgSHRZU5caXPtWXHiz7hqPNDjt https://explorer.solana.com/tx/DYJ8kFSE9m7VEmWwDnwsKSCmkyNRGhDSNpJK96PbfAB1dKx141V2moKcFBGkWVgSHRZU5caXPtWXHiz7hqPNDjt?cluster=devnet
+    farm 88jTRzdv5eXCPBpxwW37tKgxghpEjwNVL8GRVvfg3nAz presupuesto 3000000
+[1] Deposit 5qifrcLsegQtzywSPYum6ZYbCf5u5nkAe12aRVsssEfandZJeTLT4JMdfwwgTdVqoxN3kh14o95A7VUnC3QAC7j2 https://explorer.solana.com/tx/5qifrcLsegQtzywSPYum6ZYbCf5u5nkAe12aRVsssEfandZJeTLT4JMdfwwgTdVqoxN3kh14o95A7VUnC3QAC7j2?cluster=devnet
+    total 1000000 stake vault 1000000
+Server responded with 429 Too Many Requests.  Retrying after 500ms delay...
+    slot de cosecha 482731953 (stop 482731977)
+[3] Harvest 3amFWMv3F9111UpeWk4U2yjp7myXvviWv6YyFwq5orvv9ZHnBkk3pjgKQNEwVKcjGkpsg4J51HwF7zQVC5iYJCfd https://explorer.solana.com/tx/3amFWMv3F9111UpeWk4U2yjp7myXvviWv6YyFwq5orvv9ZHnBkk3pjgKQNEwVKcjGkpsg4J51HwF7zQVC5iYJCfd?cluster=devnet
+    last 482731956 accW 0 accF 16602069666338596453
+[4] ClaimRewards 32i8V17gZzHQGUsKceUPDkqfCms6HVxMHw1cCVRiUwxvn31tCrzwornMP5mytWFcwYuHXWogeZPWoYEc7dgCGDNg https://explorer.solana.com/tx/32i8V17gZzHQGUsKceUPDkqfCms6HVxMHw1cCVRiUwxvn31tCrzwornMP5mytWFcwYuHXWogeZPWoYEc7dgCGDNg?cluster=devnet
+    cobrado 1799999 paid 1799999
+[2] Withdraw G8rm2YCExqtsm9YyZsqtH4XdLkKutAwAjvvMLtcyv4SYR1qbceefZ8RgTZKqVdzwq3PKpbbaFqu3KWB95Dh8U1j https://explorer.solana.com/tx/G8rm2YCExqtsm9YyZsqtH4XdLkKutAwAjvvMLtcyv4SYR1qbceefZ8RgTZKqVdzwq3PKpbbaFqu3KWB95Dh8U1j?cluster=devnet parcial 400000
+    total 600000
+[5] EmergencyExit 4cFEYYMEZSqLpZEuNsNquxVnLJruwzWfhCNgSEnNfAgRibMeGdNx4wgFte4y9CvdyMJ2Usr9dAiC6hrzZtAZs2yB https://explorer.solana.com/tx/4cFEYYMEZSqLpZEuNsNquxVnLJruwzWfhCNgSEnNfAgRibMeGdNx4wgFte4y9CvdyMJ2Usr9dAiC6hrzZtAZs2yB?cluster=devnet
+    total 0 stake del usuario 1000000
+OK: demo completa
+  farm      88jTRzdv5eXCPBpxwW37tKgxghpEjwNVL8GRVvfg3nAz
+  position  EDziFCqdSfvkQ1tFq6EGc4U8dZNjKGKmLhLJMcVApcHX
+  stake mint J2bQsSLVxHZ7W3JLWbov7LEyuQXza6Dmhim1SEccCuss reward mint BohCsB8UQaJHHXVneMKgqq5phpGUfKRBouMSyeBg1c2e
+  cobrado   1799999 de presupuesto 3000000
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+verify granja 88jTRzdv5eXCPBpxwW37tKgxghpEjwNVL8GRVvfg3nAz — slot 482732020 — posiciones 1
+acc alcanzado   accW 2 accF 9223372036854775806 (accF/S = 0.5000)
+ok   stake vault == total == Σ amounts (vault 0, total 0, Σ amounts 0)
+ok   reward vault >= Σ owed (vault 1200001, Σ owed 699999)
+ok   paid + Σ owed <= presupuesto (paid 1799999 + owed 699999 <= 3000000)
+ok   reward vault + paid == presupuesto (1200001 + 1799999 == 3000000)
+ok   mark <= acc en todas las posiciones (0 posiciones con mark > acc)
+OK: invariantes verificadas on-chain
+bigint: Failed to load bindings, pure JS will be used (try npm run rebuild?)
+granja             88jTRzdv5eXCPBpxwW37tKgxghpEjwNVL8GRVvfg3nAz
+autoridad (PDA)    9oQwaY7uGs4YehKRa442erPGkgTXz1jiNeyhNzjK9it5
+stake vault        yp87WfQavqapeq23Uc7x72jr81ZYdwgdUr3iTJTDmQT saldo 0
+reward vault       AA6K4s78hUTK36hm9LQqf7swGCTRzowVuaQoUzzoXFqz saldo 1200001
+rate / start / stop 100000 482731947 482731977
+slot actual        482732144
+last / total / paid 482731972 0 1799999
+accW / accF        2 9223372036854775806
+presupuesto        3000000
+invariante stake   OK
+invariante reward  OK

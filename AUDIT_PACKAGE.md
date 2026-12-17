@@ -145,6 +145,13 @@ Token-2022 con extensiones sólo de metadatos/grupos). Evidencia:
 * **Fuera de alcance:** auditoría del compilador `lean-svm`/Lean 4.36.0 (cadena de confianza),
   riesgos de la blockchain Solana y ejecución de `scripts/finalize.sh --execute` por un tercero
   (el keypair del programa no está en el repo).
-* **Estado del despliegue:** devnet con el binario `00291c9e…a7185`; mainnet con Program ID
-  `Hex9cp…CGBk` (aún no desplegado al 2026-12-17). El waiver `AUDIT_CLEARED` (local) refleja la
-  ruta de bug bounty + fair launch, no una auditoría externa.
+* **Estado del despliegue:** devnet con el binario `00291c9e…a7185`; **mainnet desplegado el
+  2026-12-17** con Program ID `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, authority none, hash
+  on-chain `00291c9e…a7185` verificado (`RESULTADOS - MAINNET.md`), y listado en Lean Proofs:
+  https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk (Frozen, code
+  matches the Directory; sin bounties ni proof receipts al 2026-12-17). Bounties en
+  https://proofs.leanclient.app/bounties — pendientes de financiar (requiere wallet ≥0.1 SOL
+  firmando en `leanclient.app/bounties/post`; la wallet `2n6a2…cdH9Tq` quedó en ~0.040 SOL y
+  `D1fmKWx…Ga7` con 0.8797 SOL no tiene keypair local). El waiver `AUDIT_CLEARED` (local) refleja
+  la ruta de bug bounty + fair launch, no una auditoría externa. Smoke test del cliente TS en
+  mainnet (`demo`, `show`, `verify` en verde) en `logs/verify-mainnet-smoke.log`.

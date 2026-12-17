@@ -81,6 +81,18 @@ Si el hash no coincide o la authority no es nula: detener el lanzamiento y revis
 
 ## Fase 2 — Registro y bug bounty en Lean Client
 
+**Estado 2026-12-17:** programa listado en
+https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk (Mainnet,
+«Code matches the Directory», **Frozen** sin upgrade authority, finalized slot 482,731,736).
+La ficha aún no tiene bounties ni proof receipts. MCP Lean conectado en Hermes (`leanclient`,
+`https://proofs.leanclient.app/mcp`, 8 tools): `check_eligibility(2n6a2…cdH9Tq)` →
+`eligible: true`, `posting_enabled: true`, `minimum_sol_lamports: 100000000` (0.1 SOL);
+`list_bounties(program=Hex9cp…CGBk)` → `available: 0`. Publicar bounties se hace firmando en
+https://leanclient.app/bounties/post con una wallet ≥0.1 SOL; bloqueo actual: `2n6a2…cdH9Tq`
+quedó en ~0.040 SOL y `D1fmKWx…Ga7` (0.8797 SOL) no tiene keypair en el equipo. Decisión
+pendiente del titular: (a) fondear `2n6a2…` o importar el keypair de `D1fmKWx…Ga7` y financiar
+3 bounties de alta prioridad a 0.25 SOL (0.75 SOL) o las 6 propiedades a 1 SOL (6 SOL).
+
 El Lean Directory lee del programa tres hechos: si el código puede cambiar (upgrade authority),
 si el bytecode on-chain coincide con el build reproducido, y qué propiedades están probadas. Al
 listar `Hex9cp…CGBk` debe mostrar: authority none, `bytecode == build` (hash `00291c9e…a7185`) y
@@ -166,5 +178,8 @@ Lean Client y remitir a `THREAT_MODEL.md`.
 
 Fase 0 y Fase 1 completadas: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` está en mainnet,
 authority `none`, hash `00291c9e…a7185` y dataLen 20 672 (ver `RESULTADOS - MAINNET.md`).
-Siguientes pasos (titular): listar el programa en `proofs.leanclient.app` y financiar bounties
-(Fase 2), anunciar el fair launch (Fase 3) y abrir la web después (Fase 4).
+Fase 2 parcial: programa listado en Lean Proofs (Frozen, «Code matches the Directory»); faltan
+los bounties por financiar (requiere wallet ≥0.1 SOL con keypair; ver Fase 2). Smoke test del
+cliente TS en mainnet completado (`demo` + `show` + `verify` en verde; enlace de explorador
+corregido para mainnet). Siguientes pasos (titular): fondear bounties (Fase 2), congelar
+tokenomics y anunciar el fair launch (Fase 3) y abrir la web después (Fase 4).

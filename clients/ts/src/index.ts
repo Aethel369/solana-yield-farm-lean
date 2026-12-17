@@ -110,7 +110,8 @@ async function send(
 }
 
 function explorer(sig: string): string {
-  return `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
+  const q = RPC_URL.includes("mainnet") ? "" : "?cluster=devnet";
+  return `https://explorer.solana.com/tx/${sig}${q}`;
 }
 
 // ---------------------------------------------------------------- estado
