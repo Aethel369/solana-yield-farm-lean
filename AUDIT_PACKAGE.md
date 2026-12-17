@@ -145,6 +145,12 @@ Token-2022 con extensiones sólo de metadatos/grupos). Evidencia:
 * **Fuera de alcance:** auditoría del compilador `lean-svm`/Lean 4.36.0 (cadena de confianza),
   riesgos de la blockchain Solana y ejecución de `scripts/finalize.sh --execute` por un tercero
   (el keypair del programa no está en el repo).
+* **Bounties publicados el 2026-12-17 (0.20 SOL brutos cada uno; 0.19 SOL netos al ganador; vencen
+  2027-01-16; vaults canónicos con preflight `ok`, sujeto `model`, flags `["NO_SANITY"]`):**
+  [solvencia de recompensas](https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF),
+  [solvencia de stake](https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy),
+  [salida garantizada](https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd).
+  Paquetes y hashes en `bounties/README.md` y `logs/bounty-statements.log`.
 * **Estado del despliegue:** devnet con el binario `00291c9e…a7185`; **mainnet desplegado el
   2026-12-17** con Program ID `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, authority none, hash
   on-chain `00291c9e…a7185` verificado (`RESULTADOS - MAINNET.md`), y listado en Lean Proofs:

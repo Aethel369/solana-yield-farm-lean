@@ -27,8 +27,13 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
 * **Listado en Lean Proofs (2026-12-17):**
   https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk — Mainnet,
   «Code matches the Directory», **Frozen** (no upgrade authority recorded), finalized slot
-  482,731,736. Sin proof receipts ni bounties listados todavía. Smoke test del cliente TS en
-  mainnet (demo + show + verify en verde) en `logs/verify-mainnet-smoke.log`.
+  482,731,736. Smoke test del cliente TS en mainnet (demo + show + verify en verde) en
+  `logs/verify-mainnet-smoke.log`.
+* **Bounties financiados (2026-12-17, 0.20 SOL cada uno, plazo 30 días hasta 2027-01-16):**
+  * Solvencia de recompensas — https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+  * Solvencia de stake — https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+  * Salida garantizada — https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+  Los paquetes exactos y la evidencia están en `bounties/README.md` y `logs/bounty-statements.log`.
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
@@ -339,6 +344,7 @@ DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-audi
 MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (ruta bug bounty + fair launch, wallet pagadora)
 AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete y cambio de ruta a Lean Client
 RESULTADOS - MAINNET.md    evidencia del despliegue inmutable en mainnet (hashes, authority none, txs)
+bounties/                  paquetes exactos de los 3 enunciados financiados en Lean Proof Market y sus URLs
 .github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so

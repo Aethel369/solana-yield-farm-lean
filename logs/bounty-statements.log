@@ -1,0 +1,53 @@
+== Bounties Lean Proof Market — Lean Farm (2026-12-17) ==
+program Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk
+build   00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+market  AE7m5Xh5aSFEBLsxV2Jukm87yswsC7QnNAt8iSvLkJEj
+config  FoLVhzvueKk3xpR9VbmbfhmkVwzEYwh1Y17s11ADEPVW
+env     lean-4.36.0-kit-0.2.0 (2b3627611d0984189b16cce3d4f8d73b5dab4292b07a54ca729686cb32330c85)
+sponsor 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq reward 0.20 SOL each
+
+[P1] Lean Farm — Solvencia de recompensas (modelo)
+statement_hash 15011696b9861a1833b0afadbb7ab4d8360504347a4d89667ce8d6b526d83d55
+preflight      301cd8d27759e0b7f6278cdc14e5e6c640d28177a9161747c7967587f2b44912 (ok, subject=model, flags=["NO_SANITY"])
+vault          7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+page           https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+post_tx        33TP13f8oNp86XbG8a69PLCJV7Sx9km2KQpYyddxcY6ggDiyCGDAiiAYoHTwQiGL68Z4w5Fi8TSo5ArtvLDFK4UM
+expires_at     1800131347 (2027-01-16T20:29:07Z)
+Bounty.lean:
+  import Bounty.Model
+  open YieldFarm.Model
+  def Bounty.Target : Prop := ∀ f : Farm, Reach f → sumOwed f ≤ f.rewardVault
+kernel print:
+  def Bounty.Target : Prop := forall (f : YieldFarm.Model.Farm), YieldFarm.Model.Reach f → LE.le (YieldFarm.Model.sumOwed f) (YieldFarm.Model.Farm.rewardVault f)
+
+[P2] Lean Farm — Solvencia de stake (modelo)
+statement_hash 3e9469a0feaf91e3e3260040eaa647ce66df3f52e7294801fef2da67718a553a
+preflight      9f276d8e53ffc1545fcfe924143f23ed04d236d15fd073278d5c51487ee3787c (ok, subject=model, flags=["NO_SANITY"])
+vault          dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+page           https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+post_tx        26SP7F7QhWMng8Tt4AGwDAzAaJ5z6UE1YsejRwaGNd44dMedKgTrCp74d8aBBSc8X61Bfh1TED1Xn97fkJQAn4yv
+expires_at     1800131350 (2027-01-16T20:29:10Z)
+Bounty.lean:
+  import Bounty.Model
+  open YieldFarm.Model
+  def Bounty.Target : Prop := ∀ f : Farm, Reach f → sumAmt f.positions ≤ f.stakeVault
+
+[P3] Lean Farm — Salida garantizada (modelo)
+statement_hash 41a52aa6f28f33a2918b6782086e10bb8ffd4bc4ab17f28adabf64c6cdf93f85
+preflight      4431e156837ff6f05171d8aebcb55665ce8f63576028b0876e8817e0632d4e09 (ok, subject=model, flags=["NO_SANITY"])
+vault          BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+page           https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+post_tx        4tHukMm1xYJkyLwHFWrAxiTLTcYxhErUpDbuhQ5MmP8Yp5mkwdCo4sLgnmedfAbexGappH8dW7jigUhjbpxnjfo
+expires_at     1800131352 (2027-01-16T20:29:12Z)
+Bounty.lean:
+  import Bounty.Model
+  open YieldFarm.Model
+  def Bounty.Target : Prop :=
+    ∀ (f f' : Farm) (i out : Nat) (p : Pos), get? f.positions i = some p → emergencyExit f i = some (f', out) →
+    out = p.amount ∧ f'.acc = f.acc ∧ f'.last = f.last ∧ f'.paid = f.paid ∧
+    f'.total = f.total - p.amount ∧ f'.stakeVault = f.stakeVault - p.amount ∧
+    get? f'.positions i = some { p with amount := 0 }
+
+== Verificación MCP (list_bounties) ==
+available: 3, canonical: true, listed: true, preflight: ok, subject: model,
+reward: {token SOL, gross 0.2, fee 0.01, winner 0.19}, accounts_verified: true.

@@ -81,17 +81,36 @@ Si el hash no coincide o la authority no es nula: detener el lanzamiento y revis
 
 ## Fase 2 — Registro y bug bounty en Lean Client
 
-**Estado 2026-12-17:** programa listado en
+**Estado 2026-12-17 (COMPLETADA):** programa listado en
 https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk (Mainnet,
-«Code matches the Directory», **Frozen** sin upgrade authority, finalized slot 482,731,736).
-La ficha aún no tiene bounties ni proof receipts. MCP Lean conectado en Hermes (`leanclient`,
-`https://proofs.leanclient.app/mcp`, 8 tools): `check_eligibility(2n6a2…cdH9Tq)` →
-`eligible: true`, `posting_enabled: true`, `minimum_sol_lamports: 100000000` (0.1 SOL);
-`list_bounties(program=Hex9cp…CGBk)` → `available: 0`. Publicar bounties se hace firmando en
-https://leanclient.app/bounties/post con una wallet ≥0.1 SOL; bloqueo actual: `2n6a2…cdH9Tq`
-quedó en ~0.040 SOL y `D1fmKWx…Ga7` (0.8797 SOL) no tiene keypair en el equipo. Decisión
-pendiente del titular: (a) fondear `2n6a2…` o importar el keypair de `D1fmKWx…Ga7` y financiar
-3 bounties de alta prioridad a 0.25 SOL (0.75 SOL) o las 6 propiedades a 1 SOL (6 SOL).
+«Code matches the Directory», **Frozen** sin upgrade authority, finalized slot 482,731,736) y
+**3 bounties financiados** con 0.20 SOL brutos cada uno (0.19 SOL netos al ganador; fee 0.05 SOL
+por bounty pagada en el reparto; rent 0.00412032 SOL por vault; plazo 30 días, vencimiento
+2027-01-16; refund de lo no ganado tras gracia de 7 días):
+
+| Propiedad | Vault canónico | Statement hash | Post tx |
+|---|---|---|---|
+| Solvencia de recompensas (`sumOwed f ≤ f.rewardVault`) | `7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF` | `15011696…83d55` | `33TP13f8…FK4UM` |
+| Solvencia de stake (`sumAmt f.positions ≤ f.stakeVault`) | `dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpjtDy` | `3e9469a0…a553a` | `26SP7F7Q…n4yv` |
+| Salida garantizada (EmergencyExit devuelve el stake exacto) | `BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd` | `41a52aa6…93f85` | `4tHukMm1…jfo` |
+
+Preflight del checker: `ok`, sujeto `model`, flags `["NO_SANITY"]`, build `00291c9e…a7185`,
+entorno `lean-4.36.0-kit-0.2.0`. Verificado con el MCP Lean (`list_bounties`: `available: 3`;
+`get_bounty`: `state: open`, `listed: true`, `canonical: true`, `statement_verified: true`,
+`accounts_verified: true`, `preflight: ok`). Paquetes exactos en `bounties/` (P1, P2, P3) y
+`logs/bounty-statements.log`. Publicación: transacción canónica del mercado
+(`M.postCanonical`: transfer rent + `Post` + transfer del premio, 3 instrucciones, firmante
+único el sponsor `2n6a2…cdH9Tq`), equivalente exacto de `leanclient.app/bounties/post`; saldo
+sponsor 0.790264025 → 0.177843069 SOL (0.6124 SOL en los 3 premios+rents y fees).
+
+Los bounties piden proofs **independientes** sobre `YieldFarm/Model.lean` (copia sin cambios de
+`Bounty/Model.lean`); los teoremas del repo (`reach_solvent_rewards`, `reach_solvent_stake`,
+`exit_pays_stake`) no se incluyen en el paquete. Siguiente: fair launch (Fase 3) con los
+bounties visibles como señal de verificación externa.
+
+MCP Lean conectado en Hermes (`leanclient`, `https://proofs.leanclient.app/mcp`, 8 tools):
+`check_eligibility(2n6a2…cdH9Tq)` → `eligible: true`, `posting_enabled: true`,
+`minimum_sol_lamports: 100000000` (0.1 SOL).
 
 El Lean Directory lee del programa tres hechos: si el código puede cambiar (upgrade authority),
 si el bytecode on-chain coincide con el build reproducido, y qué propiedades están probadas. Al
@@ -178,8 +197,9 @@ Lean Client y remitir a `THREAT_MODEL.md`.
 
 Fase 0 y Fase 1 completadas: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` está en mainnet,
 authority `none`, hash `00291c9e…a7185` y dataLen 20 672 (ver `RESULTADOS - MAINNET.md`).
-Fase 2 parcial: programa listado en Lean Proofs (Frozen, «Code matches the Directory»); faltan
-los bounties por financiar (requiere wallet ≥0.1 SOL con keypair; ver Fase 2). Smoke test del
-cliente TS en mainnet completado (`demo` + `show` + `verify` en verde; enlace de explorador
-corregido para mainnet). Siguientes pasos (titular): fondear bounties (Fase 2), congelar
-tokenomics y anunciar el fair launch (Fase 3) y abrir la web después (Fase 4).
+Fase 2 completada (2026-12-17): programa listado en Lean Proofs (Frozen, «Code matches the
+Directory») y 3 bounties canónicos financiados con 0.20 SOL cada uno (vaults `7QgEKEs…mhCF`,
+`dnYd4XG…itDy`, `BgzLfjr…2LRd`; `available: 3` vía MCP). Smoke test del cliente TS en mainnet
+completado (`demo` + `show` + `verify` en verde; enlace de explorador corregido para mainnet).
+Siguientes pasos (titular): congelar tokenomics y anunciar el fair launch (Fase 3) y abrir la web
+después (Fase 4). Saldo sponsor tras bounties: 0.177843069 SOL.
