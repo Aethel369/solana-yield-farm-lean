@@ -41,3 +41,21 @@ Solución (para quien tome un bounty): probar el `Bounty.Target` en `Solution.le
 `YieldFarm/Theorems.lean` del repo (`reach_solvent_rewards`, `reach_solvent_stake`,
 `exit_pays_stake`) como referencia del enunciado, pero no se incluyen en el paquete para que la
 prueba sea independiente.
+
+## Resolución (2026-12-17)
+
+Los tres bounties fueron **resueltos y pagados** el mismo día (`state: closed`, `how: released`,
+`listed: false`; por eso `list_bounties` ya devuelve `available: 0`). Evidencia en
+`logs/bounty-resolutions.log`; resumen (`/api/bounties?program=Hex9cp…CGBk`):
+
+| Bounty | Vault | Cerrado (UTC) | Premio | Fee | Tx de pago | Prover |
+|---|---|---|---|---|---|---|
+| Solvencia de recompensas (modelo) | `7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF` | 2026-12-17T20:57:40Z | 0.19 SOL | 0.01 | `5uh1sSDUvaxKsdwk7bdDoAjXcSCcpboqtgnkm7bduv1mpZFzF9PAzsXcbk3NCwaGhuEmgakx6ZuwWhSX7SjajJ3B` | `AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP` |
+| Solvencia de stake (modelo) | `dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy` | 2026-12-17T20:45:21Z | 0.19 SOL | 0.01 | `3PwJbdF811pZEHTjaEa7L2NjW9qYWAMNhRWvVq22sEy4UQoiCQop7tmfagsi2Kmqic7eUwvxMSNsm5yTgCmo48Xk` | `AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP` |
+| Salida garantizada (modelo) | `BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd` | 2026-12-17T20:43:30Z | 0.19 SOL | 0.01 | `5MipddV3mFcXnCJc3usMuYNS8CDYwvhPELXug71RVvxQsPJg382fydMK9nrrsSCuauJCptH6rG4MUEGrXAfjJShm` | `AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP` |
+
+Cada bounty recibió 2 submissions del mismo prover: la primera fue rechazada por el checker
+(las dos primeras: «no theorem Solution.target»; la tercera: recursión del kernel en la línea 57
+sin `set_option maxRecDepth`) y la segunda fue aceptada (`verdict: accepted`) y pagada.
+`verdict_hash` aceptados: P1 `fe88d4a9…57d1`, P2 `b6c6b120…65e9`, P3 `5c5151f3…bc3f`. El
+ganador cobró 0.57 SOL en total; la plataforma 0.03 SOL de fee.

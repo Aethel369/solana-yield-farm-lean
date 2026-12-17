@@ -1,0 +1,34 @@
+== Bounties de Lean Farm resueltos (mainnet) — 2026-12-17 ==
+list_bounties(program=Hex9cp…CGBk) -> available 0 (los resueltos no se listan; listed false)
+/api/bounties?program=Hex9cp…CGBk -> 3 entradas state closed, how released
+
+Lean Farm — Solvencia de recompensas (modelo)
+  vault 7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+  closed 2026-12-17T20:57:40Z how released; paid 190000000 lamports (0.19 SOL), fee 10000000 (0.01 SOL)
+  close_tx 5uh1sSDUvaxKsdwk7bdDoAjXcSCcpboqtgnkm7bduv1mpZFzF9PAzsXcbk3NCwaGhuEmgakx6ZuwWhSX7SjajJ3B
+  winner/prover AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP
+  winning submission index 1 tx 2hjPdTc23Tkd6xAc87TKbpCBJBgWpbR34SrqQzkDDmAdz42zBMPmkPgLMTtCqFdT2opavqCoPjeEpBDRPbRfu4jP archive_sha256 64b8bcd0c954414a0eb91ee73212a0a8616561944682485c29ac4c2054212a13
+  verdict_hash fe88d4a99c7fb3a548fd88b7924f7b07cff2382726f069fb72ec0e81a98a57d1 result accepted
+  primera submission index 0: rejected — build: Solution.lean:57:16: (kernel) deep recursion detected, use `set_option maxRecDepth <num>` to increase the limit
+
+Lean Farm — Solvencia de stake (modelo)
+  vault dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+  closed 2026-12-17T20:45:21Z how released; paid 190000000 lamports (0.19 SOL), fee 10000000 (0.01 SOL)
+  close_tx 3PwJbdF811pZEHTjaEa7L2NjW9qYWAMNhRWvVq22sEy4UQoiCQop7tmfagsi2Kmqic7eUwvxMSNsm5yTgCmo48Xk
+  winner/prover AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP
+  winning submission index 1 tx 5YDRHsPM7y4dQzm8ZbshTh1qXn8CMDkRYhfqi9PSuJr3cHK1YAjeksbUYRXWBamCMPXQJHeDyeaFnyx9fH3PmBU3 archive_sha256 ba795b4e31cb635c734ed1970505feebc6cd6f6232135ab2079f5f12fe4c430b
+  verdict_hash b6c6b120f13d078c70927484fc586c4dda33032ff9ca888ffa0c4880232665e9 result accepted
+  primera submission index 0: rejected — compare: reject: no theorem Solution.target
+
+Lean Farm — Salida garantizada (modelo)
+  vault BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+  closed 2026-12-17T20:43:30Z how released; paid 190000000 lamports (0.19 SOL), fee 10000000 (0.01 SOL)
+  close_tx 5MipddV3mFcXnCJc3usMuYNS8CDYwvhPELXug71RVvxQsPJg382fydMK9nrrsSCuauJCptH6rG4MUEGrXAfjJShm
+  winner/prover AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP
+  winning submission index 1 tx 5SVTzYdk2RAPzeqjUELX8i7quLzqj5PftyEaQTKpx2Zi86XR9jh3r1jZkbzH8G9UisYt4UR6CZ54oQqWdqMAU7Ng archive_sha256 b6a3aa36198c56c39f14d4dacc6e4d13c9dc6d3cfab61a6776d87a51e2605667
+  verdict_hash 5c5151f3c5b956df615cc19aa32ceb20fce5377f4a0e8a53ff6884d2cd65bc3f result accepted
+  primera submission index 0: rejected — compare: reject: no theorem Solution.target
+
+Cada bounty recibió 2 submissions del mismo prover; la primera rechazada por el checker y
+la segunda aceptada y pagada. Total pagado a AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP:
+0.57 SOL (0.19 x 3); fee de plataforma 0.03 SOL.
