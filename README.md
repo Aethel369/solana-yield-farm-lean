@@ -34,6 +34,10 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   * Solvencia de stake — https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
   * Salida garantizada — https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
   Los paquetes exactos y la evidencia están en `bounties/README.md` y `logs/bounty-statements.log`.
+* **Fair Launch (Fase 3, preparada 2026-12-17):** términos propuestos y ensayados en devnet en
+  `FAIR_LAUNCH.md` (nuevo token $FARM Token-2022, 1e9 supply; raise 20–50 SOL; límite 5 SOL por
+  wallet; ventana 2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC; settlement Lean AMM v2 con LP
+  bloqueada; fee 5 % de plataforma). **Announce en mainnet pendiente de confirmación del titular.**
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
@@ -345,6 +349,7 @@ MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (ruta bug bounty +
 AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete y cambio de ruta a Lean Client
 RESULTADOS - MAINNET.md    evidencia del despliegue inmutable en mainnet (hashes, authority none, txs)
 bounties/                  paquetes exactos de los 3 enunciados financiados en Lean Proof Market y sus URLs
+FAIR_LAUNCH.md             Fase 3: términos del Fair Launch, ensayo devnet, secuencia mainnet, anuncio y primera granja
 .github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so

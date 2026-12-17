@@ -193,6 +193,18 @@ Lean Client y remitir a `THREAT_MODEL.md`.
 | Wallet pagadora sin saldo o sin keypair local | Verificar saldo (`0.87975932 SOL` al 2026-12-17) y disponer del keypair de `D1fmKWx…Ga7` antes de `--execute` |
 | Programa mainnet sin upgrade authority | Es una garantía; implica que un bug no se corrige sin programa nuevo → fair launch gradual con cap pequeño |
 
+## Fase 3 — Fair Launch
+
+**Estado 2026-12-17:** parámetros preparados y ensayados en devnet (`FAIR_LAUNCH.md`, MCP Lean
+`https://leanclient.app/mcp` conectado como `lean`, 63 tools). Plan mainnet validado con
+`plan_presale`: `ok: true`, `preview_only: false`, `wallet_cap_available: true`. Ensayo devnet
+real: mint `GqXsCAkS3U8eddBLWaMeeaMRY74NF87jgao4mSct5PCx` y presale
+`CiXMzggFmhyjp9J8YyRnQWfwCyqtGYGMCty6MQodb8Sa` creados y verificados (`check_presale`: 8/8
+checks ok, mint authority y freeze null, LP burned; `logs/devnet-fair-launch-rehearsal.log`).
+**Announce en mainnet pendiente de la confirmación del titular** de los términos propuestos
+(token «Lean Farm» $FARM Token-2022 1e9; raise 20–50 SOL; límite 5 SOL/wallet; ventana
+2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC; Lean AMM v2, LP locked; fee 5 %).
+
 ## Estado (2026-12-17)
 
 Fase 0 y Fase 1 completadas: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` está en mainnet,
