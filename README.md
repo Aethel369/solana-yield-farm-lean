@@ -9,15 +9,21 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
 
 * **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 672 bytes, `build/yield_farm.so`,
   SHA-256 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`)
+* **Mainnet (2026-12-17):** `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` (ProgramData
+  `AoeXu1TCNvMEJRaJwx9yYjHCdPHd1PHeCXZLC9njCJVF`), **upgrade authority: none** (`--final`,
+  slot 482693757), 20 672 bytes, hash on-chain verificado idéntico a `build/yield_farm.so`:
+  `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`. Evidencia en
+  `RESULTADOS - MAINNET.md`; tx de despliegue `2T11pRTB…16x87ss`, tx de revocación `2w7TdL9U…FGKSDin`.
 * **Ruta de lanzamiento (2026-12-17): bug bounty Lean Client + Lean Fair Launch** — la verificación
   externa deja de ser una auditoría tradicional y pasa a ser un bug bounty formal en
   [proofs.leanclient.app/bounties](https://proofs.leanclient.app/bounties) (Lean Proof Market:
   proofs en Lean financiados en SOL/$LEAN) y un **Fair Launch** en el
   [Lean Directory](https://proofs.leanclient.app) (pre-publicación del código, recaudación a precio
   único y settlement de liquidez). Fases, propiedades financiadas, términos del fair launch,
-  comunicación y riesgos en `LEAN_CLIENT_LAUNCH.md`. Mainnet (Program ID
-  `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, wallet pagadora `D1fmKWx…Ga7`) aún no está
-  desplegado: falta el keypair de la pagadora en el equipo (saldo verificado: `0.87975932 SOL`).
+  comunicación y riesgos en `LEAN_CLIENT_LAUNCH.md`. Mainnet desplegado el 2026-12-17: Program ID
+  `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, authority none, hash `00291c9e…a7185`
+  (ver `RESULTADOS - MAINNET.md`); las fases 2–4 (Lean Directory, bounties, fair launch, web)
+  quedan pendientes de ejecución con el titular.
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
@@ -327,6 +333,7 @@ LEAN_CLIENT_LAUNCH.md      ruta de lanzamiento: fases, bounty (propiedades y mon
 DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-auditoría
 MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (ruta bug bounty + fair launch, wallet pagadora)
 AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete y cambio de ruta a Lean Client
+RESULTADOS - MAINNET.md    evidencia del despliegue inmutable en mainnet (hashes, authority none, txs)
 .github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so

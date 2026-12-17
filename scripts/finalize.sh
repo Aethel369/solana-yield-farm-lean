@@ -84,7 +84,7 @@ if [ "$SHOW_STATUS" -ne 0 ]; then
   ACTION="deploy"
 else
   echo "$SHOW_JSON"
-  AUTHORITY="$(printf '%s' "$SHOW_JSON" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("authority") or "")')"
+  AUTHORITY="$(printf '%s' "$SHOW_JSON" | python3 -c 'import sys,json; a=json.load(sys.stdin).get("authority"); print("" if a in (None,"","none","null") else a)')"
   echo "authority: ${AUTHORITY:-(ninguna)}"
   if [ -z "$AUTHORITY" ]; then
     echo "OK: el programa ya no tiene upgrade authority (inmutable). No hay nada que hacer."
@@ -150,7 +150,7 @@ fi
 echo "== 6. verificación posterior =="
 SHOW_AFTER="$(solana program show --output json "$PROGRAM_ID" --url "$CLUSTER")"
 echo "$SHOW_AFTER"
-AUTH_AFTER="$(printf '%s' "$SHOW_AFTER" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("authority") or "")')"
+AUTH_AFTER="$(printf '%s' "$SHOW_AFTER" | python3 -c 'import sys,json; a=json.load(sys.stdin).get("authority"); print("" if a in (None,"","none","null") else a)')"
 if [ -n "$AUTH_AFTER" ]; then
   echo "ERROR: el programa sigue teniendo authority ($AUTH_AFTER)" >&2
   exit 1

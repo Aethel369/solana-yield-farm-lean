@@ -27,30 +27,39 @@ externa se sustituye por el waiver de bug bounty + fair launch (`AUDIT_CLEARED`,
 - [x] Saldo de la wallet pagadora verificado en mainnet:
       `solana balance D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7 --url mainnet` →
       `0.87975932 SOL` (≥ 0.1 SOL recomendado; rent de 20 672 bytes = `0.05356 SOL`).
-- [ ] Keypair de la wallet pagadora `D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7` disponible en
-      disco para firmar. **Bloqueo actual:** en este equipo sólo están
-      `keys/mainnet-yield_farm-keypair.json` (`Hex9cp…CGBk`), `keys/yield_farm-keypair.json`
-      (devnet `GRdQaryk…APigi`) y `~/.config/solana/id.json` (`2n6a2sv6…cdH9Tq`, 0 SOL en
-      mainnet). Sin el keypair de la pagadora no se puede firmar la transacción de despliegue.
+- [x] Wallet pagadora con fondos y keypair: se usó `~/.config/solana/id.json`
+      (`2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq`, 0.1 SOL) como `--payer`; la wallet
+      `D1fmKWx…Ga7` (0.87975932 SOL) no se usó porque su keypair no está en el equipo.
 - [x] `AUDIT_CLEARED` creado con la política de bug bounty + fair launch (archivo local, no
       commiteado para no alterar el árbol congelado).
 - [x] `AUDIT_CONTRACT_SCOPE.md`, `AUDIT_PACKAGE.md`, `README.md`, `MAINNET_CHECKLIST.md`,
       `THREAT_MODEL.md` y `AUDIT_CONTACT_LOG.md` actualizados a la ruta Lean Client.
 - [x] `scripts/finalize.sh` acepta `--payer <keypair|pubkey>` y `PAYER_KEYPAIR` (fee payer en
       `deploy`, firmante en `set-upgrade-authority`), y verifica que el keypair local coincide
-      con la pubkey pagadora esperada.
+      con la pubkey pagadora esperada. Corregido además el parser de `authority` para tratar el
+      literal `"none"` del JSON de mainnet como autoridad revocada.
 
-## Fase 1 — Despliegue en mainnet
+## Fase 1 — Despliegue en mainnet (COMPLETADO 2026-12-17)
 
-Con la wallet fondeada y el keypair de la pagadora disponible:
+Estado real: programa `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` desplegado con `--final`
+(ProgramData `AoeXu1TCNvMEJRaJwx9yYjHCdPHd1PHeCXZLC9njCJVF`, authority `none`, dataLen 20 672,
+lastDeploySlot 482693757), hash on-chain `00291c9e…a7185` idéntico al local. Saldo pagadora:
+0.1 → 0.045771825 SOL. Detalle, txs y salidas reales en `RESULTADOS - MAINNET.md`.
+
+Comando usado:
 
 ```bash
 cd ~/lean-yield-farm
 ./scripts/finalize.sh --execute --cluster mainnet \
   --program-id Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk \
   --program-key keys/mainnet-yield_farm-keypair.json \
-  --payer /ruta/al/keypair-de-D1fmKWx.pub
+  --payer ~/.config/solana/id.json
 ```
+
+Nota: el deploy creó el programa pero el paso `set-upgrade-authority --final` falló una vez con
+`RPC response error -32002: Transaction simulation failed` (transitorio); el reintento manual
+`solana program set-upgrade-authority Hex9cp…CGBk --final --keypair ~/.config/solana/id.json
+--url mainnet` revocó la authority (tx `2w7TdL9U…FGKSDin`, slot 482693828).
 
 `--payer` también acepta la pubkey (`--payer D1fmKWx…Ga7`): en ese caso el keypair se toma de
 `--keypair`, `PAYER_KEYPAIR` o `~/.config/solana/id.json` y el script exige que su pubkey coincida.
@@ -153,11 +162,9 @@ Lean Client y remitir a `THREAT_MODEL.md`.
 | Wallet pagadora sin saldo o sin keypair local | Verificar saldo (`0.87975932 SOL` al 2026-12-17) y disponer del keypair de `D1fmKWx…Ga7` antes de `--execute` |
 | Programa mainnet sin upgrade authority | Es una garantía; implica que un bug no se corrige sin programa nuevo → fair launch gradual con cap pequeño |
 
-## Estado de bloqueo (2026-12-17)
+## Estado (2026-12-17)
 
-`./scripts/finalize.sh --dry-run --cluster mainnet --program-id Hex9cp…CGBk --program-key
-keys/mainnet-yield_farm-keypair.json --payer D1fmKWx…Ga7` confirma: hash local
-`00291c9e…a7185` OK, el programa no existe aún en mainnet, y falla en la comprobación de pagadora
-porque el keypair por defecto (`~/.config/solana/id.json`) es `2n6a2…cdH9Tq`, no `D1fmKWx…Ga7`.
-Falta exclusivamente el keypair de la wallet pagadora (o fondear `2n6a2…` si se prefiere esa
-wallet). Con ello, el despliegue es un comando.
+Fase 0 y Fase 1 completadas: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` está en mainnet,
+authority `none`, hash `00291c9e…a7185` y dataLen 20 672 (ver `RESULTADOS - MAINNET.md`).
+Siguientes pasos (titular): listar el programa en `proofs.leanclient.app` y financiar bounties
+(Fase 2), anunciar el fair launch (Fase 3) y abrir la web después (Fase 4).

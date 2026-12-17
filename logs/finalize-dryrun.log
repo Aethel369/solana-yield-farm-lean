@@ -1,4 +1,4 @@
-== finalize 2026-12-17T17:12:25Z cluster=devnet program=GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi execute=0 ==
+== finalize 2026-12-17T17:45:06Z cluster=devnet program=GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi execute=0 ==
 == 1. hash local ==
 build/yield_farm.so: La suma coincide
 local: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
@@ -14,7 +14,7 @@ local: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
 }
 authority: 2n6a2sv67QWaCteydvsAfQEHfPriYQepTCTg9XcdH9Tq
 == 3. el binario desplegado coincide con el local ==
-Wrote program to /home/aethel117/.hermes/profiles/hermes-t3-control/cache/scratch/deployed-yield-farm.6R4bJR.so
+Wrote program to /home/aethel117/.hermes/profiles/hermes-t3-control/cache/scratch/deployed-yield-farm.caKxXO.so
 desplegado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
 OK: hash desplegado == hash local
 == 4. el firmante es la upgrade authority ==

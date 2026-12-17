@@ -1,0 +1,16 @@
+== finalize 2026-12-17T17:44:45Z cluster=mainnet program=Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk execute=1 ==
+== 1. hash local ==
+build/yield_farm.so: La suma coincide
+local: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+== 2. estado del programa en mainnet ==
+{
+  "programId": "Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk",
+  "owner": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "programdataAddress": "AoeXu1TCNvMEJRaJwx9yYjHCdPHd1PHeCXZLC9njCJVF",
+  "authority": "none",
+  "lastDeploySlot": 482693757,
+  "dataLen": 20672,
+  "lamports": 53675875
+}
+authority: (ninguna)
+OK: el programa ya no tiene upgrade authority (inmutable). No hay nada que hacer.

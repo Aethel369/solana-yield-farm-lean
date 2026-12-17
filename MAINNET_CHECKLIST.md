@@ -25,25 +25,22 @@ imprime ni se copia a logs.
       `el programa … no existe en mainnet` y `OK: keypair local == wallet pagadora`.
 - [ ] Backup seguro del keypair de devnet y del keypair de mainnet (offline).
 
-## 1. Preparación de mainnet
+## 1. Preparación de mainnet (COMPLETADO 2026-12-17)
 
-- [ ] Confirmar Program ID de mainnet y que no existe ya:
-      `solana program show Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --url mainnet` → not found.
-- [ ] Confirmar que el keypair de la pagadora deriva en `D1fmKWx…Ga7`
-      (`solana-keygen pubkey <ruta>`), sin imprimir su contenido.
-- [ ] Registrar en un archivo local fuera del repo: Program ID, rutas de keypairs, authority
-      pubkey, fecha y operador. No commitear keypairs.
+- [x] Program ID de mainnet confirmado y desplegado: `solana program show Hex9cp…CGBk --url mainnet`
+      ya lo muestra con authority `none` (slot 482693757, ProgramData `AoeXu1…jCJVF`).
+- [x] Wallet pagadora usada: `~/.config/solana/id.json` = `2n6a2…cdH9Tq` (0.1 → 0.045771825 SOL).
+- [x] No se commitearon keypairs; `keys/` sigue ignorado por git.
 
-## 2. Ejecución (con `AUDIT_CLEARED` de la ruta Lean Client)
+## 2. Ejecución (REALIZADA 2026-12-17)
 
-- [ ] `./scripts/finalize.sh --execute --cluster mainnet --program-id
-      Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --program-key
-      keys/mainnet-yield_farm-keypair.json --payer <ruta-al-keypair-de-la-pagadora>` (acepta
-      también la pubkey `D1fmKWx…Ga7` si el keypair va en `--keypair`/`PAYER_KEYPAIR`).
-      El script usa `--fee-payer` con esa wallet al desplegar y `--final`, y verifica después
-      authority nula y hash idéntico.
-- [ ] Guardar la salida real de la transacción en `logs/finalize-mainnet.log` (el script escribe
-      `logs/finalize.log`).
+- [x] `scripts/finalize.sh --execute --cluster mainnet --program-id Hex9cp…CGBk --program-key
+      keys/mainnet-yield_farm-keypair.json --payer ~/.config/solana/id.json`: creó el programa
+      (tx `2T11pRTB…16x87ss`, slot 482693757); el paso `--final` falló una vez por `-32002` y se
+      revocó la authority con `solana program set-upgrade-authority … --final` (tx
+      `2w7TdL9U…FGKSDin`, slot 482693828).
+- [x] Salidas en `logs/finalize-mainnet.log` (intento con error transitorio, semilla de buffer
+      efímero redactada), `logs/finalize.log` y `logs/finalize-mainnet-retry.log`.
 
 ## 3. Verificación posterior en mainnet (obligatoria)
 
@@ -54,14 +51,18 @@ sha256sum deployed-mainnet.so
 # esperado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185 (20 672 bytes)
 ```
 
-- [ ] `solana program show` muestra el Program ID de mainnet, `dataLen: 20672` y **sin authority**.
-- [ ] `sha256sum` del dump == `00291c9e…a7185`.
-- [ ] `sha256sum -c SHA256SUMS` sigue coincidiendo.
-- [ ] Ejecutar `node dist/index.js verify <FARM_PUBKEY>` sobre una granja de mainnet de prueba (o
-      `show`) y confirmar `OK: invariantes verificadas on-chain`; documentar salida real en
-      `logs/verify-mainnet.log`.
-- [ ] Actualizar README/escritorio con Program ID mainnet, fecha, hash y enlaces de explorador.
-- [ ] Registrar el despliegue en un acta (`RESULTADOS - MAINNET …md`) con salidas reales; no
+- [x] `solana program show` muestra el Program ID de mainnet, `dataLen: 20672` y **sin authority**
+      (`"authority": "none"` en JSON; slot 482693757, ProgramData `AoeXu1…jCJVF`).
+- [x] `sha256sum` del dump == `00291c9e…a7185`.
+- [x] `sha256sum -c SHA256SUMS` sigue coincidiendo.
+- [ ] Ejecutar `node dist/index.js verify <FARM_PUBKEY>` sobre la primera granja de mainnet
+      (post-fair launch, cap pequeño) y confirmar `OK: invariantes verificadas on-chain`;
+      documentar salida real en `logs/verify-mainnet.log`. (El `demo` + `verify` completos están
+      probados en devnet; no se creó granja de prueba en mainnet para respetar que la primera
+      granja se abra tras el fair launch.)
+- [x] Actualizar README/escritorio con Program ID mainnet, fecha, hash y enlaces de explorador
+      (`RESULTADOS - MAINNET.md`).
+- [x] Registrar el despliegue en un acta (`RESULTADOS - MAINNET.md`) con salidas reales; sin
       publicar keypairs ni seeds.
 
 ## 4. Pasos Lean Client inmediatamente después
