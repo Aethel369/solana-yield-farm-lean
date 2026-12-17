@@ -1,57 +1,75 @@
-# MAINNET_CHECKLIST — ceremonial de despliegue inmutable (sólo tras auditoría)
+# MAINNET_CHECKLIST — ceremonial de despliegue inmutable (ruta bug bounty Lean Client + Fair Launch)
 
-Fecha: 2026-12-16. **No ejecutar nada de este documento hasta que la auditoría externa cierre**
-y el auditor dé go. Hasta entonces el único comando de finalización permitido es
-`./scripts/finalize.sh --dry-run`. El keypair del programa (`keys/yield_farm-keypair.json`,
-ignorado por git) es la authority de upgrade de devnet; no se imprime ni se copia a logs.
+Fecha: 2026-12-17 (CST). Ruta vigente: bug bounty formal en Lean Client
+(https://proofs.leanclient.app/bounties) + Lean Fair Launch, documentada en
+`LEAN_CLIENT_LAUNCH.md`. No hay auditoría externa tradicional: el waiver local `AUDIT_CLEARED`
+(bug bounty + fair launch, fechado 2026-12-17) es el que desbloquea `scripts/finalize.sh
+--execute`. El keypair del programa de mainnet (`keys/mainnet-yield_farm-keypair.json`, ignorado
+por git) corresponde a `Hex9cp…CGBk`; la wallet pagadora es `D1fmKWx…Ga7`. Ningún keypair se
+imprime ni se copia a logs.
 
 ## 0. Condiciones previas
 
-- [ ] Auditoría externa cerrada con go y gaps aceptados por escrito (`AUDIT_CONTRACT_SCOPE.md` §3).
-- [ ] Re-auditoría hecha si se tocó cualquier archivo de `YieldFarm/`, `Dockerfile` o toolchain.
-- [ ] Tag congelado `audit-2` intacto y verificado (`git describe --tags --exact-match` = `audit-2`).
-- [ ] `./scripts/reproduce.sh --long` exit 0 sobre el tag congelado; `logs/sha256.log` y
+- [x] `AUDIT_CLEARED` local con la política de bug bounty Lean Client + fair launch (tag
+      `audit-2`, commit `c617acb…`, árbol `7c5883f…`, binario `00291c9e…a7185`).
+- [x] Tag congelado `audit-2` intacto y verificado (`git verify-tag audit-2`).
+- [x] `./scripts/reproduce.sh --long` exit 0 sobre el árbol congelado; `logs/sha256.log` y
       `logs/fuzz-1000000-seed7.log` archivados.
-- [ ] `./scripts/finalize.sh --dry-run` muestra `OK: hash desplegado == hash local` y
-      `OK: firmante == authority` (en devnet).
-- [ ] Backup seguro del keypair de devnet (offline) y **keypair nuevo para mainnet** generado
-      sin exponerlo en shell ni en logs; verificar `solana address` coincide con la authority
-      esperada antes de firmar.
+- [x] Saldo de la wallet pagadora `D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7` en mainnet:
+      `0.87975932 SOL` (≥ 0,1 SOL recomendado; `solana rent 20672` = `0.05356 SOL`).
+- [ ] **Keypair de la wallet pagadora disponible en disco** (bloqueo actual: sólo están
+      `keys/mainnet-yield_farm-keypair.json`, `keys/yield_farm-keypair.json` y
+      `~/.config/solana/id.json` = `2n6a2…cdH9Tq`, con 0 SOL en mainnet). Sin él no se firma.
+- [ ] `./scripts/finalize.sh --dry-run --cluster mainnet --program-id Hex9cp…CGBk
+      --program-key keys/mainnet-yield_farm-keypair.json --payer D1fmKWx…Ga7` muestra hash local OK,
+      `el programa … no existe en mainnet` y `OK: keypair local == wallet pagadora`.
+- [ ] Backup seguro del keypair de devnet y del keypair de mainnet (offline).
 
-## 1. Preparación de mainnet-beta
+## 1. Preparación de mainnet
 
-- [ ] Configurar CLI en mainnet-beta (`solana config set --url https://api.mainnet-beta.solana.com`).
-- [ ] Comprobar saldo del firmante/payer para rent + deployment (~0,05–0,1 SOL; confirmar con
-      `solana rent 0` / tamaño real de ProgramData).
-- [ ] Confirmar Program ID nuevo de mainnet y que no existe ya:
-      `solana program show <PROGRAM_ID> --url mainnet-beta` debe fallar con not found.
-- [ ] Registrar en un archivo local fuera del repo: Program ID, keypair path, authority pubkey,
-      fecha y operador. No commitear keypairs.
+- [ ] Confirmar Program ID de mainnet y que no existe ya:
+      `solana program show Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --url mainnet` → not found.
+- [ ] Confirmar que el keypair de la pagadora deriva en `D1fmKWx…Ga7`
+      (`solana-keygen pubkey <ruta>`), sin imprimir su contenido.
+- [ ] Registrar en un archivo local fuera del repo: Program ID, rutas de keypairs, authority
+      pubkey, fecha y operador. No commitear keypairs.
 
-## 2. Ejecución (sólo con go de auditoría)
+## 2. Ejecución (con `AUDIT_CLEARED` de la ruta Lean Client)
 
-- [ ] `./scripts/finalize.sh --execute` (por defecto exige hash local == hash desplegado en devnet,
-      firmante == authority y muestra el comando `--final`; revisar `scripts/finalize.sh` antes).
-- [ ] Con `--final`, comprobar que el program ID de salida es el nuevo de mainnet y que la
-      authority de upgrade se revoca/queda nula según diseño (sin autoridad que pueda cambiar el
-      programa).
-- [ ] Guardar la salida real de la transacción en `logs/finalize-mainnet.log`.
+- [ ] `./scripts/finalize.sh --execute --cluster mainnet --program-id
+      Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --program-key
+      keys/mainnet-yield_farm-keypair.json --payer <ruta-al-keypair-de-la-pagadora>` (acepta
+      también la pubkey `D1fmKWx…Ga7` si el keypair va en `--keypair`/`PAYER_KEYPAIR`).
+      El script usa `--fee-payer` con esa wallet al desplegar y `--final`, y verifica después
+      authority nula y hash idéntico.
+- [ ] Guardar la salida real de la transacción en `logs/finalize-mainnet.log` (el script escribe
+      `logs/finalize.log`).
 
 ## 3. Verificación posterior en mainnet (obligatoria)
 
 ```bash
-solana program show --output json <PROGRAM_ID> --url mainnet-beta
-solana program dump <PROGRAM_ID> /tmp/deployed-mainnet.so --url mainnet-beta
-sha256sum /tmp/deployed-mainnet.so
-# esperado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+solana program show --output json Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --url mainnet
+solana program dump Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk deployed-mainnet.so --url mainnet
+sha256sum deployed-mainnet.so
+# esperado: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185 (20 672 bytes)
 ```
 
-- [ ] `solana program show` muestra el Program ID de mainnet y **sin authority** (immutable).
-- [ ] `sha256sum` del dump == `00291c9e…a7185` (20 672 bytes).
-- [ ] `sha256sum -c SHA256SUMS` en el tag `audit-2` sigue coincidiendo.
-- [ ] Ejecutar `node dist/index.js verify <FARM_PUBKEY>` sobre una granja de mainnet de prueba
-      (o `show`) y confirmar `OK: invariantes verificadas on-chain` si se crea una granja;
-      documentar salida real en `logs/verify-mainnet.log`.
+- [ ] `solana program show` muestra el Program ID de mainnet, `dataLen: 20672` y **sin authority**.
+- [ ] `sha256sum` del dump == `00291c9e…a7185`.
+- [ ] `sha256sum -c SHA256SUMS` sigue coincidiendo.
+- [ ] Ejecutar `node dist/index.js verify <FARM_PUBKEY>` sobre una granja de mainnet de prueba (o
+      `show`) y confirmar `OK: invariantes verificadas on-chain`; documentar salida real en
+      `logs/verify-mainnet.log`.
 - [ ] Actualizar README/escritorio con Program ID mainnet, fecha, hash y enlaces de explorador.
 - [ ] Registrar el despliegue en un acta (`RESULTADOS - MAINNET …md`) con salidas reales; no
       publicar keypairs ni seeds.
+
+## 4. Pasos Lean Client inmediatamente después
+
+- [ ] Listar `Hex9cp…CGBk` en `proofs.leanclient.app` (debe mostrar authority none,
+      `bytecode == build` con hash `00291c9e…a7185` y propiedades probadas).
+- [ ] Financiar los bounties de las propiedades de `LEAN_CLIENT_LAUNCH.md` Fase 2 (1–5 SOL por
+      propiedad como señal inicial, en SOL o `$LEAN`).
+- [ ] Publicar el enlace al bounty en `README.md`, `AUDIT_PACKAGE.md` y la página del fair launch.
+- [ ] Anunciar el fair launch con ≥ 1 día de antelación, términos fijos y precio único; abrir la
+      web sólo después del fair launch (`LEAN_CLIENT_LAUNCH.md` Fases 3–4).

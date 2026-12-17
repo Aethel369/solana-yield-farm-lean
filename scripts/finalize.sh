@@ -6,7 +6,12 @@
 #
 #   scripts/finalize.sh --dry-run
 #   scripts/finalize.sh --execute --cluster devnet
-#   scripts/finalize.sh --execute --cluster mainnet-beta --program-id <ID> --program-key keys/<key>.json
+#   scripts/finalize.sh --execute --cluster mainnet --program-id <ID> --program-key keys/<key>.json \
+#     --payer <ruta-al-keypair-o-pubkey-de-la-wallet-pagadora>
+#
+# La wallet pagadora (fee payer y authority) se indica con --payer o la variable PAYER_KEYPAIR;
+# --payer acepta la ruta de un keypair (se usa también --keypair) o una pubkey: en ese caso el
+# keypair sale de PAYER_KEYPAIR/--keypair/~/.config/solana/id.json y se exige que su pubkey coincida.
 #
 # Pasos: (1) comprueba build/yield_farm.so contra SHA256SUMS; (2) consulta el programa en la
 # cadena; (3) si ya está desplegado, exige que el binario desplegado (solana program dump) tenga
@@ -19,7 +24,8 @@ cd "$(dirname "$0")/.."
 CLUSTER="devnet"
 PROGRAM_ID="${PROGRAM_ID:-GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi}"
 PROGRAM_KEY="keys/yield_farm-keypair.json"
-KEYPAIR="${KEYPAIR:-$HOME/.config/solana/id.json}"
+KEYPAIR="${KEYPAIR:-${PAYER_KEYPAIR:-$HOME/.config/solana/id.json}}"
+EXPECTED_PAYER=""
 EXECUTE=0
 
 while [ $# -gt 0 ]; do
@@ -30,6 +36,13 @@ while [ $# -gt 0 ]; do
     --program-id) PROGRAM_ID="$2"; shift 2 ;;
     --program-key) PROGRAM_KEY="$2"; shift 2 ;;
     --keypair) KEYPAIR="$2"; shift 2 ;;
+    --payer)
+      if [ -f "$2" ]; then
+        KEYPAIR="$2"
+      else
+        EXPECTED_PAYER="$2"
+      fi
+      shift 2 ;;
     -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "argumento desconocido: $1" >&2; exit 2 ;;
   esac
@@ -38,8 +51,9 @@ done
 # Regla técnica de congelación: --execute requiere el visto bueno de auditoría (AUDIT_CLEARED).
 # El archivo NO existe en el repo congelado; sólo se crea tras el go del auditor.
 if [ "$EXECUTE" = 1 ] && [ ! -f AUDIT_CLEARED ]; then
-  echo "ERROR: auditoría externa no cerrada: falta el archivo AUDIT_CLEARED en la raíz del repo." >&2
-  echo "       Ver AUDIT_CONTRACT_SCOPE.md (criterio de cierre). Sólo se permite --dry-run hasta entonces." >&2
+  echo "ERROR: waiver de verificación externa no registrado: falta el archivo AUDIT_CLEARED en la raíz del repo." >&2
+  echo "       Ver LEAN_CLIENT_LAUNCH.md y AUDIT_CONTRACT_SCOPE.md (ruta de lanzamiento: bug bounty + fair launch)." >&2
+  echo "       Sólo se permite --dry-run hasta entonces." >&2
   exit 1
 fi
 
@@ -93,6 +107,10 @@ else
   echo "== 4. el firmante es la upgrade authority =="
   SIGNER="$(solana-keygen pubkey "$KEYPAIR")"
   echo "firmante: $SIGNER"
+  if [ -n "$EXPECTED_PAYER" ] && [ "$SIGNER" != "$EXPECTED_PAYER" ]; then
+    echo "ERROR: $KEYPAIR ($SIGNER) no es la wallet pagadora esperada ($EXPECTED_PAYER)." >&2
+    exit 1
+  fi
   if [ "$SIGNER" != "$AUTHORITY" ]; then
     echo "ERROR: $KEYPAIR ($SIGNER) no es la upgrade authority ($AUTHORITY)." >&2
     exit 1
@@ -100,12 +118,23 @@ else
   echo "OK: firmante == authority"
 fi
 
+# Comprobación de la wallet pagadora antes de ejecutar (también en deploy inicial).
+if [ -n "$EXPECTED_PAYER" ]; then
+  SIGNER_ALL="$(solana-keygen pubkey "$KEYPAIR")"
+  echo "wallet pagadora: $SIGNER_ALL (esperada: $EXPECTED_PAYER)"
+  if [ "$SIGNER_ALL" != "$EXPECTED_PAYER" ]; then
+    echo "ERROR: $KEYPAIR ($SIGNER_ALL) no es la wallet pagadora esperada ($EXPECTED_PAYER)." >&2
+    exit 1
+  fi
+  echo "OK: keypair local == wallet pagadora"
+fi
+
 if [ "$EXECUTE" != 1 ]; then
   echo "== DRY-RUN: no se ejecuta nada. Para finalizar de verdad usa --execute =="
   if [ "$ACTION" = "finalize" ]; then
     echo "solana program set-upgrade-authority $PROGRAM_ID --final --keypair $KEYPAIR --url $CLUSTER"
   else
-    echo "solana program deploy build/yield_farm.so --program-id $PROGRAM_KEY --final --url $CLUSTER"
+    echo "solana program deploy build/yield_farm.so --program-id $PROGRAM_KEY --fee-payer $KEYPAIR --final --url $CLUSTER"
   fi
   exit 0
 fi
@@ -115,7 +144,7 @@ if [ "$ACTION" = "finalize" ]; then
   solana program set-upgrade-authority "$PROGRAM_ID" --final --keypair "$KEYPAIR" --url "$CLUSTER"
 else
   [ -f "$PROGRAM_KEY" ] || { echo "ERROR: no existe $PROGRAM_KEY (necesario para desplegar por primera vez)"; exit 1; }
-  solana program deploy build/yield_farm.so --program-id "$PROGRAM_KEY" --final --url "$CLUSTER"
+  solana program deploy build/yield_farm.so --program-id "$PROGRAM_KEY" --fee-payer "$KEYPAIR" --final --url "$CLUSTER"
 fi
 
 echo "== 6. verificación posterior =="

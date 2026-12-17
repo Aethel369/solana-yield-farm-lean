@@ -9,7 +9,16 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
 
 * **Devnet:** `GRdQarykjCwknaiwR22ugo8PQ3V1KJC4cKPPYmhAPigi` (sBPF v3, 20 672 bytes, `build/yield_farm.so`,
   SHA-256 `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`)
-* **Congelación para auditoría (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
+* **Ruta de lanzamiento (2026-12-17): bug bounty Lean Client + Lean Fair Launch** — la verificación
+  externa deja de ser una auditoría tradicional y pasa a ser un bug bounty formal en
+  [proofs.leanclient.app/bounties](https://proofs.leanclient.app/bounties) (Lean Proof Market:
+  proofs en Lean financiados en SOL/$LEAN) y un **Fair Launch** en el
+  [Lean Directory](https://proofs.leanclient.app) (pre-publicación del código, recaudación a precio
+  único y settlement de liquidez). Fases, propiedades financiadas, términos del fair launch,
+  comunicación y riesgos en `LEAN_CLIENT_LAUNCH.md`. Mainnet (Program ID
+  `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`, wallet pagadora `D1fmKWx…Ga7`) aún no está
+  desplegado: falta el keypair de la pagadora en el equipo (saldo verificado: `0.87975932 SOL`).
+* **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
   `DOCUMENT_REVIEW.md`, `THREAT_MODEL.md`, `MAINNET_CHECKLIST.md`, `AUDIT_CONTACT_LOG.md`,
@@ -19,8 +28,9 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   archivo tar `08e702f74bae58dcd528d9b3e9bf2d8764be300cb84f71caf469d0953000c9c2`; para `audit-2`
   usar `git verify-tag audit-2 && git rev-parse audit-2^{commit} audit-2^{tree}` (los valores van
   en el mensaje firmado del tag) y `./scripts/reproduce.sh --long` sobre ese commit. **No se
-  modifica código hasta que responda el auditor**; cualquier cambio posterior exige nuevo tag
-  (`audit-3`) y nueva revisión.
+  modifica código del binario sin nuevo tag**; cualquier cambio de código posterior exige nuevo tag
+  y nueva verificación. Los cambios documentales de la ruta Lean Client se congelan con el tag
+  `audit-3` sobre el mismo binario `00291c9e…a7185`.
 * **Teoremas:** sin `sorry`; dependencias: sólo los axiomas estándar de Lean (`propext`, `Quot.sound`,
   `Classical.choice`)
 * **Otosificación `u64`:** `YieldFarm/Overflow.lean` demuestra que `accW`, `accF`, `owed`, `paid`
@@ -185,6 +195,12 @@ con cualquier secuencia de pasos en cualquier slot (el reloj puede retroceder: `
 * Riesgos de mercado, de los mints (congelación, transfer hooks), ni de las extensiones de Token-2022
   permitidas: una prueba formal no es una auditoría.
 
+**Comunicación honesta del waiver (ruta Lean Client):** «Lean Farm está formalmente verificado en
+Lean 4, con teoremas de solvencia, conservación e inmutabilidad; el binario es reproducible y no
+tiene admin ni upgrade authority. La verificación externa se realiza mediante bug bounty formal en
+Lean Client (proofs.leanclient.app/bounties) y el lanzamiento se hace vía Lean Fair Launch. No ha
+habido una auditoría externa tradicional.» Evitar «auditado» sin matiz y «100 % seguro».
+
 ## Pruebas en LiteSVM
 
 `tests/` ejecuta `build/yield_farm.so` en LiteSVM (el runtime de Agave, con el programa SPL Token real),
@@ -255,7 +271,9 @@ make reproduce  # build limpio + hash + proofs + test; logs en logs/ (scripts/re
 make reproduce-long  # idem + 100 000 pasos (semillas 1 y 2) y 1 000 000 pasos (semilla 7)
 make deploy     # imprime los comandos de despliegue a devnet (no ejecuta nada)
 scripts/finalize.sh --dry-run   # verifica hash local/desplegado/firmante y muestra el comando --final
-scripts/finalize.sh --execute   # ejecuta --final (inmutable para siempre; tras la auditoría)
+scripts/finalize.sh --execute   # ejecuta --final (inmutable para siempre; con waiver AUDIT_CLEARED y --payer)
+scripts/finalize.sh --execute --cluster mainnet --program-id Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk \
+  --program-key keys/mainnet-yield_farm-keypair.json --payer D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7
 
 # entorno fijado en contenedor (Lean 4.36.0, rustc/cargo 1.100.1, deps fijadas por lake-manifest/Cargo.lock)
 docker build -t yield-farm-repro .
@@ -303,11 +321,12 @@ scripts/axioms.lean       #print axioms de los teoremas principales
 scripts/reproduce.sh      build limpio + hash + proofs + test (y carreras largas con --long)
 scripts/finalize.sh       --final con verificación de hash; dry-run por defecto, --execute para ejecutar
 scripts/token2022_census.cjs  censo reproducible de extensiones de mints Token-2022 (Jupiter + RPC)
-AUDIT_PACKAGE.md           paquete de evidencia para el auditor (hash, comandos, axiomas, gaps)
-AUDIT_CONTRACT_SCOPE.md    borrador de alcance/contrato de auditoría (known gaps, entregables)
+AUDIT_PACKAGE.md           paquete de evidencia para la verificación externa (hash, comandos, axiomas, gaps, bounty)
+AUDIT_CONTRACT_SCOPE.md    alcance de la verificación externa (bug bounty Lean Client, fair launch, gaps, criterio de cierre)
+LEAN_CLIENT_LAUNCH.md      ruta de lanzamiento: fases, bounty (propiedades y montos), fair launch, web y comunicación
 DOCUMENT_REVIEW.md         revisión interna de consistencia documental pre-auditoría
-MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (sólo tras auditoría)
-AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete al auditor
+MAINNET_CHECKLIST.md       ceremonial de despliegue inmutable (ruta bug bounty + fair launch, wallet pagadora)
+AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete y cambio de ruta a Lean Client
 .github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so

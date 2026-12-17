@@ -1,9 +1,12 @@
-# AUDIT_CONTRACT_SCOPE — alcance propuesto de auditoría (borrador para enviar al auditor)
+# AUDIT_CONTRACT_SCOPE — alcance de la verificación externa (bug bounty Lean Client + fair launch)
 
-Fecha: 2026-12-16. Commit congelado para auditoría: tag firmado `audit-2` (ver `git describe --tags`
-en el repo https://github.com/Aethel369/solana-yield-farm-lean). Este documento acompaña a
-`AUDIT_PACKAGE.md` como base de la propuesta de trabajo con OtterSec o un auditor equivalente.
-No sustituye al contrato firmado.
+Fecha: 2026-12-17 (CST). Sustituye la ruta de auditoría externa tradicional por **bug bounty formal
+en Lean Client** (https://proofs.leanclient.app/bounties) + **Lean Fair Launch** (ver
+`LEAN_CLIENT_LAUNCH.md`). Commit congelado del código/binario: tag firmado `audit-2` (ver
+`git describe --tags` en el repo https://github.com/Aethel369/solana-yield-farm-lean). Este
+documento acompaña a `AUDIT_PACKAGE.md` y define qué propiedades se financian como proofs
+independientes, qué queda fuera del bounty y qué limitaciones conocidas se publican aceptadas. No
+es un contrato de auditoría externa cerrado.
 
 ## 1. Objeto de la auditoría
 
@@ -80,9 +83,38 @@ binario y por el diseño `--final` de `scripts/finalize.sh` (que ahora exige `AU
    censo (`logs/token2022-mainnet-census-summary.txt`) y el plan de ampliación futura de
    `THREAT_MODEL.md` §4; confirmar que no contradice el alcance declarado.
 
-## 3. Gaps conocidos: aceptados como limitaciones de alcance (no bloqueos de código)
+## 2.1 Ruta vigente: bug bounty en Lean Client (sustituye a la auditoría externa tradicional)
 
-Se pide al auditor aceptar explícitamente como *known gaps*:
+* **Directorio y bounty:** https://proofs.leanclient.app (Lean Directory) y
+  https://proofs.leanclient.app/bounties (Lean Proof Market). El programa se lista como
+  `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` tras el despliegue; el directorio muestra
+  upgrade authority none, `bytecode == build` (hash `00291c9e…a7185`) y las propiedades probadas.
+* **Propiedades que se financiarán como proofs independientes** (cada una con teorema ya existente
+  en el repo que sirve de referencia):
+
+  | Propiedad | Teorema de referencia | Qué se pide |
+  |---|---|---|
+  | Solvencia de recompensas | `reach_solvent_rewards` | `rewardVault ≥ Σ owed` en todo estado alcanzable |
+  | Solvencia de stake | `reach_solvent_stake` | `stakeVault == Σ amounts` |
+  | Inmutabilidad de parámetros | `params_immutable` | `rate/start/stop/budget` no cambian tras `InitializeFarm` |
+  | Salida garantizada | `exit_always_succeeds`, `exit_pays_stake` | `EmergencyExit` devuelve exactamente el stake |
+  | Refinamiento del filtro Token-2022 | `mintExts_reads_exactly_tlv` | El bucle de memoria refina al parser puro |
+  | No desbordamiento 64-bit | `reach_acc_two_words`, `reach_owed_le_rewardVault` | Las operaciones críticas no desbordan `u64` |
+
+* **Alcance real del bounty:** paga por **proofs formales** sobre el programa desplegado o su
+  modelo Lean (el primer proof aceptado por el checker se lleva la recompensa, financiada en SOL o
+  `$LEAN` en un vault on-chain; monto inicial sugerido 1–5 SOL por propiedad, creciente con el
+  TVL). **No cubre** bugs de integración, económicos ni de CPI: esos siguen cubiertos por
+  `THREAT_MODEL.md` (18 vectores) y por un canal de reporte tradicional (formulario/correo con PGP)
+  y, cuando crezca el TVL, por un bug bounty externo tipo Immunefi.
+* **Fair Launch:** pre-publicación del código y las propiedades en el Lean Directory con ≥ 1 día
+  de antelación, términos fijos, precio único para todos los participantes, límites por
+  participante y settlement de liquidez (Lean AMM v2 / Meteora / Raydium). Detalle en
+  `LEAN_CLIENT_LAUNCH.md` Fase 3.
+
+## 3. Gaps conocidos: aceptados y publicados como limitaciones de alcance (no bloqueos de código)
+
+Se aceptan y publican explícitamente como *known gaps*:
 
 * **Refinamiento bytecode ↔ modelo/fuente:** `Refines Built.yield_farm YieldFarm.entrypoint` no
   está demostrado; `lsk prove` no cubre el tamaño del programa. Cubierto empíricamente por 102
@@ -96,40 +128,44 @@ Se pide al auditor aceptar explícitamente como *known gaps*:
 * **Modelo económico formal:** los 18 vectores están analizados cualitativamente y acotados por
   los teoremas contables; no hay modelo económico formal.
 
-## 4. Entregables esperados del auditor
+## 4. Entregables esperados de la verificación externa (bounty + fair launch)
 
-* Informe escrito con hallazgos clasificados (crítico / alto / medio / bajo / informativo),
-  referencias al código/línea y evidencia reproducible.
-* Confirmación de los teoremas y axiomas re-ejecutados y del hash del binario reproducido.
-* Declaración explícita de aceptación/rechazo de los known gaps de la sección 3.
-* Lista de cambios solicitados (si los hay) y una recomendación go/no-go sobre el despliegue
-  inmutable en mainnet.
-* Re-auditoría del binario corregido si se cambia cualquier línea de `YieldFarm/` o el
-  `Dockerfile`/toolchain; cualquier cambio posterior al tag `audit-2` invalida este alcance
-  (requiere nuevo tag `audit-3` y nuevo paquete).
+* **Proofs aceptados por el checker de Lean Client** para las propiedades financiadas,
+  reemplazables/independientes de los teoremas del repo, con la recompensa liberada al primer
+  proof aceptado.
+* **Listado en el Lean Directory** con los tres hechos verificables: upgrade authority none,
+  `bytecode == build` (`00291c9e…a7185`) y propiedades probadas.
+* **Evidencia pública del fair launch:** términos, tokenomics, propiedades financiadas, enlace al
+  bounty y fecha fija; sin cambios posteriores al anuncio.
+* **Canal de reporte** para bugs de integración/económicos fuera del alcance del bounty Lean
+  Client, remitiendo a `THREAT_MODEL.md`.
+* **Cambios de código:** si el bounty o un reporte obligan a tocar cualquier línea de `YieldFarm/`
+  o el `Dockerfile`/toolchain, se publica un nuevo tag `audit-3` (con su propio
+  `reproduce.sh --long`) y un nuevo binario; el alcance de este documento no cubre el binario
+  modificado.
 
-## 4.1 Criterio de cierre de la auditoría (definition of done)
+## 4.1 Criterio de cierre del waiver (definition of done)
 
-La auditoría se considera **cerrada** cuando se cumplen los cuatro puntos:
-1. el auditor entrega un informe **sin hallazgos críticos ni altos abiertos** sobre el binario y el
-   código de `audit-2`;
-2. cualquier hallazgo crítico/alto encontrado ha sido corregido, y el binario/código corregido ha
-   pasado una **re-auditoría** que emite el informe final sin críticos/altos (se etiqueta como
-   `audit-3` o siguiente, con su propio `reproduce.sh --long`);
-3. el auditor confirma por escrito la aceptación de los *known gaps* de la sección 3 o las
-   limitaciones equivalentes que él haya pedido documentar;
-4. el auditor emite una recomendación **go** para el despliegue inmutable. Sólo entonces el
-   titular crea el archivo `AUDIT_CLEARED` en la raíz del repo (con fecha, nombre del auditor,
-   tag/commit auditado y hash del binario) y queda habilitado `scripts/finalize.sh --execute`.
-Hasta ese momento `finalize.sh --execute` falla técnicamente si `AUDIT_CLEARED` no existe (ver
-guard en el script). Hallazgos bajos/informativos pueden quedar documentados en un follow-up sin
-bloquear el go si el auditor lo indica.
+El waiver de verificación externa se considera **operativo** cuando se cumplen estos puntos:
+1. el titular registra `AUDIT_CLEARED` (local, no commiteado) declarando la política de bug bounty
+   en Lean Client + fair launch, con tag/commit, hash del binario y Program ID de mainnet;
+2. `scripts/finalize.sh --execute --cluster mainnet` despliega `00291c9e…a7185` con `--final` y la
+   verificación posterior confirma authority nula y hash idéntico en cadena;
+3. el programa está listado en el Lean Directory y los bounties de las propiedades de §2.1 están
+   financiados, con enlace publicado en `README.md`, `AUDIT_PACKAGE.md` y el fair launch;
+4. el fair launch se anuncia con ≥ 1 día de antelación, términos fijos y precio único, y la web se
+   abre después con evidencia de proofs, hash y ausencia de admin.
+Los *known gaps* de §3 no bloquean esta ruta: son limitaciones públicas declaradas. Un hallazgo
+crítico/alto de integración o económico se trata por el canal de reporte y, si exige cambio de
+código, por un nuevo tag y nuevo binario (no se puede corregir en mainnet sin authority).
 
 ## 5. Fuera de alcance
 
 * Auditoría del compilador `lean-svm`/Lean 4.36.0 y de la cadena de confianza de compilación.
 * Auditoría de la blockchain Solana, de SPL Token/Token-2022 como programas, o de los clientes
   TypeScript fuera de la verificación funcional declarada.
-* Ejecución de `scripts/finalize.sh --execute` o despliegue en mainnet-beta: **condicionado al
-  visto bueno del auditor**; hasta entonces sólo se usa `--dry-run` y no se toca el keypair de
-  mainnet.
+* **El bug bounty de Lean Client no cubre** bugs de integración, económicos ni de CPI; esos quedan
+  en el canal de reporte tradicional y en `THREAT_MODEL.md`, y en un bug bounty externo cuando el
+  TVL lo justifique.
+* El despliegue en mainnet se ejecuta con el waiver `AUDIT_CLEARED` de esta ruta (bug bounty +
+  fair launch); no hay auditoría externa tradicional ni informe de auditor de terceros.

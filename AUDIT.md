@@ -1,8 +1,10 @@
 # Paquete de auditoría — YieldFarm (plataforma de yield farming en Lean 4 para Solana)
 
-Fecha: 2026-12-15. Repo: https://github.com/Aethel369/solana-yield-farm-lean.
-Este documento es el punto de partida para una auditoría externa del binario y del protocolo.
-No sustituye a la auditoría: enumera qué se demuestra, qué no, y qué evidencia empírica existe.
+Fecha: 2026-12-15 (nota de ruta 2026-12-17). Repo: https://github.com/Aethel369/solana-yield-farm-lean.
+Este documento describe el binario y el protocolo y enumera qué se demuestra, qué no, y qué
+evidencia empírica existe. La ruta de verificación externa vigente es el bug bounty en Lean Client
+(bug bounty + fair launch, `LEAN_CLIENT_LAUNCH.md`), no una auditoría externa tradicional; las
+menciones a «auditor» se leen como «verificador independiente / quien tome el bounty».
 
 ## 1. Artefacto a auditar
 

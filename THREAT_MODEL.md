@@ -25,7 +25,7 @@ Fecha: 2026-12-15. Binario auditado: `build/yield_farm.so` (20 672 bytes, SHA-25
 | 14 | Cambio de parámetros / pausa / comisión / admin | No | No hay instrucción de administración; `params_immutable`; sin owner, sin pausa, sin comisión | Mitigado |
 | 15 | Capital bloqueado no reclamado | Sí (por diseño) | El presupuesto completo se transfiere al abrir; no hay retiro de lo no reclamado; queda en el reward vault a disposición de nadie | Aceptado (diseño) |
 | 16 | Flash loan / depósito tardío para capturar recompensas pasadas | No | `inv_deposit`/`openPosition`: al depositar `mark := acc` actual; lo ganado antes no es reclamable; `earned_mono_acc` | Mitigado |
-| 17 | Upgrade authority (cambio de binario por el operador) | Sí, hasta `--final` | Documentado en `AUDIT.md` §8; `scripts/finalize.sh` verifica hash del desplegado y ejecuta `--final`. Mientras exista authority, es un riesgo de confianza operativa | Pendiente (tras auditoría) |
+| 17 | Upgrade authority (cambio de binario por el operador) | Sí, hasta `--final` | Documentado en `AUDIT.md` §8; `scripts/finalize.sh` verifica hash del desplegado y ejecuta `--final`. Mientras exista authority, es un riesgo de confianza operativa | Pendiente (despliegue mainnet con waiver Lean Client; authority nula tras `--final`) |
 | 18 | Análisis estático/refinamiento del binario | — | El modelo `Model.lean` no está demostrado equivalente al `.so` (hueco formal); evidencia empírica: 102 comprobaciones y fuzz de 1M con CPI/saldos | Limitación conocida |
 
 ## Detalle por vector
@@ -288,9 +288,11 @@ Mientras el programa tenga authority, el operador puede desplegar otro binario. 
 confianza operativa, no cubierto por los teoremas. `scripts/finalize.sh --dry-run` verifica:
 hash local == `SHA256SUMS`, hash del binario desplegado (dump) == local, firmante == authority,
 y muestra el comando `--final`; con `--execute` ejecuta `set-upgrade-authority --final` (o
-`deploy --final` si no existe) y registra en `logs/finalize.log` el Program ID, el hash en
-cadena y la ausencia de authority. **No ejecutado** en esta ronda: decisión pendiente tras la
-auditoría externa. Mitigación al ejecutarlo: el binario queda fijo para siempre.
+`deploy --final` si no existe, con `--fee-payer` = wallet pagadora) y registra en
+`logs/finalize.log` el Program ID, el hash en cadena y la ausencia de authority. **No ejecutado**
+al 2026-12-17: el mainnet está bloqueado por el keypair de la wallet pagadora `D1fmKWx…Ga7`
+(saldo verificado 0.87975932 SOL). Ruta vigente: waiver Lean Client (bug bounty + fair launch),
+ver `LEAN_CLIENT_LAUNCH.md`. Mitigación al ejecutarlo: el binario queda fijo para siempre.
 
 ### 18. Refinamiento y confianza en el compilador
 `Model.lean` reproduce `Program.lean` a mano; `lean-svm` no está verificado y el proyector
@@ -298,5 +300,12 @@ auditoría externa. Mitigación al ejecutarlo: el binario queda fijo para siempr
 deterministas en LiteSVM (incluidos Token-2022 con rechazo y camino de éxito real, y el borde de
 `u64::MAX`) y fuzz diferencial de 1 000 000 de pasos con saldos de token y CPI. La política de
 extensiones Token-2022 sí tiene demostración en Lean sobre su parser puro (`TokenPolicy.lean`).
-El hueco formal que un auditor debe revisar sigue siendo el refinamiento bytecode ↔ fuente/modelo
-(y el candidato a prueba de refinamiento parcial de `accrue`).
+El hueco formal que un verificador independiente debe revisar sigue siendo el refinamiento
+bytecode ↔ fuente/modelo (y el candidato a prueba de refinamiento parcial de `accrue`).
+
+### Nota de alcance de la verificación externa (ruta Lean Client, 2026-12-17)
+El bug bounty de Lean Client (https://proofs.leanclient.app/bounties) paga por **proofs
+formales** en Lean sobre el programa o su modelo; **no** cubre bugs de integración, económicos ni
+de CPI. Esos vectores (los 18 de este documento) quedan cubiertos por el canal de reporte
+tradicional del proyecto, por este análisis y, cuando crezca el TVL, por un bug bounty externo
+(Immunefi o similar). La ruta y sus fases están en `LEAN_CLIENT_LAUNCH.md`.

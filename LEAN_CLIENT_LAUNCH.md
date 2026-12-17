@@ -1,0 +1,163 @@
+# LEAN_CLIENT_LAUNCH — ruta de lanzamiento de Lean Farm (bug bounty + Fair Launch)
+
+Fecha: 2026-12-17 (CST). Sustituye a la ruta de auditoría externa tradicional descrita en
+`AUDIT_PACKAGE.md` / `AUDIT_CONTRACT_SCOPE.md` / `MAINNET_CHECKLIST.md`. El código y el binario
+congelados siguen siendo los de `audit-2` (binario 20 672 bytes, SHA-256
+`00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`; Program ID mainnet
+`Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`); esta ruta cambia el marco de verificación y
+publicación, no el binario.
+
+La ruta elegida: **bug bounty formal en Lean Client** (https://proofs.leanclient.app/bounties — Lean
+Proof Market, bounties por pruebas formales en Lean) y **Lean Fair Launch** (pre-publicación en el
+Lean Directory, financiación de bounties y recaudación con precio único). El waiver de auditoría
+externa se sustituye por el waiver de bug bounty + fair launch (`AUDIT_CLEARED`, mantenido local).
+
+## Fases
+
+| Fase | Qué se hace | Por qué |
+|---|---|---|
+| 0. Preparación | Verificar/fondear la wallet pagadora `D1fmKWx…Ga7`; crear `AUDIT_CLEARED` con la nueva política | Sin saldo o sin keypair no se puede firmar; el waiver debe reflejar la ruta real |
+| 1. Despliegue mainnet | `finalize.sh --execute --cluster mainnet` con Program ID `Hex9cp…CGBk`; verificar hash e inmutabilidad | Deja el binario `00291c9e…a7185` en mainnet sin upgrade authority |
+| 2. Registro y bounty en Lean Client | Listar el programa en `proofs.leanclient.app`, definir propiedades y financiar el bounty en SOL/$LEAN | Convierte la verificación formal en un mercado abierto de proofs; es la “auditoría” elegida |
+| 3. Fair Launch | Pre-publicar código y propiedades en el Lean Directory; configurar recaudación y settlement de liquidez | Da tiempo a verificar antes de comprometer capital |
+| 4. Web y comunicación | Abrir la web después del fair launch; publicar evidencia de proofs, hash y ausencia de admin | Cierra el ciclo: código verificable → fair launch → producto visible |
+
+## Fase 0 — Preparación y desbloqueo (estado 2026-12-17)
+
+- [x] Saldo de la wallet pagadora verificado en mainnet:
+      `solana balance D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7 --url mainnet` →
+      `0.87975932 SOL` (≥ 0.1 SOL recomendado; rent de 20 672 bytes = `0.05356 SOL`).
+- [ ] Keypair de la wallet pagadora `D1fmKWxHoFjmVDxZxgyNbNmeyQfSY1Z4t6cs2R7a2Ga7` disponible en
+      disco para firmar. **Bloqueo actual:** en este equipo sólo están
+      `keys/mainnet-yield_farm-keypair.json` (`Hex9cp…CGBk`), `keys/yield_farm-keypair.json`
+      (devnet `GRdQaryk…APigi`) y `~/.config/solana/id.json` (`2n6a2sv6…cdH9Tq`, 0 SOL en
+      mainnet). Sin el keypair de la pagadora no se puede firmar la transacción de despliegue.
+- [x] `AUDIT_CLEARED` creado con la política de bug bounty + fair launch (archivo local, no
+      commiteado para no alterar el árbol congelado).
+- [x] `AUDIT_CONTRACT_SCOPE.md`, `AUDIT_PACKAGE.md`, `README.md`, `MAINNET_CHECKLIST.md`,
+      `THREAT_MODEL.md` y `AUDIT_CONTACT_LOG.md` actualizados a la ruta Lean Client.
+- [x] `scripts/finalize.sh` acepta `--payer <keypair|pubkey>` y `PAYER_KEYPAIR` (fee payer en
+      `deploy`, firmante en `set-upgrade-authority`), y verifica que el keypair local coincide
+      con la pubkey pagadora esperada.
+
+## Fase 1 — Despliegue en mainnet
+
+Con la wallet fondeada y el keypair de la pagadora disponible:
+
+```bash
+cd ~/lean-yield-farm
+./scripts/finalize.sh --execute --cluster mainnet \
+  --program-id Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk \
+  --program-key keys/mainnet-yield_farm-keypair.json \
+  --payer /ruta/al/keypair-de-D1fmKWx.pub
+```
+
+`--payer` también acepta la pubkey (`--payer D1fmKWx…Ga7`): en ese caso el keypair se toma de
+`--keypair`, `PAYER_KEYPAIR` o `~/.config/solana/id.json` y el script exige que su pubkey coincida.
+El keypair de la pagadora nunca se imprime ni se commitea.
+
+Verificación posterior obligatoria:
+
+```bash
+solana program show Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --url mainnet
+# authority: null/ausente, dataLen: 20672
+
+solana program dump Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk deployed.so --url mainnet
+sha256sum deployed.so build/yield_farm.so
+# ambos: 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185
+```
+
+Si el hash no coincide o la authority no es nula: detener el lanzamiento y revisar
+`logs/finalize.log`.
+
+## Fase 2 — Registro y bug bounty en Lean Client
+
+El Lean Directory lee del programa tres hechos: si el código puede cambiar (upgrade authority),
+si el bytecode on-chain coincide con el build reproducido, y qué propiedades están probadas. Al
+listar `Hex9cp…CGBk` debe mostrar: authority none, `bytecode == build` (hash `00291c9e…a7185`) y
+las propiedades de `AUDIT_PACKAGE.md` (c).
+
+Propiedades candidatas a financiar como proofs independientes:
+
+| Propiedad | Teorema existente en el repo | Qué pide el bounty |
+|---|---|---|
+| Solvencia de recompensas | `reach_solvent_rewards` | Proof de que `rewardVault ≥ Σ owed` en todo estado alcanzable |
+| Solvencia de stake | `reach_solvent_stake` | Proof de que `stakeVault == Σ amounts` |
+| Inmutabilidad de parámetros | `params_immutable` | Proof de que `rate/start/stop/budget` no cambian tras `InitializeFarm` |
+| Salida garantizada | `exit_always_succeeds`, `exit_pays_stake` | Proof de que `EmergencyExit` devuelve exactamente el stake |
+| Refinamiento del filtro Token-2022 | `mintExts_reads_exactly_tlv` | Proof de que el bucle de memoria refina al parser puro |
+| No desbordamiento 64-bit | `reach_acc_two_words`, `reach_owed_le_rewardVault` | Proof de que las operaciones críticas no desbordan `u64` |
+
+Financiación: el bounty se paga en SOL o `$LEAN` en un vault on-chain y el primer proof aceptado
+por el checker se lleva la recompensa. El monto lo decide el titular; para un programa de este
+tamaño un bounty inicial de 1–5 SOL por propiedad es una señal razonable y puede crecer con el TVL.
+
+Alcance real del bounty: paga por **proofs formales** sobre el programa o su modelo Lean. **No**
+cubre bugs de integración, económicos ni de CPI; esos siguen el canal de `THREAT_MODEL.md` (18
+vectores) y, cuando el TVL crezca, un bug bounty tradicional (p. ej. Immunefi).
+
+El enlace a `proofs.leanclient.app/bounties` debe estar en `README.md`, `AUDIT_PACKAGE.md` y la
+página del fair launch.
+
+## Fase 3 — Fair Launch
+
+1. Pre-publicar código y propiedades en el Lean Directory (cubierto por la Fase 2); anunciar el
+   fair launch con ≥ 1 día de antelación y términos que no cambien después.
+2. Decidir antes de abrir:
+   - Token a lanzar: nativo de Lean Farm o `$LEAN`; si es nativo, supply y asignación (reward
+     vault / equipo).
+   - Raise objetivo: p. ej. 50–200 SOL o equivalente en USDC.
+   - Límite por participante (anti-concentración / anti-snipeo).
+   - Fecha fija (`scheduled launch date`).
+   - Settlement de liquidez: Lean AMM v2 (opción natural), Meteora o Raydium.
+   - Calendario de recompensas: reward vault pre-fondeado antes del primer stake.
+
+Secuencia recomendada:
+
+| Día | Acción |
+|---|---|
+| D-3 | Programa desplegado y verificado; listado en Lean Directory; bounty financiado |
+| D-2 | Anuncio del fair launch con términos, tokenomics, propiedades financiadas y enlace al bounty |
+| D-1 | Ventana de verificación: código, proofs y `THREAT_MODEL.md` |
+| D0 | Apertura de la recaudación (raise) |
+| D0 + N | Cierre; settlement de liquidez; primera granja con cap pequeño |
+| D0 + N + 7 | Primera revisión pública: TVL, recompensas pagadas, estado del bounty, `verify` on-chain |
+
+Tokenomics honestas: el fair launch no elimina el riesgo de rendimientos insostenibles. Si el
+token de recompensa es nativo, mitigar con real yield (comisiones de un AMM asociado o rendimiento
+de RWA) y transparencia total (fuente del yield, calendario de emisiones, % del supply para
+recompensas; si es inflacionario, decirlo).
+
+## Fase 4 — Web y comunicación
+
+La web (después del fair launch) debe publicar: Program ID `Hex9cp…CGBk` y hash `00291c9e…a7185`;
+enlaces a `proofs.leanclient.app` (directorio y bounty), `AUDIT_PACKAGE.md` y `THREAT_MODEL.md`;
+estado de propiedades probadas y bounties abiertos; guía de usuario (abrir granja, depositar,
+cosechar, reclamar, `EmergencyExit`); cliente TS (`demo`, `verify <farm>`, `show`).
+
+Frase correcta del waiver: «Lean Farm está formalmente verificado en Lean 4, con teoremas de
+solvencia, conservación e inmutabilidad; el binario es reproducible y no tiene admin ni upgrade
+authority. La verificación externa se realiza mediante bug bounty formal en Lean Client
+(proofs.leanclient.app/bounties) y el lanzamiento se hace vía Lean Fair Launch. No ha habido una
+auditoría externa tradicional.» Evitar «auditado» sin matiz y «100 % seguro». Mantener un canal de
+reporte de vulnerabilidades (formulario o correo con PGP) para bugs fuera del alcance del bounty
+Lean Client y remitir a `THREAT_MODEL.md`.
+
+## Riesgos de la ruta
+
+| Riesgo | Mitigación |
+|---|---|
+| El bug bounty de Lean Client no cubre bugs de integración/económicos | Canal de reporte tradicional + bug bounty externo cuando crezca el TVL |
+| El fair launch atrae bots/snipeo | Contribution limits, precio único; términos anunciados con antelación y fijos |
+| Token de recompensa inflacionario | Definir fuente de yield (real yield o transparencia total) antes del fair launch |
+| Wallet pagadora sin saldo o sin keypair local | Verificar saldo (`0.87975932 SOL` al 2026-12-17) y disponer del keypair de `D1fmKWx…Ga7` antes de `--execute` |
+| Programa mainnet sin upgrade authority | Es una garantía; implica que un bug no se corrige sin programa nuevo → fair launch gradual con cap pequeño |
+
+## Estado de bloqueo (2026-12-17)
+
+`./scripts/finalize.sh --dry-run --cluster mainnet --program-id Hex9cp…CGBk --program-key
+keys/mainnet-yield_farm-keypair.json --payer D1fmKWx…Ga7` confirma: hash local
+`00291c9e…a7185` OK, el programa no existe aún en mainnet, y falla en la comprobación de pagadora
+porque el keypair por defecto (`~/.config/solana/id.json`) es `2n6a2…cdH9Tq`, no `D1fmKWx…Ga7`.
+Falta exclusivamente el keypair de la wallet pagadora (o fondear `2n6a2…` si se prefiere esa
+wallet). Con ello, el despliegue es un comando.

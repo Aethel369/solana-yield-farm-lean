@@ -1,10 +1,12 @@
-# AUDIT_PACKAGE — paquete de evidencia para la auditoría externa
+# AUDIT_PACKAGE — paquete de evidencia para la verificación externa (bug bounty Lean Client + fair launch)
 
-Fecha: 2026-12-16 (CST). Repo: https://github.com/Aethel369/solana-yield-farm-lean (rama `main`).
-Este documento es el punto de partida para el primer contacto con un auditor (p. ej. OtterSec) y
-resume qué se le pide re-verificar, con qué comandos y qué no se demuestra. Para el borrador de
-alcance/contrato y las condiciones de aceptación de gaps, ver `AUDIT_CONTRACT_SCOPE.md`; para el
-despliegue posterior a la auditoría, `MAINNET_CHECKLIST.md`.
+Fecha: 2026-12-17 (CST). Repo: https://github.com/Aethel369/solana-yield-farm-lean (rama `main`).
+Ruta vigente: **bug bounty formal en Lean Client** (https://proofs.leanclient.app/bounties) +
+**Lean Fair Launch** (https://proofs.leanclient.app, Lean Directory). Sustituye a la auditoría
+externa tradicional; detalle de fases en `LEAN_CLIENT_LAUNCH.md`. Este documento resume qué
+propiedades se financian como proofs independientes, con qué comandos se re-verifica el binario y
+qué no se demuestra. Para el alcance y los gaps públicos, `AUDIT_CONTRACT_SCOPE.md`; para el
+despliegue, `MAINNET_CHECKLIST.md` y `LEAN_CLIENT_LAUNCH.md`.
 
 ## (a) Binario y artefactos
 
@@ -44,7 +46,8 @@ Resultados esperados (salidas reales en `logs/`):
 - `logs/docker-buildx-102-cache2.log` → `#15 DONE 42.8s`, `102 ok, 0 fallos`, mismo hash.
 - `verify` → `OK: invariantes verificadas on-chain` (5 líneas `ok`).
 - `finalize.sh --dry-run` → `OK: hash desplegado == hash local` y `OK: firmante == authority`;
-  `--execute` **no** se ejecuta antes de la auditoría.
+  `--execute` se ejecuta con el waiver `AUDIT_CLEARED` de la ruta Lean Client (bug bounty + fair
+  launch), no de una auditoría externa.
 
 ## (c) Teoremas y axiomas (salida de `lake env lean scripts/axioms.lean`)
 
@@ -119,13 +122,29 @@ Token-2022 con extensiones sólo de metadatos/grupos). Evidencia:
 - Límites del censo: muestra de la lista verificada de Jupiter, no de toda la cadena
   (`getProgramAccounts` sobre Token-2022 está rechazado por los RPC públicos).
 
-## (g) Qué se pide al auditor y fuera de alcance
+## (g) Qué se pide en la ruta vigente y fuera de alcance
 
-- **Alcance:** revisión independiente de `Program.lean` frente a `Model.lean`/`Theorems.lean`;
-  auditoría del `.so` y de la cadena `lean-svm`/Lean 4.36.0 si aplica; CPI a SPL Token/Token-2022
-  y filtro de extensiones; vectores económicos; reproducción y rerun del fuzz 1M; recomendación
-  sobre el momento de `--final` y despliegue mainnet.
-- **Fuera de alcance:** auditoría del compilador `lean-svm`/Lean 4.36.0 (cadena de confianza),
-  riesgos de la blockchain Solana y ejecución de `scripts/finalize.sh --execute` (condicionada al
-  visto bueno del auditor; el keypair del programa no está en el repo).
-- **Estado del despliegue:** devnet con el binario `00291c9e…a7185`; mainnet sin desplegar.
+* **Listado en Lean Directory** (`proofs.leanclient.app`): al listar `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`
+  debe mostrarse upgrade authority none, `bytecode == build` (hash `00291c9e…a7185`) y las
+  propiedades probadas de este paquete.
+* **Bounty Lean Client** (`proofs.leanclient.app/bounties`): financiar proofs independientes de
+  `reach_solvent_rewards`, `reach_solvent_stake`, `params_immutable`, `exit_always_succeeds` /
+  `exit_pays_stake`, `mintExts_reads_exactly_tlv` y de no-desbordamiento `u64`
+  (`reach_acc_two_words`, `reach_owed_le_rewardVault`); 1–5 SOL por propiedad como señal inicial,
+  creciente con el TVL, pagado al primer proof aceptado por el checker.
+* **Qué paga el bounty y qué no:** paga por **proofs formales** sobre el programa o su modelo
+  Lean. **No** cubre bugs de integración, económicos ni de CPI; esos siguen el canal de reporte de
+  `THREAT_MODEL.md` (18 vectores) y, cuando crezca el TVL, un bug bounty tradicional (Immunefi o
+  similar).
+* **Fair Launch:** pre-publicación de código y propiedades con ≥ 1 día de antelación, términos
+  fijos, precio único, límites por participante y settlement de liquidez (Lean AMM v2 / Meteora /
+  Raydium); ver `LEAN_CLIENT_LAUNCH.md` Fase 3.
+* **Alcance de la re-verificación** (para quien tome un bounty): revisión de `Program.lean` frente
+  a `Model.lean`/`Theorems.lean`; CPI a SPL Token/Token-2022 y filtro de extensiones; vectores
+  económicos; reproducción y rerun del fuzz 1M; confirmación de hash del binario.
+* **Fuera de alcance:** auditoría del compilador `lean-svm`/Lean 4.36.0 (cadena de confianza),
+  riesgos de la blockchain Solana y ejecución de `scripts/finalize.sh --execute` por un tercero
+  (el keypair del programa no está en el repo).
+* **Estado del despliegue:** devnet con el binario `00291c9e…a7185`; mainnet con Program ID
+  `Hex9cp…CGBk` (aún no desplegado al 2026-12-17). El waiver `AUDIT_CLEARED` (local) refleja la
+  ruta de bug bounty + fair launch, no una auditoría externa.
