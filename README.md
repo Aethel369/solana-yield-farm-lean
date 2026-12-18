@@ -35,7 +35,9 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   * Salida garantizada — https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
   Los paquetes exactos y la evidencia están en `bounties/README.md` y `logs/bounty-statements.log`.
   **Resueltos el 2026-12-17**: los tres cerrados y pagados (`released`, 0.19 SOL cada uno al prover
-  `AL9R2Sfb…tuzFbMP`), evidencia en `bounties/README.md` y `logs/bounty-resolutions.log`.
+  independiente `AL9R2Sfb…tuzFbMP`), evidencia en `bounties/README.md` y
+  `logs/bounty-resolutions.log`. Los proofs son sobre el **modelo Lean** publicado, no sobre el
+  bytecode compilado (el binario cuenta con los proofs del repo, fuzz de 1M pasos y smoke test).
 * **Fair Launch (Fase 3, ANUNCIADO en mainnet el 2026-12-17 21:15:25 UTC):** token «Yield Lean»
   ($YL, mint `HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o`), presale
   `8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B`, página

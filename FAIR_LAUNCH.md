@@ -109,19 +109,32 @@ Título: **Yield Lean ($YL) — Fair Launch del 21 al 28 de diciembre de 2026**
 > - Settlement: Lean AMM v2 (`E7t84KhzNoYonT5UmzYKPVvW3WJKazj2Q34A1fhiCDJs`), swap fee 1 %
 >   (0.75 % LP / 0.25 % protocolo), **LP bloqueada permanentemente**, NFT de posición al lanzador.
 >
-> **Verificación.** Yield Lean está formalmente verificado en Lean 4 (teoremas de solvencia de
-> recompensas y de stake, conservación, deuda acotada, salida garantizada, inmutabilidad de
-> parámetros, filtro Token-2022); el binario es reproducible (SHA-256
+> **Verificación.** Yield Lean está formalmente verificado en Lean 4, con teoremas de solvencia,
+> conservación e inmutabilidad; el binario es reproducible (SHA-256
 > `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`) y no tiene admin, pausa ni
 > upgrade authority: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` (mainnet, authority `none`).
-> La verificación externa se realiza mediante bug bounty formal en Lean Client y el lanzamiento se
-> hace vía Lean Fair Launch. **No ha habido una auditoría externa tradicional.** Los tres bounties
-> formales (solvencia de recompensas, solvencia de stake, salida garantizada) fueron **resueltos y
-> aceptados** por el checker de Lean Proofs el 2026-12-17 (0.19 SOL cada uno al prover
-> independiente):
-> - https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
-> - https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
-> - https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+> Tres propiedades críticas —solvencia de recompensas, solvencia de stake y salida garantizada—
+> tienen **proof independiente aceptado por Lean Proofs el 2026-12-17, con pago en mainnet**: el
+> prover independiente `AL9R2SfbUfzZDUHwkcLCdHB18cPVPvwDwSd1utuzFbMP` (distinto de la wallet del
+> proyecto) demostró las tres sobre el **modelo Lean** publicado; el checker de Lean Proofs las
+> aceptó tras rechazar su primera submission (faltaba el teorema `Solution.target` en dos y una
+> recursión profunda del kernel en la tercera), lo que confirma que el checker es estricto. Los
+> proofs son **sobre el modelo Lean, no sobre el bytecode compilado**; el binario cuenta con la
+> verificación formal del repo (Overflow, TokenPolicy, `mintExts_reads_exactly_tlv`), el fuzz de
+> 1M de pasos con CPI real y el smoke test en mainnet.
+> - Recompensas: vault `7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF`, pago
+>   `5uh1sSDUvaxKsdwk7bdDoAjXcSCcpboqtgnkm7bduv1mpZFzF9PAzsXcbk3NCwaGhuEmgakx6ZuwWhSX7SjajJ3B`
+>   — https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+> - Stake: vault `dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy`, pago
+>   `3PwJbdF811pZEHTjaEa7L2NjW9qYWAMNhRWvVq22sEy4UQoiCQop7tmfagsi2Kmqic7eUwvxMSNsm5yTgCmo48Xk`
+>   — https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+> - Salida garantizada: vault `BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd`, pago
+>   `5MipddV3mFcXnCJc3usMuYNS8CDYwvhPELXug71RVvxQsPJg382fydMK9nrrsSCuauJCptH6rG4MUEGrXAfjJShm`
+>   — https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+>
+> **No ha habido una auditoría externa tradicional**; la verificación externa se realiza mediante
+> bug bounty formal en Lean Client y el lanzamiento se hace vía Lean Fair Launch. Evidencia:
+> `bounties/README.md` y `logs/bounty-resolutions.log` del repo.
 >
 > Código, teoremas, modelo de amenazas (18 vectores) y limitaciones conocidas:
 > https://github.com/Aethel369/solana-yield-farm-lean
@@ -195,12 +208,14 @@ de DNS; añadir `site/CNAME` al configurarlo). Antes de anunciar la apertura: re
   datos del navegador entre ambos pasos. Usar el perfil de navegador con la wallet que controla
   `2n6a2…cdH9Tq` (el NFT de posición está fijado a esa wallet; cualquier wallet puede pagar, pero
   el NFT va a `2n6a2…`).
-* **Rent:** el paso de preparación crea las cuentas nuevas del pool/posición/NFT; el propio
-  `review_fair_launch`/`check_presale` avisa si los cortes de tesorería/buyback (0.5–1.25 SOL cada
-  uno, cuentas ya existentes del protocolo) fueran insuficientes por rent. Mantener ≥ 0.05 SOL
-  libres en la wallet firmante; si se usa `2n6a2…` (0.179 SOL) alcanza para el Finalize, pero no
-  hacer otras operaciones con ella antes. Alternativa: firmar y pagar con `D1fmKWx…Ga7`
-  (0.8797 SOL) manteniendo el NFT destinado a `2n6a2…`.
+* **Rent (calculado con `scripts/finalize-rent.py`, `logs/finalize-rent-calc.log`):** el paso 1
+  crea pool (1024 B), position (320 B), NFT (82 B), wsol (165 B) y 2 ATAs (165 B) →
+  **0.006924175 SOL**; el paso 2 crea el vault quote (165 B) y el ATA del pool authority del mint
+  (170 B) → **0.001521825 SOL**. **Total rent 0.008446 SOL** (8 446 000 lamports); `maxRentLamports`
+  recomendado 42 230 000 (0.04223 SOL, ~5×). Con 0.179392529 SOL en `2n6a2…` sobran ~0.1709 SOL
+  tras rent y fees: **alcanza sin fondear ni usar `D1fmKWx…Ga7` como payer**; no gastar nada con
+  `2n6a2…` hasta el Finalize. Si se prefiere usar `D1fmKWx…Ga7` (0.8797 SOL) como fee payer, el
+  NFT de posición sigue yendo a `2n6a2…cdH9Tq` (lpDest congelado en el Announce).
 * **Comprobación posterior** (registrar en `logs/finalize-presale.log`): `check_presale` →
   fase `claim`/`Launched`; pool abierto en Lean AMM v2; LP lock; NFT de posición en
   `2n6a2…cdH9Tq`; vault de compradores con los YL reclamables; `review_fair_launch` sin findings

@@ -1,0 +1,15 @@
+Rent-exempt mainnet (lamports y SOL):
+     0 bytes:    329600  0.000329600 SOL
+    82 bytes:    540750  0.000540750 SOL
+   165 bytes:    754475  0.000754475 SOL
+   170 bytes:    767350  0.000767350 SOL
+   320 bytes:   1153600  0.001153600 SOL
+  1024 bytes:   2966400  0.002966400 SOL
+
+Cuentas nuevas del Finalize AMM v2 (quote SOL, sin protocolo, token-2022 no custom):
+  paso 1 (prepare): pool 1024 + position 320 + nft 82 + wsol 165 + 2 ATA(165)  = 6924175 lamports (0.006924175 SOL)
+  paso 2 (finalize): vault quote 165 + ATA pool authority del mint (170)       = 1521825 lamports (0.001521825 SOL)
+  TOTAL rent                                                                  = 8446000 lamports (0.008446000 SOL)
+  maxRentLamports recomendado (margen 5x): 42230000 (0.042230000 SOL)
+  saldo indicado: 0.179392529 SOL -> sobra 0.170946529 SOL tras el rent (sin contar fees ~0.00001 SOL)
+  suficiente
