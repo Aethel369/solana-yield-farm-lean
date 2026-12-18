@@ -147,7 +147,20 @@ Título: **Yield Lean ($YL) — Fair Launch del 21 al 28 de diciembre de 2026**
 > reward vault: la primera granja se financiará aparte. Un límite de 1 SOL por wallet no impide
 > sybil. El precio no está cubierto por los proofs. Invertir conlleva riesgo de pérdida.
 >
-> Web: https://aethel369.github.io/solana-yield-farm-lean/
+> **La granja no está operativa todavía.** El Fair Launch es para el token $YL y la liquidez del
+> AMM, no para el reward vault de una granja. La primera granja se abrirá después del cierre con
+> fondos aparte (USDC o LST, reward vault pre-fondeado); comprar $YL no equivale a hacer stake.
+>
+> **El Finalize del 28-dic:** debe hacerse desde el **mismo navegador/dispositivo y la misma
+> wallet** usados para el Announce, sin borrar los datos del navegador entre el 17 y el 28 de
+> diciembre (el paso de preparación guarda un diario en IndexedDB que el segundo paso consume).
+> Si se cambia de dispositivo, copiar el perfil del navegador completo (el diario no se sincroniza
+> con la cuenta) o hacer el Finalize desde el equipo original.
+>
+> **Dominio:** `leanfarm.xyz` está en configuración; la URL oficial actual es
+> https://aethel369.github.io/solana-yield-farm-lean/ (se migrará sin cambiar términos).
+>
+> Web: https://aethel369.github.io/solana-yield-farm-lean/ · X: https://x.com/Yield_Lean
 
 Canales: X/Twitter, Discord y Telegram. Fijar el anuncio con fecha y hora; no cambiar términos
 después.
@@ -203,11 +216,16 @@ de DNS; añadir `site/CNAME` al configurarlo). Antes de anunciar la apertura: re
 * El Finalize de Lean AMM v2 se hace **desde la página del presale** en dos pasos (preparar +
   finalizar). Se abre cuando el reloj on-chain llega al cierre (2026-12-28 16:00 UTC) y el mínimo
   de 20 SOL está cubierto; si no, los refunds se abren el 2026-12-30 16:00 UTC.
-* **Mismo navegador y misma wallet:** el paso de preparación guarda un diario en IndexedDB del
-  navegador (cuentas nuevas: pool, posición, NFT, wSOL) y el segundo paso lo consume. No borrar
-  datos del navegador entre ambos pasos. Usar el perfil de navegador con la wallet que controla
-  `2n6a2…cdH9Tq` (el NFT de posición está fijado a esa wallet; cualquier wallet puede pagar, pero
-  el NFT va a `2n6a2…`).
+* **Mismo navegador/dispositivo y misma wallet (crítico):** usar el mismo navegador, dispositivo y
+  wallet que se usaron para el Announce, **sin borrar los datos del navegador entre el 2026-12-17 y
+  el 2026-12-28**, y sin modo incógnito ni limpieza de sitio. El paso de preparación guarda un
+  diario en IndexedDB de `leanclient.app` (cuentas nuevas: pool, posición, NFT, wSOL) que el segundo
+  paso consume; si se usa otro navegador/dispositivo o se borran los datos, el Finalize puede
+  fallar. IndexedDB no se sincroniza con la cuenta: si hay que cambiar de equipo, copiar el perfil
+  completo del navegador (p. ej. `~/.config/chromium` o `~/.mozilla/firefox/<perfil>`) o hacer el
+  Finalize desde el equipo original. Hacer copia de seguridad del perfil antes del 28-dic.
+  Usar el perfil con la wallet que controla `2n6a2…cdH9Tq` (el NFT de posición está fijado a esa
+  wallet; cualquier wallet puede pagar, pero el NFT va a `2n6a2…`).
 * **Rent (calculado con `scripts/finalize-rent.py`, `logs/finalize-rent-calc.log`):** el paso 1
   crea pool (1024 B), position (320 B), NFT (82 B), wsol (165 B) y 2 ATAs (165 B) →
   **0.006924175 SOL**; el paso 2 crea el vault quote (165 B) y el ATA del pool authority del mint

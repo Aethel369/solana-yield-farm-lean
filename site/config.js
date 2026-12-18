@@ -18,6 +18,7 @@ window.YL_CONFIG = {
   refunds: "2026-12-30T16:00:00Z",
   announced: "2026-12-17T21:15:25Z",
   links: {
+    x: "https://x.com/Yield_Lean",
     presale: "https://leanclient.app/presales/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B",
     presaleProof: "https://proofs.leanclient.app/launch/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B/mainnet",
     tokenPage: "https://amm.leanclient.app/?t=HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o#token",

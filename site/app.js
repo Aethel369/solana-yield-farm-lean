@@ -28,6 +28,7 @@
   setLink("fThreat", C.links.threatModel);
   setLink("fAudit", C.links.auditDoc);
   setLink("fToken", C.links.tokenPage);
+  setLink("fX", C.links.x);
 
   document.querySelectorAll("[data-bounty]").forEach((el) => {
     const b = C.bounties[Number(el.dataset.bounty)];
