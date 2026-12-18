@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yield Lean — yield farming verificable en Solana</title>
+<meta name="description" content="Yield Lean: protocolo de yield farming permissionless en Solana, formalmente verificado en Lean 4. Sin admin, sin pausa, sin upgrade authority. Fair Launch de $YL en Lean Launch.">
+<meta name="theme-color" content="#070b0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9v14L16 30 4 23V9z' fill='none' stroke='%2335e0a1' stroke-width='2.5'/%3E%3Cpath d='M11 16l4 4 7-8' fill='none' stroke='%2335e0a1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Yield Lean">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 9v14L16 30 4 23V9z" fill="none" stroke="#35e0a1" stroke-width="2.5"/><path d="M11 16l4 4 7-8" fill="none" stroke="#35e0a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Yield Lean <small>$YL</small>
+    </a>
+    <nav>
+      <a href="#verificacion" data-en="Verification">Verificación</a>
+      <a href="#fair-launch" data-en="Fair Launch">Fair Launch</a>
+      <a href="#bounties" data-en="Bounties">Bounties</a>
+      <a href="#granja" data-en="First farm">Primera granja</a>
+      <a href="#guia" data-en="User guide">Guía</a>
+      <a href="#riesgos" data-en="Risks">Riesgos</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" id="langEs" class="active">ES</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div class="kicker"><span class="dot"></span><span data-en="Fair Launch announced · opens 21 Dec 2026, 16:00 UTC">Fair Launch anunciado · abre 21 dic 2026, 16:00 UTC</span></div>
+    <h1 data-en='Yield farming you can <span>verify</span>.'>Yield farming que puedes <span>verificar</span>.</h1>
+    <p class="lead" data-en="Yield Lean is a permissionless yield farming protocol on Solana, formally verified in Lean 4. The on-chain program has <strong>no admin, no pause and no upgrade authority</strong>. The first farm will open after the Fair Launch settlement, with a pre-funded reward vault.">Yield Lean es un protocolo de yield farming permissionless en Solana, verificado formalmente en Lean 4. El programa on-chain <strong>no tiene admin, ni pausa, ni upgrade authority</strong>. La primera granja abrirá tras el settlement del Fair Launch, con el reward vault pre-fondeado.</p>
+    <div class="cta">
+      <a class="btn primary" id="linkPresale" target="_blank" rel="noopener" data-en="View Fair Launch">Ver Fair Launch</a>
+      <a class="btn ghost" id="linkRepo" target="_blank" rel="noopener" data-en="Read the code">Leer el código</a>
+      <a class="btn ghost" id="linkProof" target="_blank" rel="noopener" data-en="Proof listing">Ficha en Lean Proofs</a>
+    </div>
+    <div class="addr-grid">
+      <div class="addr"><span data-en="Program (immutable)">Programa (inmutable)</span><a class="val" id="aProgram" target="_blank" rel="noopener"></a><button type="button" data-copy="aProgram">copiar</button></div>
+      <div class="addr"><span data-en="Token mint $YL">Mint del token $YL</span><a class="val" id="aMint" target="_blank" rel="noopener"></a><button type="button" data-copy="aMint">copiar</button></div>
+      <div class="addr"><span data-en="Fair Launch (presale)">Fair Launch (presale)</span><a class="val" id="aPresale" target="_blank" rel="noopener"></a><button type="button" data-copy="aPresale">copiar</button></div>
+    </div>
+    <div class="status" aria-live="polite">
+      <div class="phase">
+        <span class="pill warn" id="phasePill">notice</span>
+        <b id="phaseText">Anunciado — abre el 21 dic 2026, 16:00 UTC</b>
+        <small id="phaseSub">Raise 20–50 SOL · límite 1 SOL por wallet · ventana de 7 días</small>
+      </div>
+      <div class="countdown" id="countdown">
+        <div><b id="cdD">–</b><span data-en="days">días</span></div>
+        <div><b id="cdH">–</b><span data-en="hours">horas</span></div>
+        <div><b id="cdM">–</b><span data-en="min">min</span></div>
+        <div><b id="cdS">–</b><span data-en="sec">seg</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. VERIFICACION -->
+  <section id="verificacion">
+    <div class="wrap">
+      <div class="sec-num">01 · VERIFICACIÓN</div>
+      <h2 data-en="What is verified, and how you can check it">Qué está verificado y cómo comprobarlo</h2>
+      <p class="sub" data-en="The protocol's safety properties are machine-checked theorems, not promises. The deployed program's bytes match the published build, and its authority is renounced: nobody can change it.">Las propiedades de seguridad del protocolo son teoremas comprobados por máquina, no promesas. Los bytes del programa desplegado coinciden con el build publicado y su autoridad está renunciada: nadie puede cambiarlo.</p>
+      <div class="grid g3">
+        <div class="card good"><span class="tag">THEOREM · SOLVENCY</span><h4 data-en="Rewards solvency">Solvencia de recompensas</h4><p data-en="At every step the reward vault covers what farms owe: reward vault + paid = budget.">En cada paso el reward vault cubre lo que las granjas deben: reward vault + pagado = presupuesto.</p></div>
+        <div class="card good"><span class="tag">THEOREM · SOLVENCY</span><h4 data-en="Stake solvency">Solvencia de stake</h4><p data-en="The stake vault always holds at least the sum of all positions' stake.">El stake vault siempre contiene al menos la suma del stake de todas las posiciones.</p></div>
+        <div class="card good"><span class="tag">THEOREM · EXIT</span><h4 data-en="Guaranteed exit">Salida garantizada</h4><p data-en="EmergencyExit always returns the full stake, without touching reward accounting.">EmergencyExit devuelve siempre el stake íntegro, sin tocar la contabilidad de recompensas.</p></div>
+        <div class="card good"><span class="tag">THEOREM · IMMUTABILITY</span><h4 data-en="Fixed parameters">Parámetros inmutables</h4><p data-en="Open parameters (mints, rate, start, stop) are written once and never change.">Los parámetros de apertura (mints, rate, start, stop) se escriben una vez y no cambian.</p></div>
+        <div class="card good"><span class="tag">THEOREM · ARITHMETIC</span><h4 data-en="No overflow">Sin overflow</h4><p data-en="Fixed-point reward accumulator stays below S = 2^64−1; u128 accounting is overflow-free.">El acumulador de recompensas en punto fijo queda bajo S = 2^64−1; la contabilidad u128 no desborda.</p></div>
+        <div class="card good"><span class="tag">THEOREM · FILTER</span><h4 data-en="Safe token filter">Filtro de tokens seguro</h4><p data-en="Farms reject Token-2022 extensions that break accounting (transfer hooks, fees, delegates, interest).">Las granjas rechazan extensiones de Token-2022 que rompen la contabilidad (hooks, fees, delegates, interés).</p></div>
+      </div>
+
+      <h3 data-en="On-chain facts (mainnet)">Hechos on-chain (mainnet)</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th data-en="Item">Elemento</th><th data-en="Value">Valor</th></tr></thead>
+        <tbody>
+          <tr><td data-en="Program">Programa</td><td class="mono"><a id="tProgram" target="_blank" rel="noopener"></a></td></tr>
+          <tr><td data-en="Upgrade authority">Upgrade authority</td><td><b class="ok-text" data-en="none (immutable)">ninguna (inmutable)</b></td></tr>
+          <tr><td data-en="Deployed build SHA-256">SHA-256 del build desplegado</td><td class="mono" id="tHash"></td></tr>
+          <tr><td data-en="Size · deploy slot">Tamaño · slot de deploy</td><td class="mono" id="tSize"></td></tr>
+          <tr><td data-en="Admin / pause">Admin / pausa</td><td><b class="ok-text" data-en="none · no instruction exists">ninguno · no existe instrucción</b></td></tr>
+          <tr><td data-en="External verification">Verificación externa</td><td><span data-en="Lean Client bug-bounty proofs (3/3 accepted) · no traditional external audit">Proofs por bug bounty de Lean Client (3/3 aceptados) · sin auditoría externa tradicional</span></td></tr>
+          <tr><td data-en="Threat model">Modelo de amenazas</td><td><a id="linkThreat" target="_blank" rel="noopener" data-en="18 attack vectors, published in the repo">18 vectores de ataque, publicados en el repo</a></td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="note waiver"><b data-en="Honest waiver:">Aviso honesto:</b> <span data-en="Yield Lean is formally verified in Lean 4 (solvency, conservation and immutability theorems); the binary is reproducible (SHA-256 00291c9e…a7185) and has no admin, pause or upgrade authority. External verification is done through a formal bug bounty on Lean Client and the launch happens through Lean Fair Launch. There has been no traditional external audit.">Yield Lean está formalmente verificado en Lean 4 (teoremas de solvencia, conservación e inmutabilidad); el binario es reproducible (SHA-256 00291c9e…a7185) y no tiene admin, pausa ni upgrade authority. La verificación externa se realiza mediante bug bounty formal en Lean Client y el lanzamiento se hace vía Lean Fair Launch. No ha habido una auditoría externa tradicional.</span></div>
+
+      <h3 data-en="Reproduce it yourself">Repródúcelo tú mismo</h3>
+      <pre><span class="c"># 1. El programa en cadena</span>
+solana program show --output json Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk --url mainnet
+<span class="c"># → "authority": "none"</span>
+
+<span class="c"># 2. Sus bytes == build publicado</span>
+solana program dump Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk /tmp/yl.so --url mainnet
+sha256sum /tmp/yl.so
+<span class="c"># → 00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185</span>
+
+<span class="c"># 3. Verifica una granja en vivo (cliente TS del repo)</span>
+cd clients/ts &amp;&amp; npm install &amp;&amp; npm run build
+RPC_URL=https://api.mainnet-beta.solana.com \
+PROGRAM_ID=Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk \
+node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
+    </div>
+  </section>
+
+  <!-- 2. FAIR LAUNCH -->
+  <section id="fair-launch">
+    <div class="wrap">
+      <div class="sec-num">02 · FAIR LAUNCH</div>
+      <h2 data-en="Yield Lean ($YL) Fair Launch">Fair Launch de Yield Lean ($YL)</h2>
+      <p class="sub" data-en="Terms are frozen on-chain by the Announce transaction (2026-12-17 21:15:25 UTC). They cannot be changed. Settlement on Lean AMM v2.">Los términos están congelados on-chain por la transacción de Announce (2026-12-17 21:15:25 UTC). No se pueden cambiar. Settlement en Lean AMM v2.</p>
+
+      <div class="grid g2">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th colspan="2" data-en="Frozen terms">Términos congelados</th></tr></thead>
+          <tbody>
+            <tr><td data-en="Token">Token</td><td><b>Yield Lean ($YL)</b> · Token-2022 · 6 dec · supply 1 000 000 000</td></tr>
+            <tr><td data-en="Authorities">Autoridades</td><td><b class="ok-text" data-en="mint: none · freeze: none">mint: ninguna · freeze: ninguna</b></td></tr>
+            <tr><td data-en="Raise">Raise</td><td>20 – 50 SOL · <span data-en="first-come (stops at cap)">first-come (para al llegar al cap)</span></td></tr>
+            <tr><td data-en="Wallet limit">Límite por wallet</td><td><b>1 SOL</b> <span data-en="fixed, enforced on-chain">fijo, aplicado on-chain</span></td></tr>
+            <tr><td data-en="Window">Ventana</td><td>2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC</td></tr>
+            <tr><td data-en="Refunds if not finalized">Refunds si no se finaliza</td><td data-en="from 2026-12-30 16:00 UTC">desde 2026-12-30 16:00 UTC</td></tr>
+            <tr><td data-en="Launch fee">Fee de lanzamiento</td><td>5 % <span data-en="(1 SOL at soft / 2.5 SOL at hard)">(1 SOL en el soft / 2.5 SOL en el hard)</span></td></tr>
+            <tr><td data-en="Settlement">Settlement</td><td>Lean AMM v2 · swap fee 1 % (0.75 LP / 0.25 protocol)</td></tr>
+            <tr><td data-en="Liquidity">Liquidez</td><td data-en="LP locked permanently · position NFT to the launcher">LP bloqueada permanentemente · NFT de posición al lanzador</td></tr>
+            <tr><td data-en="Opening FDV">FDV inicial</td><td>39 SOL (soft) · 97.5 SOL (hard)</td></tr>
+          </tbody>
+        </table></div>
+        <div>
+          <div class="card">
+            <span class="tag">ALLOCATION · 1 000 000 000 YL</span>
+            <div class="bar"><div class="b1" style="width:51.282%">51.282 %</div><div class="b2" style="width:48.718%">48.718 %</div></div>
+            <div class="legend">
+              <span><i style="background:#35e0a1"></i><span data-en="Buyers — 512 820 512.82 YL">Compradores — 512 820 512.82 YL</span></span>
+              <span><i style="background:#1b3a4f"></i><span data-en="AMM pool — 487 179 487.18 YL">Pool AMM — 487 179 487.18 YL</span></span>
+            </div>
+            <p style="margin-top:10px" data-en="Team 0 · protocol 0 · no vesting needed. The raise goes to the AMM pool, not to a reward vault.">Equipo 0 · protocolo 0 · sin vesting. El raise va al pool del AMM, no a un reward vault.</p>
+          </div>
+          <div class="cta" style="margin-top:14px">
+            <a class="btn primary" id="linkPresale2" target="_blank" rel="noopener" data-en="Open Fair Launch">Abrir Fair Launch</a>
+            <a class="btn ghost" id="linkPresaleProof" target="_blank" rel="noopener" data-en="Proofs page">Página de proofs</a>
+            <a class="btn ghost" id="linkDoc" target="_blank" rel="noopener" data-en="Full terms (FAIR_LAUNCH.md)">Términos completos (FAIR_LAUNCH.md)</a>
+          </div>
+        </div>
+      </div>
+
+      <h3 data-en="Notes you should read before participating">Notas que debes leer antes de participar</h3>
+      <div class="grid g2">
+        <div class="card warn"><span class="tag">AMM UPGRADE</span><h4 data-en="The AMM is upgradeable">El AMM es upgradeable</h4><p data-en="The $YL token and the presale are immutable. The Lean AMM v2 that receives the liquidity is upgradeable: the LP lock is permanent in terms of withdrawal, but swap logic could change if Lean Client publishes an upgrade.">El token $YL y el presale son inmutables. El AMM v2 de Lean que recibe la liquidez es upgradeable: el LP lock es permanente en términos de retiro, pero la lógica de swap podría cambiar si Lean Client publica un upgrade.</p></div>
+        <div class="card warn"><span class="tag">1 SOL CAP</span><h4 data-en="Sybil is not prevented">El sybil no se impide</h4><p data-en="A 1 SOL fixed limit makes the sale more distributed (≥20 wallets for the soft cap, ≥50 for the hard cap) but it does not prevent sybil. The cap is enforced on-chain and cannot be changed.">Un límite fijo de 1 SOL hace la venta más repartida (≥20 wallets para el soft cap, ≥50 para el hard cap) pero no impide el sybil. El cap se aplica on-chain y ya no se puede cambiar.</p></div>
+        <div class="card"><span class="tag">FINALIZE</span><h4 data-en="Anyone can finalize">Cualquiera puede finalizar</h4><p data-en="From the scheduled close, anyone can call Finalize from the Fair Launch page (two steps, requires rent for new accounts). Bots can finalize and buy in the same block.">Desde el cierre programado, cualquiera puede llamar a Finalize en la página del Fair Launch (dos pasos, requiere rent para cuentas nuevas). Bots pueden finalizar y comprar en el mismo bloque.</p></div>
+        <div class="card"><span class="tag">PRICE</span><h4 data-en="Price is not covered by proofs">El precio no lo cubren los proofs</h4><p data-en="Formal proofs cover accounting, solvency, exit and immutability — not the market price or the value of the token. The token makes no promise of yield.">Los proofs formales cubren contabilidad, solvencia, salida e inmutabilidad, no el precio de mercado ni el valor del token. El token no promete rendimiento.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BOUNTIES -->
+  <section id="bounties">
+    <div class="wrap">
+      <div class="sec-num">03 · VERIFICACIÓN EXTERNA</div>
+      <h2 data-en="Three open proofs — resolved, not a paid audit">Tres proofs abiertos — resueltos, no una auditoría pagada</h2>
+      <p class="sub" data-en="Instead of commissioning a traditional audit, we funded three formal statements as bounties on Lean Proofs. Independent provers submitted Lean 4 models; the isolated checker accepted the proofs and paid the reward. All three were resolved on 2026-12-17.">En lugar de encargar una auditoría tradicional, financiamos tres enunciados formales como bounties en Lean Proofs. Provers independientes enviaron modelos en Lean 4; el checker aislado aceptó las pruebas y pagó la recompensa. Los tres se resolvieron el 2026-12-17.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th data-en="Statement">Enunciado</th><th data-en="Vault">Vault</th><th data-en="State">Estado</th><th data-en="Verdict">Veredicto</th><th data-en="Close tx">Tx de pago</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b data-en="Rewards solvency (model)">Solvencia de recompensas (modelo)</b></td>
+            <td class="mono"><a data-bounty="0" data-field="vault" target="_blank" rel="noopener"></a></td>
+            <td><span class="pill ok">released</span></td>
+            <td class="mono"><a data-bounty="0" data-field="verdict" target="_blank" rel="noopener"></a></td>
+            <td class="mono"><a data-bounty="0" data-field="tx" target="_blank" rel="noopener"></a></td>
+          </tr>
+          <tr>
+            <td><b data-en="Stake solvency (model)">Solvencia de stake (modelo)</b></td>
+            <td class="mono"><a data-bounty="1" data-field="vault" target="_blank" rel="noopener"></a></td>
+            <td><span class="pill ok">released</span></td>
+            <td class="mono"><a data-bounty="1" data-field="verdict" target="_blank" rel="noopener"></a></td>
+            <td class="mono"><a data-bounty="1" data-field="tx" target="_blank" rel="noopener"></a></td>
+          </tr>
+          <tr>
+            <td><b data-en="Guaranteed exit (model)">Salida garantizada (modelo)</b></td>
+            <td class="mono"><a data-bounty="2" data-field="vault" target="_blank" rel="noopener"></a></td>
+            <td><span class="pill ok">released</span></td>
+            <td class="mono"><a data-bounty="2" data-field="verdict" target="_blank" rel="noopener"></a></td>
+            <td class="mono"><a data-bounty="2" data-field="tx" target="_blank" rel="noopener"></a></td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b data-en="What this means:">Qué significa:</b> <span data-en="the three safety statements (rewards solvency, stake solvency, guaranteed exit) were proved by an independent prover and accepted by Lean Proofs' isolated checker. Total reward paid: 0.57 SOL (0.19 SOL × 3); platform fee 0.03 SOL. This is independent formal verification, not a line-by-line security audit.">los tres enunciados de seguridad (solvencia de recompensas, solvencia de stake, salida garantizada) fueron demostrados por un prover independiente y aceptados por el checker aislado de Lean Proofs. Recompensa total pagada: 0.57 SOL (0.19 SOL × 3); fee de plataforma 0.03 SOL. Es verificación formal independiente, no una auditoría de seguridad línea por línea.</span></div>
+    </div>
+  </section>
+
+  <!-- 4. PRIMERA GRANJA -->
+  <section id="granja">
+    <div class="wrap">
+      <div class="sec-num">04 · PRIMERA GRANJA</div>
+      <h2 data-en="First farm — planned, funded separately from the raise">Primera granja — planificada, fondeada aparte del raise</h2>
+      <p class="sub" data-en="The raise (20–50 SOL) goes to the Lean AMM v2 pool, not to the reward vault. The first farm needs a volatile-free stake token (USDC or an LST) and a small, pre-funded reward budget; that is a separate funding decision to be made before the presale closes.">El raise (20–50 SOL) va al pool de Lean AMM v2, no al reward vault. La primera granja necesita un token de stake poco volátil (USDC o un LST) y un presupuesto pequeño de recompensas pre-fondeado; es una decisión de fondos aparte que se tomará antes de que cierre el presale.</p>
+      <div class="grid g3">
+        <div class="card"><span class="tag">STAGE</span><h4 data-en="Status: ready, awaiting funding">Estado: lista, esperando fondos</h4><p data-en="No farm has been opened in mainnet yet. The program is deployed and verified; the demo ran end-to-end (open, deposit, harvest, claim, withdraw, emergency exit).">Aún no hay ninguna granja abierta en mainnet. El programa está desplegado y verificado; la demo corrió de principio a fin (abrir, depositar, cosechar, reclamar, retirar, salida de emergencia).</p></div>
+        <div class="card"><span class="tag">PLAN</span><h4 data-en="Conservative configuration">Configuración conservadora</h4><p data-en="Stake: USDC or an LST (mSOL / JitoSOL). Reward vault fully funded before opening. Short season (30–90 days), transparent schedule, publish rate and stop slot.">Stake: USDC o un LST (mSOL / JitoSOL). Reward vault financiado por completo antes de abrir. Temporada corta (30–90 días), calendario transparente, publicar rate y stop slot.</p></div>
+        <div class="card warn"><span class="tag">NO ADMIN</span><h4 data-en="No pause, no rescue">Sin pausa, sin rescate</h4><p data-en="Once a farm is open, parameters are immutable and there is no admin to stop it. EmergencyExit is always available to users. Only stake what you can afford to lose.">Una vez abierta una granja, los parámetros son inmutables y no hay admin para detenerla. EmergencyExit está siempre disponible para el usuario. Solo haz stake de lo que puedas perder.</p></div>
+      </div>
+      <h3 data-en="Reward source options (open decision)">Opciones de fuente de recompensa (decisión abierta)</h3>
+      <ul class="checklist cross" style="margin-bottom:6px">
+        <li data-en="Real yield: swap fees collected by the position NFT of the launch → partially to the reward vault.">Yield real: comisiones de swap que cobra el NFT de posición del lanzamiento → parte al reward vault.</li>
+        <li data-en="Partner / treasury budget in USDC or an LST, allocated per season.">Presupuesto de tesorería o socio en USDC o LST, asignado por temporada.</li>
+        <li data-en="Token-native emissions ($YL) only with a fully transparent emission calendar and honest inflation disclosure.">Emisiones nativas ($YL) solo con calendario de emisión totalmente transparente y aviso honesto de inflación.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. GUIA -->
+  <section id="guia">
+    <div class="wrap">
+      <div class="sec-num">05 · GUÍA DE USUARIO</div>
+      <h2 data-en="How to use it">Cómo usarlo</h2>
+      <p class="sub" data-en="The presale and claims are handled on the Lean Launch page. The farms are opened and used with the TypeScript client in the repository — no other website, no account.">El presale y los claims se hacen en la página de Lean Launch. Las granjas se abren y usan con el cliente TypeScript del repositorio — sin otra web ni cuenta.</p>
+      <div class="grid g2">
+        <div>
+          <h3 style="margin-top:0" data-en="Fair Launch (on Lean Launch)">Fair Launch (en Lean Launch)</h3>
+          <ol class="checklist" style="list-style:none;padding:0;margin:0;display:grid;gap:9px">
+            <li data-en="Read the terms on the presale page and verify the mint is HiSNDd11…EV5o.">Lee los términos en la página del presale y verifica que el mint es HiSNDd11…EV5o.</li>
+            <li data-en="Contribute between 0 and 1 SOL per wallet during the window (21–28 Dec 2026, UTC).">Aporta entre 0 y 1 SOL por wallet durante la ventana (21–28 dic 2026, UTC).</li>
+            <li data-en="After the close, anyone calls Finalize from the same page (two steps, keep your browser data and the wallet).">Tras el cierre, cualquiera llama a Finalize en la misma página (dos pasos, conserva los datos del navegador y la wallet).</li>
+            <li data-en="Claim $YL on the presale page once the pool is open.">Reclama tus $YL en la página del presale una vez abierto el pool.</li>
+          </ol>
+          <div class="note" data-en="If the minimum is not reached, or the sale is not finalized in time, refunds open on 2026-12-30 16:00 UTC and are claimable on the same page.">Si no se alcanza el mínimo, o no se finaliza a tiempo, los refunds se abren el 2026-12-30 16:00 UTC y se reclaman en la misma página.</div>
+        </div>
+        <div>
+          <h3 style="margin-top:0" data-en="Farms (CLI in the repo)">Granjas (CLI del repo)</h3>
+          <pre><span class="c"># Cliente TypeScript (mainnet)</span>
+export RPC_URL=https://api.mainnet-beta.solana.com
+export PROGRAM_ID=Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk
+export KEYPAIR="$HOME/.config/solana/id.json"
+cd clients/ts &amp;&amp; npm install &amp;&amp; npm run build
+
+node dist/index.js show   &lt;FARM&gt; [--position &lt;POS&gt;]
+node dist/index.js verify &lt;FARM&gt;
+node dist/index.js harvest &lt;FARM&gt;          <span class="c"># cualquiera</span>
+node dist/index.js deposit  --farm &lt;FARM&gt; --stake-mint &lt;MINT&gt; --amount &lt;N&gt; --position-key &lt;FILE&gt;
+node dist/index.js claim    --farm &lt;FARM&gt; --reward-mint &lt;MINT&gt; --position-key &lt;FILE&gt;
+node dist/index.js withdraw --farm &lt;FARM&gt; --stake-mint &lt;MINT&gt; --amount &lt;N&gt; --position-key &lt;FILE&gt;
+node dist/index.js exit     --farm &lt;FARM&gt; --stake-mint &lt;MINT&gt; --position-key &lt;FILE&gt;</pre>
+          <div class="note warn" data-en="Never share your keypair or seed. The CLI signs locally; this website never asks for a wallet connection or a signature. The demo command uses devnet.">Nunca compartas tu keypair ni tu seed. El CLI firma localmente; esta web nunca pide conexión de wallet ni firmas. El comando demo usa devnet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. RIESGOS -->
+  <section id="riesgos">
+    <div class="wrap">
+      <div class="sec-num">06 · RIESGOS Y LÍMITES</div>
+      <h2 data-en="What the proofs do not cover">Lo que los proofs no cubren</h2>
+      <p class="sub" data-en="Being formally verified is not the same as being audited, and no proof can cover market risk. Known limitations, published on purpose.">Estar formalmente verificado no es lo mismo que estar auditado, y ningún proof cubre el riesgo de mercado. Limitaciones conocidas, publicadas a propósito.</p>
+      <div class="grid g2">
+        <div class="card"><span class="tag">01</span><h4 data-en="No traditional audit">Sin auditoría tradicional</h4><p data-en="External review is a formal bug-bounty on Lean Client plus the Lean Proofs checker. It is not a line-by-line security audit by a firm.">La revisión externa es un bug bounty formal en Lean Client más el checker de Lean Proofs. No es una auditoría de seguridad línea por línea de una firma.</p></div>
+        <div class="card"><span class="tag">02</span><h4 data-en="AMM is upgradeable">El AMM es upgradeable</h4><p data-en="Lean AMM v2 (which settles the launch) is upgradeable by its authority. The farm program is immutable; the AMM is not.">Lean AMM v2 (que liquida el lanzamiento) es upgradeable por su autoridad. El programa de granjas es inmutable; el AMM no.</p></div>
+        <div class="card"><span class="tag">03</span><h4 data-en="Finalize can fail or be gamed">Finalize puede fallar o ser adelantado</h4><p data-en="Finalize is permissionless: if nobody calls it before the deadline, the sale refunds. A failed or contested settlement may leave rent locked in new accounts. Bots can finalize and buy in the same block.">Finalize es permissionless: si nadie lo llama antes del deadline, la venta devuelve el dinero. Un settlement fallido o disputado puede dejar rent inmovilizado en cuentas nuevas. Bots pueden finalizar y comprar en el mismo bloque.</p></div>
+        <div class="card"><span class="tag">04</span><h4 data-en="Immutable bugs cannot be patched">Un bug inmutable no se parchea</h4><p data-en="No upgrade authority means a bug in the farm program would require a new program. That is why the first farm is small and gradual.">Sin upgrade authority, un bug del programa de granjas requeriría un programa nuevo. Por eso la primera granja es pequeña y gradual.</p></div>
+        <div class="card"><span class="tag">05</span><h4 data-en="Inflation risk">Riesgo de inflación</h4><p data-en="If rewards are paid in $YL instead of real yield, the token is exposed to emission inflation; the emission calendar must be public and honest.">Si las recompensas se pagan en $YL en vez de yield real, el token queda expuesto a inflación por emisiones; el calendario de emisión debe ser público y honesto.</p></div>
+        <div class="card"><span class="tag">06</span><h4 data-en="Not investment advice">No es asesoramiento financiero</h4><p data-en="Nothing here promises a return. Token price is not covered by the proofs; you can lose everything you put in.">Nada aquí promete rendimiento. El precio del token no lo cubren los proofs; puedes perder todo lo que pongas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-num">07 · PREGUNTAS FRECUENTES</div>
+      <h2 data-en="Frequently asked questions">Preguntas frecuentes</h2>
+      <details>
+        <summary data-en="Is Yield Lean audited?">¿Yield Lean está auditado?</summary>
+        <p data-en="No in the traditional sense. The protocol is formally verified in Lean 4, three external formal proofs were funded and accepted as bounties on Lean Client (resolved 2026-12-17), and the code, threat model and reproducible build are public. There has been no traditional external audit.">No en el sentido tradicional. El protocolo está formalmente verificado en Lean 4, tres proofs formales externos se financiaron y aceptaron como bounties en Lean Client (resueltos el 2026-12-17), y el código, el modelo de amenazas y el build reproducible son públicos. No ha habido una auditoría externa tradicional.</p>
+      </details>
+      <details>
+        <summary data-en="Can the team mint $YL, freeze my wallet or pause the farm?">¿El equipo puede acuñar $YL, congelar mi wallet o pausar la granja?</summary>
+        <p data-en="No. The $YL mint authority and freeze authority are null (revoked by the Announce transaction), and the farm program has no admin or pause instruction. The only upgradeable piece in the launch is the Lean AMM v2 that receives the liquidity.">No. La autoridad de mint y de freeze de $YL es null (revocadas por la transacción de Announce), y el programa de granjas no tiene instrucción de admin ni de pausa. La única pieza upgradeable en el lanzamiento es el AMM v2 de Lean que recibe la liquidez.</p>
+      </details>
+      <details>
+        <summary data-en="Why is the wallet limit 1 SOL?">¿Por qué el límite por wallet es 1 SOL?</summary>
+        <p data-en="To spread the sale across more wallets (≥20 for the soft cap, ≥50 for the hard cap). It does not prevent sybil: a wallet can create more addresses. The limit is enforced on-chain and the terms are frozen.">Para repartir la venta entre más wallets (≥20 para el soft cap, ≥50 para el hard cap). No impide el sybil: una wallet puede crear más direcciones. El límite se aplica on-chain y los términos están congelados.</p>
+      </details>
+      <details>
+        <summary data-en="How do I get my $YL if the sale succeeds?">¿Cómo obtengo mis $YL si la venta tiene éxito?</summary>
+        <p data-en="After the close on 2026-12-28 16:00 UTC, anyone can finalize the launch from the presale page (two steps). Once the pool is open, claim your $YL on that page. If it is not finalized by 2026-12-30 16:00 UTC, refunds open.">Tras el cierre del 2026-12-28 16:00 UTC, cualquiera puede finalizar el lanzamiento desde la página del presale (dos pasos). Una vez abierto el pool, reclama tus $YL en esa página. Si no se finaliza para el 2026-12-30 16:00 UTC, se abren los refunds.</p>
+      </details>
+      <details>
+        <summary data-en="Where do rewards come from?">¿De dónde salen las recompensas?</summary>
+        <p data-en="The raise goes to the AMM pool, not to the rewards. The reward source for the first farm is still an open decision (AMM swap fees, a treasury/partner budget in USDC or an LST, or transparent $YL emissions) and will be announced before the farm opens.">El raise va al pool del AMM, no a las recompensas. La fuente de recompensas de la primera granja sigue siendo una decisión abierta (comisiones del AMM, presupuesto de tesorería o socio en USDC o LST, o emisiones transparentes de $YL) y se anunciará antes de abrir la granja.</p>
+      </details>
+      <details>
+        <summary data-en="Is this website connected to my wallet?">¿Esta web se conecta a mi wallet?</summary>
+        <p data-en="No. This site is static: it reads no wallet and requests no signature. It only shows public addresses, verified facts and links. The presale uses Lean Launch; farms use the CLI in the repository.">No. Esta web es estática: no lee ninguna wallet ni pide firmas. Solo muestra direcciones públicas, hechos verificados y enlaces. El presale usa Lean Launch; las granjas usan el CLI del repositorio.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div class="brand" style="font-size:14px">Yield Lean <small>$YL</small></div>
+      <nav>
+        <a id="fRepo" target="_blank" rel="noopener">GitHub</a>
+        <a id="fPresale" target="_blank" rel="noopener">Fair Launch</a>
+        <a id="fProof" target="_blank" rel="noopener">Lean Proofs</a>
+        <a id="fToken" target="_blank" rel="noopener">Lean AMM</a>
+        <a id="fThreat" target="_blank" rel="noopener" data-en="Threat model">Modelo de amenazas</a>
+      </nav>
+    </div>
+    <p class="fine" data-en="Yield Lean is open-source software, not a financial product. Nothing on this site is investment advice or a promise of return. $YL gives no claim on yield. Interacting with Solana is your own responsibility; the program has no admin and no pause, and the Lean AMM that settles the launch is upgradeable. Verify every address before signing.">Yield Lean es software open-source, no un producto financiero. Nada en esta web es asesoramiento financiero ni promesa de rendimiento. $YL no da derecho a ningún yield. Interactuar con Solana es tu responsabilidad; el programa no tiene admin ni pausa, y el AMM de Lean que liquida el lanzamiento es upgradeable. Verifica cada dirección antes de firmar.</p>
+    <p class="fine" style="margin-top:10px">2026 · <a id="fDoc" target="_blank" rel="noopener">FAIR_LAUNCH.md</a> · <a id="fAudit" target="_blank" rel="noopener">AUDIT.md</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

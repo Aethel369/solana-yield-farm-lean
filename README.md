@@ -44,6 +44,11 @@ programa SPL Token real), incluido un fuzzing estructurado verificado paso a pas
   16:00 UTC, fee 5 %, settlement Lean AMM v2 con LP bloqueada; mint authority y freeze revocadas.
   `check_presale` 9/9 checks ok; evidencia y siguiente paso (Finalize + primera granja) en
   `FAIR_LAUNCH.md` y `logs/fair-launch-announce.log`.
+* **Web (Fase 4, construida 2026-12-17):** sitio estático bilingüe en `site/` (HTML/CSS/JS sin
+  dependencias ni wallet), desplegado en GitHub Pages:
+  https://aethel369.github.io/solana-yield-farm-lean/ — dirección, mint, presale, hash del build,
+  teoremas, bounties resueltos, términos del Fair Launch, primera granja, guía y riesgos.
+  Ver `site/README.md` y `FAIR_LAUNCH.md` §7; guía del D-3/D-2 y del Finalize en §4 y §8.
 * **Congelación para verificación (2026-12-16):** tag firmado **`audit-2`** (sustituye a `audit-1`,
   que queda como archivo histórico; verificado con `git verify-tag audit-1` / `audit-2`). El
   paquete congelado incluye `AUDIT.md`, `AUDIT_PACKAGE.md`, `AUDIT_CONTRACT_SCOPE.md`,
@@ -356,6 +361,7 @@ AUDIT_CONTACT_LOG.md       registro de envío/respuesta del paquete y cambio de 
 RESULTADOS - MAINNET.md    evidencia del despliegue inmutable en mainnet (hashes, authority none, txs)
 bounties/                  paquetes exactos de los 3 enunciados financiados en Lean Proof Market y sus URLs
 FAIR_LAUNCH.md             Fase 3: términos del Fair Launch, ensayo devnet, secuencia mainnet, anuncio y primera granja
+site/                      web estática de Yield Lean (HTML/CSS/JS, ES/EN), sin build ni wallet
 .github/workflows/freeze.yml CI que exige que main esté en un tag audit-*
 Dockerfile                entorno fijado (Lean 4.36.0, rustc/cargo 1.100.1) que ejecuta reproduce.sh
 SHA256SUMS                hash esperado de build/yield_farm.so

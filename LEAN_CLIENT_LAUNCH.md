@@ -168,20 +168,28 @@ token de recompensa es nativo, mitigar con real yield (comisiones de un AMM asoc
 de RWA) y transparencia total (fuente del yield, calendario de emisiones, % del supply para
 recompensas; si es inflacionario, decirlo).
 
-## Fase 4 — Web y comunicación
+## Fase 4 — Web y comunicación (sitio construido 2026-12-17)
 
-La web (después del fair launch) debe publicar: Program ID `Hex9cp…CGBk` y hash `00291c9e…a7185`;
-enlaces a `proofs.leanclient.app` (directorio y bounty), `AUDIT_PACKAGE.md` y `THREAT_MODEL.md`;
-estado de propiedades probadas y bounties abiertos; guía de usuario (abrir granja, depositar,
-cosechar, reclamar, `EmergencyExit`); cliente TS (`demo`, `verify <farm>`, `show`).
+Sitio estático en `site/` (sin build, sin CDN, sin conexión a wallet ni RPC), bilingüe ES/EN,
+desplegado en GitHub Pages: **https://aethel369.github.io/solana-yield-farm-lean/** (dominio
+propio `leanfarm.xyz` pendiente de DNS). Publica: Program ID `Hex9cp…CGBk` y hash
+`00291c9e…a7185`; enlaces a Lean Proofs, `FAIR_LAUNCH.md`, `AUDIT.md` y `THREAT_MODEL.md`;
+estado de los teoremas; los 3 bounties resueltos con sus tx de pago; términos congelados del Fair
+Launch y la nota de AMM upgradeable; plan de la primera granja («lista, esperando fondos», sin
+promesas de yield); guía de usuario (presale en Lean Launch + CLI `show/verify/harvest/deposit/
+claim/withdraw/exit`); riesgos y límites conocidos; y el waiver honesto:
 
-Frase correcta del waiver: «Lean Farm está formalmente verificado en Lean 4, con teoremas de
-solvencia, conservación e inmutabilidad; el binario es reproducible y no tiene admin ni upgrade
-authority. La verificación externa se realiza mediante bug bounty formal en Lean Client
-(proofs.leanclient.app/bounties) y el lanzamiento se hace vía Lean Fair Launch. No ha habido una
-auditoría externa tradicional.» Evitar «auditado» sin matiz y «100 % seguro». Mantener un canal de
-reporte de vulnerabilidades (formulario o correo con PGP) para bugs fuera del alcance del bounty
-Lean Client y remitir a `THREAT_MODEL.md`.
+«Yield Lean está formalmente verificado en Lean 4 (teoremas de solvencia, conservación e
+inmutabilidad); el binario es reproducible (SHA-256 00291c9e…a7185) y no tiene admin, pausa ni
+upgrade authority. La verificación externa se realiza mediante bug bounty formal en Lean Client
+(los tres proofs fueron resueltos y aceptados el 2026-12-17) y el lanzamiento se hace vía Lean
+Fair Launch. No ha habido una auditoría externa tradicional.» Evitar «auditado» sin matiz y
+«100 % seguro». Mantener un canal de reporte de vulnerabilidades (formulario o correo con PGP)
+para bugs fuera del alcance del bounty Lean Client y remitir a `THREAT_MODEL.md`.
+
+Anuncio público D-3/D-2: texto final en `FAIR_LAUNCH.md` §4 (con la nota del AMM upgradeable y los
+enlaces a los bounties resueltos). Después del `Finalize` del 2026-12-28, actualizar la sección de
+la primera granja en `site/index.html` y `site/config.js` con el pool, el NFT y la granja reales.
 
 ## Riesgos de la ruta
 

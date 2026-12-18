@@ -61,57 +61,83 @@ Nota: la ventana devnet abre el 2026-12-18 16:00 UTC; la prueba no cubrió `buil
 porque el plan devnet se programó para el día siguiente. En mainnet el programa es
 `CcTZirMg…LuyP` (sí soporta wallet caps y Lean AMM v2 nativo), como confirmó `plan_presale`.
 
-## 3. Secuencia para ejecutar en mainnet (cuando el titular dé el go)
+## 3. Secuencia de ejecución — estado (2026-12-17)
 
-Coste estimado en SOL: ~0.004 (crear mint + metadata) + ~0.007 (rent de la cuenta de launch y
-ATAs) + fees ≈ **0.012 SOL** (el saldo actual de `2n6a2…` es 0.177843069 SOL, suficiente).
+Completado: pasos 1–5 de la secuencia original (confirmación de términos, `plan_presale`,
+`build_create_token` → mint `HiSNDd11…EV5o`, `build_announce` → presale `8bKcCjL…D2B`,
+`check_presale` 9/9 y `review_fair_launch` con `policy_status: met`). Coste real: 0.0108115 SOL
+(saldo 0.179392529 SOL).
 
-1. Confirmar los 5 parámetros de §1 (token/supply, raise, límite, venue, fecha).
-2. `plan_presale` mainnet con esos parámetros → revisar `ok: true`, `preview_only: false`,
-   `wallet_cap_available: true`, `swap_fee`, `token_controls`.
-3. `build_create_token` (Token-2022, `lock_metadata: true`) → firmar con `~/.config/solana/id.json`
-   → confirmar; anotar el mint en `FAIR_LAUNCH.md`.
-4. `build_announce` con ese mint y los términos → simular (`simulation.error == null`), revisar
-   programas/accounts y firmar → confirmar; el mint authority queda revocado y el supply completo
-   depositado (48.72 % al pool, 51.28 % a compradores).
-5. `review_fair_launch(<presale>, expected_mint, expected_launcher, require_locked_lp: true,
-   require_wallet_cap: true, require_revoked_authorities: true, max_opening_fee_bps: 100)` →
-   `check_presale` → guardar salida en `logs/fair-launch-announce.log`; publicar página y mint.
-6. Anuncio público (D-3/D-2) con términos fijos. D-1: ventana de verificación (código, proofs,
-   bounties, `THREAT_MODEL.md`, `FAIR_LAUNCH.md`).
-7. D0 (2026-12-21 16:00 UTC): apertura. D0+N (2026-12-28 16:00 UTC): cierre; cualquier wallet
-   puede llamar `Finalize` en la página de Fair Launch (dos pasos, con rent de cuentas nuevas);
-   comprobar pool abierto, LP locked y NFT de posición en `2n6a2…`.
-8. D0+N: primera granja con cap pequeño (ver §5) y `node dist/index.js verify <farm>` en mainnet →
-   `logs/verify-mainnet.log`.
-9. D0+N+7 (2027-01-04): primera revisión pública (TVL, recompensas pagadas, estado de bounties,
-   verify on-chain).
+Pendiente, por orden:
 
-## 4. Comunicación (borrador para publicar el D-3)
+1. **Anuncio público D-3/D-2** (2026-12-18/19) con el texto de §4 (incluye nota del AMM
+   upgradeable, bounties resueltos y enlace a la web).
+2. **D-1 (2026-12-20):** re-ejecutar `review_fair_launch` (el `status` seguirá en `stop` hasta
+   abrir; comprobar que `directory_launch` pasa de `unknown` a `ok`) y `check_presale`; confirmar
+   que las URLs siguen 200.
+3. **D0 (2026-12-21 16:00 UTC):** apertura; re-ejecutar `review_fair_launch` (debe dar `go`) y
+   anunciar la apertura. Si con la fase abierta sigue `unknown`/`stop`, no anunciar apertura y
+   reportar a Lean Client.
+4. **D0+N (2026-12-28 16:00 UTC):** cierre; `Finalize` desde la página del Fair Launch (dos pasos,
+   ver §8); verificar pool abierto en Lean AMM v2, LP lock, NFT de posición en `2n6a2…` y vault de
+   compradores.
+5. **Post-cierre:** primera granja (§5) con reward vault pre-fondeado y `verify` en mainnet.
+6. **D0+N+7 (2027-01-04):** primera revisión pública (TVL, recompensas, estado de la web y del
+   `verify`).
 
-Título: **Yield Lean — Fair Launch el 21 de diciembre de 2026 (16:00 UTC)**
+## 4. Comunicación para el D-3/D-2
 
-> Yield Lean abre su Fair Launch en Lean Launch el lunes 21 de diciembre de 2026 a las 16:00 UTC
-> (cierre: 28 de diciembre, 16:00 UTC). Token: $YL (Token-2022, supply 1 000 000 000, metadata
-> bloqueada, mint authority revocada en el anuncio). Raise en SOL: mínimo 20 SOL, máximo 50 SOL,
-> límite de 1 SOL por wallet, precio único para todos, first-come al llegar al hard cap. Reparto:
-> 51.282 % para compradores, 48.718 % al pool de liquidez de Lean AMM v2 (LP bloqueada); equipo 0 %.
-> Fee de lanzamiento 5 % sobre lo aceptado (la plataforma); devoluciones sin fee si no se alcanza
-> el mínimo. Pool con fee de swap del 1 % (0.75 % LP / 0.25 % protocolo).
+Título: **Yield Lean ($YL) — Fair Launch del 21 al 28 de diciembre de 2026**
+
+> **Yield Lean** abre su Fair Launch en Lean Launch el lunes 21 de diciembre de 2026 a las 16:00 UTC
+> y cierra el 28 de diciembre a las 16:00 UTC.
 >
-> Yield Lean es un protocolo de yield farming permissionless en Solana, formalmente verificado en
-> Lean 4 (solvencia de recompensas y de stake, inmutabilidad de parámetros, salida garantizada,
-> filtro Token-2022), con binario reproducible `00291c9e…a7185`, sin admin, sin pausa y sin
-> upgrade authority: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` (mainnet). La verificación
-> externa se realiza mediante bug bounty formal en Lean Client — tres bounties abiertos de 0.20
-> SOL cada uno en https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk —
-> y el lanzamiento se hace vía Lean Fair Launch. **No ha habido una auditoría externa
-> tradicional.** Código, teoremas, modelo de amenazas (18 vectores) y limitaciones conocidas:
+> - Token: **Yield Lean ($YL)** — Token-2022, 6 decimales, supply 1 000 000 000, metadata
+>   bloqueada. Mint: `HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o` (mint authority y freeze authority
+>   **revocadas** en el Announce; sin delegate, hook ni fee).
+> - Presale: `8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B`
+>   - https://leanclient.app/presales/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B
+>   - https://proofs.leanclient.app/launch/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B/mainnet
+> - Raise en SOL: mínimo 20 SOL, máximo 50 SOL, **límite 1 SOL por wallet** (aplicado on-chain),
+>   precio único, first-come (los depósitos paran al llegar al hard cap; la finalización espera al
+>   cierre programado). Sin finalización anticipada.
+> - Ventana: 2026-12-21 16:00 UTC → 2026-12-28 16:00 UTC. Refunds si no se finaliza: desde
+>   2026-12-30 16:00 UTC.
+> - Reparto: 51.282 % compradores (512 820 512.820513 YL) · 48.718 % pool (487 179 487.179487 YL)
+>   · equipo 0 % · protocolo 0 %. Fee de lanzamiento 5 % (1 SOL en el soft cap, 2.5 SOL en el hard
+>   cap: 1.25 tesorería + 1.25 buyback). FDV inicial 39–97.5 SOL.
+> - Settlement: Lean AMM v2 (`E7t84KhzNoYonT5UmzYKPVvW3WJKazj2Q34A1fhiCDJs`), swap fee 1 %
+>   (0.75 % LP / 0.25 % protocolo), **LP bloqueada permanentemente**, NFT de posición al lanzador.
+>
+> **Verificación.** Yield Lean está formalmente verificado en Lean 4 (teoremas de solvencia de
+> recompensas y de stake, conservación, deuda acotada, salida garantizada, inmutabilidad de
+> parámetros, filtro Token-2022); el binario es reproducible (SHA-256
+> `00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185`) y no tiene admin, pausa ni
+> upgrade authority: `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk` (mainnet, authority `none`).
+> La verificación externa se realiza mediante bug bounty formal en Lean Client y el lanzamiento se
+> hace vía Lean Fair Launch. **No ha habido una auditoría externa tradicional.** Los tres bounties
+> formales (solvencia de recompensas, solvencia de stake, salida garantizada) fueron **resueltos y
+> aceptados** por el checker de Lean Proofs el 2026-12-17 (0.19 SOL cada uno al prover
+> independiente):
+> - https://leanclient.app/bounties/7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF
+> - https://leanclient.app/bounties/dnYd4XGUKc41iEzFHoykBndcWpqBJS8MBFZp9wpitDy
+> - https://leanclient.app/bounties/BgzLfjrfXbDTMywpScNDXatLGgzTJ7SukL4cArUP2LRd
+>
+> Código, teoremas, modelo de amenazas (18 vectores) y limitaciones conocidas:
 > https://github.com/Aethel369/solana-yield-farm-lean
 >
-> El token no promete rendimiento. Las recompensas de la primera granja se financiarán con
-> [fuente a confirmar: yield real del AMM / token nativo con calendario transparente] y el reward
-> vault se pre-fondeará antes de abrir el stake. Invertir conlleva riesgo de pérdida.
+> **Nota sobre el AMM.** El token $YL y el presale son inmutables; el AMM v2 de Lean que recibe la
+> liquidez es upgradeable. El LP lock es permanente en términos de retiro, pero la lógica de swap
+> del AMM podría cambiar si Lean Client publica un upgrade.
+>
+> **Riesgos.** El token no promete rendimiento. El raise (20–50 SOL) va al pool del AMM, no a un
+> reward vault: la primera granja se financiará aparte. Un límite de 1 SOL por wallet no impide
+> sybil. El precio no está cubierto por los proofs. Invertir conlleva riesgo de pérdida.
+>
+> Web: https://aethel369.github.io/solana-yield-farm-lean/
+
+Canales: X/Twitter, Discord y Telegram. Fijar el anuncio con fecha y hora; no cambiar términos
+después.
 
 ## 5. Primera granja (D0+N, configuración conservadora)
 
@@ -135,3 +161,50 @@ Título: **Yield Lean — Fair Launch el 21 de diciembre de 2026 (16:00 UTC)**
 5. Apertura 2026-12-21 16:00 UTC, ventana 7 días (cierre 2026-12-28 16:00 UTC).
 
 Los términos quedan fijados por el `Announce` en mainnet; no se pueden cambiar después.
+
+## 7. Sitio web (`site/`, 2026-12-17)
+
+Sitio estático (sin build, sin CDN, sin wallet, sin RPC): `site/index.html`, `site/styles.css`,
+`site/config.js` y `site/app.js`. Contenido:
+
+* Hero con direcciones (programa, mint, presale), botones de copiar y contador de fases calculado
+  en el navegador (`notice` → `open` → `closed` → `refund`) con `opens` 2026-12-21T16:00Z,
+  `closes` 2026-12-28T16:00Z, `refunds` 2026-12-30T16:00Z.
+* Verificación: 6 teoremas clave, hechos on-chain (authority `none`, hash del build, sin admin ni
+  pausa), waiver honesto y comandos para reproducir el binario y `verify` una granja.
+* Fair Launch: términos congelados, reparto 51.282 / 48.718 %, y las 4 notas (AMM upgradeable,
+  cap 1 SOL / sybil, Finalize permisionless, precio fuera de los proofs).
+* Bounties: los 3 resueltos con vault, verdict hash y tx de pago enlazados.
+* Primera granja: estado «lista, esperando fondos» y opciones de yield sin promesas.
+* Guía de usuario (presale en Lean Launch + CLI del repo) y riesgos/límites conocidos.
+* Bilingüe ES/EN con conmutador (`localStorage`), responsive (verificado a 1280 y 390 px) y
+  `site/README.md` con instrucciones de actualización y despliegue.
+
+Desplegado en GitHub Pages desde `main` / `/site`:
+**https://aethel369.github.io/solana-yield-farm-lean/** (dominio propio `leanfarm.xyz` pendiente
+de DNS; añadir `site/CNAME` al configurarlo). Antes de anunciar la apertura: re-ejecutar
+`review_fair_launch` y actualizar `site/config.js` si cambia algún dato.
+
+## 8. Preparación del Finalize (2026-12-28 16:00 UTC)
+
+* El Finalize de Lean AMM v2 se hace **desde la página del presale** en dos pasos (preparar +
+  finalizar). Se abre cuando el reloj on-chain llega al cierre (2026-12-28 16:00 UTC) y el mínimo
+  de 20 SOL está cubierto; si no, los refunds se abren el 2026-12-30 16:00 UTC.
+* **Mismo navegador y misma wallet:** el paso de preparación guarda un diario en IndexedDB del
+  navegador (cuentas nuevas: pool, posición, NFT, wSOL) y el segundo paso lo consume. No borrar
+  datos del navegador entre ambos pasos. Usar el perfil de navegador con la wallet que controla
+  `2n6a2…cdH9Tq` (el NFT de posición está fijado a esa wallet; cualquier wallet puede pagar, pero
+  el NFT va a `2n6a2…`).
+* **Rent:** el paso de preparación crea las cuentas nuevas del pool/posición/NFT; el propio
+  `review_fair_launch`/`check_presale` avisa si los cortes de tesorería/buyback (0.5–1.25 SOL cada
+  uno, cuentas ya existentes del protocolo) fueran insuficientes por rent. Mantener ≥ 0.05 SOL
+  libres en la wallet firmante; si se usa `2n6a2…` (0.179 SOL) alcanza para el Finalize, pero no
+  hacer otras operaciones con ella antes. Alternativa: firmar y pagar con `D1fmKWx…Ga7`
+  (0.8797 SOL) manteniendo el NFT destinado a `2n6a2…`.
+* **Comprobación posterior** (registrar en `logs/finalize-presale.log`): `check_presale` →
+  fase `claim`/`Launched`; pool abierto en Lean AMM v2; LP lock; NFT de posición en
+  `2n6a2…cdH9Tq`; vault de compradores con los YL reclamables; `review_fair_launch` sin findings
+  de policy.
+* Si el Finalize falla o nadie lo ejecuta antes del 2026-12-30 16:00 UTC: documentar el incidente,
+  comunicar y preparar los refunds (misma página).
+
